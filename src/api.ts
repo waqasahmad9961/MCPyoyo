@@ -27,6 +27,9 @@ export type ProbeResult = {
   elapsed_ms: number;
 };
 
+/** False when the UI is opened in a normal browser (e.g. localhost:1420) instead of the app. */
+export const inApp = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
 export const api = {
   status: (client: string) => invoke<ClientStatus>("client_status", { client }),
   list: (client: string) => invoke<ServerInfo[]>("list_servers", { client }),

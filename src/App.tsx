@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, ClientStatus, errText, kindOf, ProbeResult, ServerInfo, summary } from "./api";
+import { api, inApp, ClientStatus, errText, kindOf, ProbeResult, ServerInfo, summary } from "./api";
 import { Editor } from "./Editor";
 import { BackupsPanel, DeleteDialog, LogsDrawer } from "./Panels";
 import { TestResult } from "./TestResult";
@@ -15,6 +15,24 @@ const CLIENTS = [
 type View = "servers" | "backups";
 
 export default function App() {
+  if (!inApp) return <NotInApp />;
+  return <Main />;
+}
+
+function NotInApp() {
+  return (
+    <div className="not-in-app">
+      <div className="logo" aria-hidden>⏻</div>
+      <h1>Open MCP Switchboard as an app</h1>
+      <p className="muted">
+        This page is only the app's interface. It can't reach your Mac's files from a web browser.
+        Use the MCP Switchboard window (check the Dock), or start it with <code>npm run dev:safe</code>.
+      </p>
+    </div>
+  );
+}
+
+function Main() {
   const [client, setClient] = useState("claude-desktop");
   const [view, setView] = useState<View>("servers");
   const [servers, setServers] = useState<ServerInfo[] | null>(null);
