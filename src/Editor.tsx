@@ -6,6 +6,8 @@ import { TestResult } from "./TestResult";
 
 type Props = {
   client: string;
+  /** "claude-desktop" | "claude-code" — decides templates and remote support. */
+  app: string;
   /** Present when editing an existing server. */
   original?: { name: string; entry: Entry };
   /** Names already configured; adding one of these replaces it (e.g. a new password). */
@@ -18,19 +20,72 @@ type Props = {
 };
 
 type EnvRow = { key: string; value: string; show: boolean };
+/** Editable NAME = value rows (env vars, headers); secret-looking values are hidden. */
+function KeyValueRows({
+  label,
+  keyPlaceholder,
+  rows,
+  setRows,
+  addLabel,
+  note,
+}: {
+  label: string;
+  keyPlaceholder: string;
+  rows: EnvRow[];
+  setRows: (r: EnvRow[]) => void;
+  addLabel: string;
+  note: string;
+}) {
+  const update = (i: number, patch: Partial<EnvRow>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  return (
+    <div className="field">
+      <span>{label}</span>
+      {rows.map((r, i) => {
+        const secret = isSecretKey(r.key);
+        return (
+          <div className="env-row" key={i}>
+            <input value={r.key} placeholder={keyPlaceholder} spellCheck={false} onChange={(e) => update(i, { key: e.target.value })} />
+            <input
+              value={r.value}
+              placeholder="value"
+              spellCheck={false}
+              type={secret && !r.show ? "password" : "text"}
+              onChange={(e) => update(i, { value: e.target.value })}
+            />
+            {secret && (
+              <button className="icon" title={r.show ? "Hide" : "Show"} onClick={() => update(i, { show: !r.show })}>
+                {r.show ? "Hide" : "Show"}
+              </button>
+            )}
+            <button className="icon" title="Remove" onClick={() => setRows(rows.filter((_, j) => j !== i))}>✕</button>
+          </div>
+        );
+      })}
+      <button className="link" onClick={() => setRows([...rows, { key: "", value: "", show: true }])}>{addLabel}</button>
+      <small>{note}</small>
+    </div>
+  );
+}
+
 type ReviewItem = { name: string; entry: Entry; inputs: Input[] };
 
 const toRows = (env?: Record<string, string>): EnvRow[] =>
   Object.entries(env ?? {}).map(([key, value]) => ({ key, value, show: false }));
 
-export function Editor({ client, original, existingNames, initialJson, onClose, onSaved }: Props) {
+export function Editor({ client, app, original, existingNames, initialJson, onClose, onSaved }: Props) {
   const editing = !!original;
+  /** Claude Code connects to remote servers itself; Claude Desktop needs mcp-remote. */
+  const supportsRemote = app === "claude-code";
+  const templates = TEMPLATES.filter((t) => !t.apps || t.apps.includes(app));
   const [tab, setTab] = useState<"form" | "json">(initialJson ? "json" : "form");
   const [templateId, setTemplateId] = useState(editing ? "" : "npx");
-  const template = TEMPLATES.find((t) => t.id === templateId);
+  const template = templates.find((t) => t.id === templateId);
 
-  const start = original?.entry ?? TEMPLATES[0].entry;
+  const start = original?.entry ?? templates[0].entry;
   const [name, setName] = useState(original?.name ?? "");
+  const [remote, setRemote] = useState(!!(start.url && !start.command));
+  const [url, setUrl] = useState(start.url ?? "");
+  const [headers, setHeaders] = useState<EnvRow[]>(toRows(start.headers));
   const [command, setCommand] = useState(start.command ?? "");
   const [argsText, setArgsText] = useState((start.args ?? []).join("\n"));
   const [env, setEnv] = useState<EnvRow[]>(toRows(start.env));
@@ -44,6 +99,21 @@ export function Editor({ client, original, existingNames, initialJson, onClose, 
   /** Builds the entry from the form, keeping any extra keys the original had (cwd, type…). */
   const formEntry = (): Entry => {
     const e: Entry = { ...(original?.entry ?? {}) };
+    const rows = (r: EnvRow[]) => Object.fromEntries(r.filter((x) => x.key.trim()).map((x) => [x.key.trim(), x.value]));
+    if (remote) {
+      delete e.command;
+      delete e.args;
+      delete e.env;
+      e.type = e.type === "sse" || e.type === "ws" ? e.type : "http";
+      e.url = url.trim();
+      const h = rows(headers);
+      if (Object.keys(h).length) e.headers = h;
+      else delete e.headers;
+      return e;
+    }
+    delete e.url;
+    delete e.headers;
+    if (e.type && e.type !== "stdio") delete e.type;
     if (command.trim()) e.command = command.trim();
     else delete e.command;
     const args = argsText.split("\n").map((a) => a.trim()).filter(Boolean);
@@ -56,6 +126,9 @@ export function Editor({ client, original, existingNames, initialJson, onClose, 
   };
 
   const loadEntry = (e: Entry) => {
+    setRemote(!!(e.url && !e.command));
+    setUrl(e.url ?? "");
+    setHeaders(toRows(e.headers));
     setCommand(e.command ?? "");
     setArgsText((e.args ?? []).join("\n"));
     setEnv(toRows(e.env));
@@ -63,7 +136,7 @@ export function Editor({ client, original, existingNames, initialJson, onClose, 
 
   const pickTemplate = (id: string) => {
     setTemplateId(id);
-    const t = TEMPLATES.find((x) => x.id === id);
+    const t = templates.find((x) => x.id === id);
     if (!t) return;
     loadEntry(t.entry);
     if (t.name && !name) setName(t.name);
@@ -184,8 +257,6 @@ export function Editor({ client, original, existingNames, initialJson, onClose, 
     }
   };
 
-  const updateEnv = (i: number, patch: Partial<EnvRow>) =>
-    setEnv((rows) => rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -212,7 +283,7 @@ export function Editor({ client, original, existingNames, initialJson, onClose, 
                     </div>
                   )}
                   <dl className="review-facts">
-                    <dt>Runs on your Mac</dt>
+                    <dt>{item.entry.command ? "Runs on your Mac" : "Remote server"}</dt>
                     <dd className="mono">{summary(applyInputs(item.entry, item.inputs))}</dd>
                     {hostsOf(applyInputs(item.entry, item.inputs)).length > 0 && (
                       <>
@@ -263,9 +334,14 @@ export function Editor({ client, original, existingNames, initialJson, onClose, 
                 </div>
               ))}
               <div className="consent">
-                <strong>Allow MCP Switchboard to add {review.length > 1 ? "these servers" : "this server"} to Claude Desktop?</strong>
+                <strong>Allow MCP Switchboard to add {review.length > 1 ? "these servers" : "this server"} to {app === "claude-code" ? "Claude Code" : "Claude Desktop"}?</strong>
                 <ul>
-                  <li>Claude will start {review.length > 1 ? "them" : "it"} with the same access to your Mac as your user account. Only add servers from sources you trust.</li>
+                  <li>
+                    {review.some((i) => i.entry.command)
+                      ? `Claude will start ${review.length > 1 ? "them" : "it"} with the same access to your Mac as your user account.`
+                      : "Claude will send your requests and the login details to this server."}{" "}
+                    Only add servers from sources you trust.
+                  </li>
                   <li>Passwords and keys are saved in Claude's settings file on this Mac. They're never uploaded by this app.</li>
                   <li>A backup of the settings file is made first, so you can undo this from Backups.</li>
                 </ul>
@@ -277,7 +353,7 @@ export function Editor({ client, original, existingNames, initialJson, onClose, 
                 <label className="field">
                   <span>Template</span>
                   <select value={templateId} onChange={(e) => pickTemplate(e.target.value)}>
-                    {TEMPLATES.map((t) => (
+                    {templates.map((t) => (
                       <option key={t.id} value={t.id}>{t.label}</option>
                     ))}
                   </select>
@@ -289,40 +365,50 @@ export function Editor({ client, original, existingNames, initialJson, onClose, 
                 <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. github" autoFocus />
                 <small>Shown in Claude as the server's name. Letters, numbers and dashes work best.</small>
               </label>
-              <label className="field">
-                <span>Command</span>
-                <input value={command} onChange={(e) => setCommand(e.target.value)} placeholder="npx" spellCheck={false} />
-              </label>
-              <label className="field">
-                <span>Arguments <em>(one per line)</em></span>
-                <textarea rows={4} value={argsText} onChange={(e) => setArgsText(e.target.value)} spellCheck={false} />
-              </label>
-              <div className="field">
-                <span>Environment variables</span>
-                {env.map((r, i) => {
-                  const secret = isSecretKey(r.key);
-                  return (
-                    <div className="env-row" key={i}>
-                      <input value={r.key} placeholder="NAME" spellCheck={false} onChange={(e) => updateEnv(i, { key: e.target.value })} />
-                      <input
-                        value={r.value}
-                        placeholder="value"
-                        spellCheck={false}
-                        type={secret && !r.show ? "password" : "text"}
-                        onChange={(e) => updateEnv(i, { value: e.target.value })}
-                      />
-                      {secret && (
-                        <button className="icon" title={r.show ? "Hide" : "Show"} onClick={() => updateEnv(i, { show: !r.show })}>
-                          {r.show ? "Hide" : "Show"}
-                        </button>
-                      )}
-                      <button className="icon" title="Remove" onClick={() => setEnv(env.filter((_, j) => j !== i))}>✕</button>
-                    </div>
-                  );
-                })}
-                <button className="link" onClick={() => setEnv([...env, { key: "", value: "", show: true }])}>+ Add variable</button>
-                <small>API keys are stored as plain text in the config file, as Claude requires. Don't share that file.</small>
-              </div>
+              {supportsRemote && (
+                <div className="field">
+                  <span>Connection</span>
+                  <div className="seg wide">
+                    <button className={!remote ? "on" : ""} onClick={() => setRemote(false)}>Runs on this Mac</button>
+                    <button className={remote ? "on" : ""} onClick={() => setRemote(true)}>Remote URL</button>
+                  </div>
+                </div>
+              )}
+              {remote ? (
+                <>
+                  <label className="field">
+                    <span>Server URL</span>
+                    <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/mcp" spellCheck={false} />
+                  </label>
+                  <KeyValueRows
+                    label="Headers"
+                    keyPlaceholder="Authorization"
+                    rows={headers}
+                    setRows={setHeaders}
+                    addLabel="+ Add header"
+                    note="For a WordPress site: Authorization = Basic …. Leave it as a placeholder and you'll be asked for the username and application password."
+                  />
+                </>
+              ) : (
+                <>
+                  <label className="field">
+                    <span>Command</span>
+                    <input value={command} onChange={(e) => setCommand(e.target.value)} placeholder="npx" spellCheck={false} />
+                  </label>
+                  <label className="field">
+                    <span>Arguments <em>(one per line)</em></span>
+                    <textarea rows={4} value={argsText} onChange={(e) => setArgsText(e.target.value)} spellCheck={false} />
+                  </label>
+                  <KeyValueRows
+                    label="Environment variables"
+                    keyPlaceholder="NAME"
+                    rows={env}
+                    setRows={setEnv}
+                    addLabel="+ Add variable"
+                    note="API keys are stored as plain text in the config file, as Claude requires. Don't share that file."
+                  />
+                </>
+              )}
             </>
           ) : (
             <label className="field">

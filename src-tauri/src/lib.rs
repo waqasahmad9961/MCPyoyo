@@ -16,11 +16,31 @@ fn data_dir(app: &AppHandle) -> Res<std::path::PathBuf> {
     app.path().app_data_dir().map_err(|e| e.to_string())
 }
 
-/// Test mode (MCPSB_CLAUDE_DESKTOP_CONFIG) keeps its own permission, store and backups,
-/// so test data never mixes with the real config and allowing the test copy doesn't
-/// count as allowing the real file.
+/// Client ids:
+/// - "claude-desktop"
+/// - "claude-code" (user scope: all projects)
+/// - "claude-code:local:<abs project path>" (private to you, in ~/.claude.json)
+/// - "claude-code:project:<abs project path>" (shared `.mcp.json` in the project)
+///
+/// Permission is per app ("claude-code" covers all its scopes). Test mode keeps its own
+/// permission, store and backups, so test data never mixes with the real config and
+/// allowing the test copy doesn't count as allowing the real file.
 fn slot(client: &str) -> String {
-    if system::is_test_mode() { format!("{client}-test") } else { client.to_string() }
+    let app = client.split(':').next().unwrap_or(client);
+    if system::is_test_mode() { format!("{app}-test") } else { app.to_string() }
+}
+
+/// Splits "claude-code:local:/path" into ("local", "/path"), checking the path.
+fn code_scope(client: &str) -> Res<(&str, &str)> {
+    let rest = client.strip_prefix("claude-code:").ok_or("Unknown client")?;
+    let (scope, path) = rest.split_once(':').ok_or("Missing project path")?;
+    if !std::path::Path::new(path).is_absolute() || path.contains("..") {
+        return Err(format!("Invalid project path \"{path}\""));
+    }
+    if scope == "project" && !system::is_test_mode() && !std::path::Path::new(path).is_dir() {
+        return Err(format!("The project folder {path} doesn't exist anymore"));
+    }
+    Ok((scope, path))
 }
 
 /// Like `manager_unchecked`, but refuses until the user has allowed access to this client.
@@ -31,20 +51,110 @@ fn manager(app: &AppHandle, client: &str) -> Res<ConfigManager> {
     manager_unchecked(app, client)
 }
 
-/// Supported clients. Only Claude Desktop for now; Claude Code, Cursor and VS Code
-/// come in later milestones.
+/// Supported clients. Cursor and VS Code come in a later milestone.
 fn manager_unchecked(app: &AppHandle, client: &str) -> Res<ConfigManager> {
     let data = app.path().app_data_dir().map_err(|e| e.to_string())?;
     let slot = slot(client);
+    let s = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>();
     match client {
         "claude-desktop" => Ok(ConfigManager {
             config_path: system::claude_desktop_config_path(),
             store_path: data.join("disabled").join(format!("{slot}.json")),
             backup_dir: data.join("backups").join(&slot),
-            servers_key: "mcpServers".into(),
+            servers_path: s(&["mcpServers"]),
+            disabled_list: None,
+            restore_mcp_only: false,
         }),
+        "claude-code" => Ok(ConfigManager {
+            config_path: system::claude_code_config_path(),
+            store_path: data.join("disabled").join(format!("{slot}-user.json")),
+            backup_dir: data.join("backups").join(&slot),
+            servers_path: s(&["mcpServers"]),
+            disabled_list: None,
+            restore_mcp_only: true,
+        }),
+        c if c.starts_with("claude-code:") => {
+            let (scope, path) = code_scope(c)?;
+            let id = system::short_hash(path);
+            match scope {
+                "local" => Ok(ConfigManager {
+                    config_path: system::claude_code_config_path(),
+                    store_path: data.join("disabled").join(format!("{slot}-local-{id}.json")),
+                    backup_dir: data.join("backups").join(&slot),
+                    servers_path: s(&["projects", path, "mcpServers"]),
+                    disabled_list: None,
+                    restore_mcp_only: true,
+                }),
+                "project" => Ok(ConfigManager {
+                    config_path: system::project_mcp_json(path),
+                    store_path: data.join("disabled").join(format!("{slot}-project-{id}.json")),
+                    backup_dir: data.join("backups").join(format!("{slot}-project-{id}")),
+                    servers_path: s(&["mcpServers"]),
+                    // Turning a shared server off is personal: use Claude Code's own list
+                    // in ~/.claude.json, so the team's .mcp.json isn't edited.
+                    disabled_list: Some(config::DisabledList {
+                        file: system::claude_code_config_path(),
+                        path: s(&["projects", path, "disabledMcpjsonServers"]),
+                        backup_dir: data.join("backups").join(&slot),
+                    }),
+                    restore_mcp_only: false,
+                }),
+                other => Err(format!("Unknown Claude Code scope \"{other}\"")),
+            }
+        }
         other => Err(format!("Unknown client \"{other}\"")),
     }
+}
+
+#[derive(Serialize)]
+struct ProjectScope {
+    path: String,
+    name: String,
+    local_count: usize,
+    shared_count: usize,
+    exists: bool,
+}
+
+#[derive(Serialize)]
+struct CodeScopes {
+    user_count: usize,
+    projects: Vec<ProjectScope>,
+}
+
+/// The projects Claude Code knows about, with how many servers each scope has.
+#[tauri::command]
+async fn claude_code_scopes(app: AppHandle) -> Res<CodeScopes> {
+    manager(&app, "claude-code")?; // permission check
+    blocking(|| {
+        let text = std::fs::read_to_string(system::claude_code_config_path()).unwrap_or_else(|_| "{}".into());
+        let root: Value = serde_json::from_str(&text).map_err(|e| format!("~/.claude.json is not valid JSON: {e}"))?;
+        let count = |v: &Value| v.as_object().map_or(0, |m| m.len());
+        let mut projects: Vec<ProjectScope> = root["projects"]
+            .as_object()
+            .map(|m| {
+                m.iter()
+                    .map(|(path, p)| {
+                        let shared = std::fs::read_to_string(system::project_mcp_json(path))
+                            .ok()
+                            .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+                            .map_or(0, |v| count(&v["mcpServers"]));
+                        ProjectScope {
+                            name: std::path::Path::new(path)
+                                .file_name()
+                                .map_or(path.clone(), |n| n.to_string_lossy().into_owned()),
+                            local_count: count(&p["mcpServers"]),
+                            shared_count: shared,
+                            exists: system::is_test_mode() || std::path::Path::new(path).is_dir(),
+                            path: path.clone(),
+                        }
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        projects.sort_by_key(|p| p.name.to_lowercase());
+        Ok(CodeScopes { user_count: count(&root["mcpServers"]), projects })
+    })
+    .await
 }
 
 /// Runs blocking file/process work off the main thread so the UI never freezes.
@@ -64,13 +174,14 @@ struct ClientStatus {
 #[tauri::command]
 async fn client_status(app: AppHandle, client: String) -> Res<ClientStatus> {
     let m = manager_unchecked(&app, &client)?;
+    let client_id = client.clone();
     let access_granted = settings::access_granted(&data_dir(&app)?, &slot(&client));
     blocking(move || {
         Ok(ClientStatus {
             access_granted,
             config_exists: m.config_path.exists(),
             config_path: m.config_path.display().to_string(),
-            claude_running: system::claude_running(),
+            claude_running: client_id == "claude-desktop" && system::claude_running(),
             is_override: system::is_test_mode(),
         })
     })
@@ -189,6 +300,7 @@ pub fn run() {
             test_server,
             read_server_log,
             restart_claude,
+            claude_code_scopes,
             claude_connection_status,
             reveal_config,
             reveal_backups,

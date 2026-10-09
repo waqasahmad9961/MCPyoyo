@@ -5,6 +5,9 @@ export type Entry = {
   args?: string[];
   env?: Record<string, string>;
   url?: string;
+  /** Claude Code: "stdio" | "http" | "sse" | "ws". */
+  type?: string;
+  headers?: Record<string, string>;
   [key: string]: unknown;
 };
 
@@ -18,6 +21,8 @@ export type ClientStatus = {
   is_override: boolean;
   access_granted: boolean;
 };
+export type ProjectScope = { path: string; name: string; local_count: number; shared_count: number; exists: boolean };
+export type CodeScopes = { user_count: number; projects: ProjectScope[] };
 export type Connection = { name: string; state: "connected" | "failed" | "starting" | "waiting"; detail: string | null };
 export type ProbeResult = {
   ok: boolean;
@@ -51,6 +56,7 @@ export const api = {
   restartClaude: () => invoke<number>("restart_claude"),
   connectionStatus: (names: string[], sinceMs: number) =>
     invoke<Connection[]>("claude_connection_status", { names, sinceMs }),
+  codeScopes: () => invoke<CodeScopes>("claude_code_scopes"),
   revealConfig: (client: string) => invoke<void>("reveal_config", { client }),
   revealBackups: (client: string) => invoke<void>("reveal_backups", { client }),
 };
@@ -62,7 +68,7 @@ export const isSecretKey = (k: string) => SECRET_RE.test(k);
 
 /** Short label for what kind of server this is. */
 export function kindOf(e: Entry): string {
-  if (e.url && !e.command) return "remote";
+  if (e.url && !e.command) return e.type === "sse" ? "remote · sse" : "remote";
   const cmd = (e.command ?? "").split(/[\\/]/).pop() ?? "";
   if ((e.args ?? []).includes("mcp-remote")) return "remote";
   if (["npx", "npx.cmd", "node", "bunx"].includes(cmd)) return "node";
@@ -73,7 +79,10 @@ export function kindOf(e: Entry): string {
 
 /** One-line command summary with likely secrets hidden. */
 export function summary(e: Entry): string {
-  if (e.url && !e.command) return e.url;
+  if (e.url && !e.command) {
+    const h = Object.keys(e.headers ?? {});
+    return h.length ? `${e.url}  (${h.map((k) => (isSecretKey(k) ? `${k}: ••••` : k)).join(", ")})` : e.url;
+  }
   const args = (e.args ?? []).map((a, i, all) => {
     const prev = all[i - 1] ?? "";
     if (/^--?[\w-]*(token|key|secret|password)[\w-]*=/i.test(a)) return a.replace(/=.*/, "=••••");
@@ -86,7 +95,10 @@ export function summary(e: Entry): string {
 
 /** Things the user should revoke/clean up when removing a server for good. */
 export function cleanupHints(e: Entry): { secrets: string[]; hosts: string[] } {
-  const secrets = Object.keys(e.env ?? {}).filter(isSecretKey);
+  const secrets = [
+    ...Object.keys(e.env ?? {}).filter(isSecretKey),
+    ...Object.keys(e.headers ?? {}).filter(isSecretKey).map((k) => `${k} header`),
+  ];
   const hosts = new Set<string>();
   const texts = [e.url ?? "", ...(e.args ?? []), ...Object.values(e.env ?? {})];
   for (const t of texts) {

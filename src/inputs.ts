@@ -8,11 +8,14 @@ import { Entry, isSecretKey } from "./api";
 export type Input =
   | { id: string; kind: "env"; key: string; label: string; secret: boolean; hint?: string; value: string }
   | { id: string; kind: "arg"; index: number; label: string; secret: boolean; hint?: string; value: string }
+  | { id: string; kind: "url"; label: string; secret: false; hint?: string; value: string }
+  // A remote server's header; `prefix` (e.g. "Bearer ") is kept in front of what the user types.
+  | { id: string; kind: "header"; key: string; prefix: string; label: string; secret: boolean; hint?: string; value: string }
   | {
       // "Authorization: Basic <base64(user:pass)>", as WordPress application passwords use.
       id: string;
       kind: "basic";
-      target: { index: number } | { envKey: string };
+      target: { index: number } | { envKey: string } | { headerKey: string };
       label: string;
       secret: true;
       hint?: string;
@@ -114,6 +117,34 @@ export function findInputs(entry: Entry): Input[] {
     });
   });
 
+  // Remote servers (Claude Code "type": "http"): placeholder URL and headers.
+  if (entry.url && !entry.command) {
+    if (isPlaceholder(entry.url)) {
+      out.push({ id: "url", kind: "url", label: "Server URL", secret: false, hint: "Replace the example address with your real one.", value: entry.url });
+    }
+    for (const [key, raw] of Object.entries(entry.headers ?? {})) {
+      const basic = raw.match(/^basic\s+(.*)$/i);
+      if (basic && (isPlaceholder(basic[1]) || HAS_VAR.test(basic[1]))) {
+        out.push(basicInput({ headerKey: key }, `basic-header-${key}`));
+        continue;
+      }
+      const bearer = raw.match(/^(bearer\s+)(.*)$/i);
+      const rest = bearer ? bearer[2] : raw;
+      if (isPlaceholder(rest)) {
+        out.push({
+          id: `header-${key}`,
+          kind: "header",
+          key,
+          prefix: bearer ? bearer[1] : "",
+          label: bearer ? `${key} token` : `${key} header`,
+          secret: isSecretKey(key) || !!bearer,
+          hint: bearer ? "Paste the token only; “Bearer ” is added for you." : hintFor(key, entry),
+          value: "",
+        });
+      }
+    }
+  }
+
   return out;
 
   function envInput(key: string, e: Entry): Input {
@@ -121,7 +152,7 @@ export function findInputs(entry: Entry): Input[] {
     const prefill = /^https?:\/\//i.test(current) ? current : ""; // edit just the domain
     return { id: `env-${key}`, kind: "env", key, label: prettify(key), secret: isSecretKey(key), hint: hintFor(key, e), value: prefill };
   }
-  function basicInput(target: { index: number } | { envKey: string }, id: string): Input {
+  function basicInput(target: { index: number } | { envKey: string } | { headerKey: string }, id: string): Input {
     return {
       id,
       kind: "basic",
@@ -154,9 +185,15 @@ export function applyInputs(entry: Entry, inputs: Input[]): Entry {
       e.env = { ...(e.env ?? {}), [i.key]: value };
     } else if (i.kind === "arg") {
       e.args![i.index] = value;
+    } else if (i.kind === "url") {
+      e.url = value;
+    } else if (i.kind === "header") {
+      e.headers = { ...(e.headers ?? {}), [i.key]: i.prefix + value };
     } else {
       const encoded = `Basic ${b64(`${i.username.trim()}:${value}`)}`;
-      if ("envKey" in i.target) {
+      if ("headerKey" in i.target) {
+        e.headers = { ...(e.headers ?? {}), [i.target.headerKey]: encoded };
+      } else if ("envKey" in i.target) {
         e.env = { ...(e.env ?? {}), [i.target.envKey]: encoded };
         // "Authorization: Basic ${AUTH}" would double the word "Basic"; point the header at the full value.
         const key = i.target.envKey;

@@ -11,7 +11,41 @@ fn home() -> PathBuf {
 
 /// True when running against a test copy instead of the real Claude config.
 pub fn is_test_mode() -> bool {
-    std::env::var("MCPSB_CLAUDE_DESKTOP_CONFIG").is_ok_and(|v| !v.is_empty())
+    ["MCPSB_CLAUDE_DESKTOP_CONFIG", "MCPSB_CLAUDE_CODE_CONFIG"]
+        .iter()
+        .any(|k| std::env::var(k).is_ok_and(|v| !v.is_empty()))
+}
+
+/// Claude Code's main file (user + local scopes). `MCPSB_CLAUDE_CODE_CONFIG` overrides it.
+pub fn claude_code_config_path() -> PathBuf {
+    match std::env::var("MCPSB_CLAUDE_CODE_CONFIG") {
+        Ok(p) if !p.is_empty() => PathBuf::from(p),
+        _ => home().join(".claude.json"),
+    }
+}
+
+/// A project's shared `.mcp.json`. In test mode it lives next to the test copy, never
+/// inside the real project folder.
+pub fn project_mcp_json(project: &str) -> PathBuf {
+    match std::env::var("MCPSB_CLAUDE_CODE_CONFIG") {
+        Ok(p) if !p.is_empty() => PathBuf::from(p)
+            .parent()
+            .unwrap_or(std::path::Path::new("."))
+            .join("projects")
+            .join(short_hash(project))
+            .join(".mcp.json"),
+        _ => PathBuf::from(project).join(".mcp.json"),
+    }
+}
+
+/// Stable short id for a path (FNV-1a), for file names.
+pub fn short_hash(s: &str) -> String {
+    let mut h: u64 = 0xcbf29ce484222325;
+    for b in s.bytes() {
+        h ^= b as u64;
+        h = h.wrapping_mul(0x100000001b3);
+    }
+    format!("{h:016x}")[..12].to_string()
 }
 
 /// Claude Desktop's config file. `MCPSB_CLAUDE_DESKTOP_CONFIG` overrides it so we can

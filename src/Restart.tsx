@@ -15,8 +15,11 @@ export function RestartFlow({
   turnedOff,
   claudeRunning,
   watch,
+  target = "desktop",
   onClose,
 }: {
+  /** Claude Code loads changes in new sessions, so there's nothing to restart. */
+  target?: "desktop" | "code";
   /** Run a connection test first (right after adding a server). */
   check: boolean;
   /** Servers that should be running after the restart. */
@@ -28,7 +31,8 @@ export function RestartFlow({
   watch: boolean;
   onClose: (restarted: boolean) => void;
 }) {
-  const [phase, setPhase] = useState<Phase>(check && turnedOn.length ? "checking" : "confirm");
+  const code = target === "code";
+  const [phase, setPhase] = useState<Phase>(check && turnedOn.length ? "checking" : code ? "done" : "confirm");
   const [tests, setTests] = useState<Record<string, ProbeResult | "running">>({});
   const [conns, setConns] = useState<Connection[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +55,7 @@ export function RestartFlow({
         if (cancelled.current) return;
         setTests((t) => ({ ...t, [s.name]: r }));
       }
-      if (!cancelled.current) setPhase("confirm");
+      if (!cancelled.current) setPhase(code ? "done" : "confirm");
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -90,7 +94,12 @@ export function RestartFlow({
     <div className="overlay">
       <div className="modal small" role="dialog" aria-label="Apply changes to Claude">
         <header className="modal-head">
-          <h2>{phase === "done" ? (allConnected || !turnedOn.length ? "All set" : "Claude restarted") : "Apply changes to Claude"}</h2>
+          <h2>
+            {phase !== "done"
+              ? code ? "Checking the server" : "Apply changes to Claude"
+              : code ? (failedTests.length ? "Saved, but the check failed" : "All set")
+              : allConnected || !turnedOn.length ? "All set" : "Claude restarted"}
+          </h2>
         </header>
         <div className="modal-body">
           <ol className="steps">
@@ -115,6 +124,18 @@ export function RestartFlow({
               </Step>
             )}
 
+            {code && (
+              <Step state={phase === "done" ? "done" : "todo"} title="Use it in Claude Code">
+                {phase === "done" && (
+                  <p>
+                    Start a <b>new</b> Claude Code session and it's there. In a session that's already open, type{" "}
+                    <code>/mcp</code> to see it and reconnect.
+                    {failedTests.length > 0 && <span className="warn-text"> The check above failed, so fix that first.</span>}
+                  </p>
+                )}
+              </Step>
+            )}
+            {!code && (
             <Step
               state={phase === "confirm" ? "active" : phase === "checking" ? "todo" : "done"}
               title={claudeRunning ? "Restart Claude" : "Open Claude"}
@@ -144,8 +165,9 @@ export function RestartFlow({
                 </p>
               )}
             </Step>
+            )}
 
-            {watch && (turnedOn.length > 0 || turnedOff.length > 0) && (
+            {!code && watch && (turnedOn.length > 0 || turnedOff.length > 0) && (
               <Step
                 state={
                   phase === "watching"

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readText } from "@tauri-apps/plugin-clipboard-manager";
 import { parsePasted } from "./templates";
-import { api, inApp, ClientStatus, Entry, errText, kindOf, ProbeResult, ServerInfo, summary } from "./api";
+import { api, inApp, ClientStatus, CodeScopes, Entry, errText, kindOf, ProbeResult, ServerInfo, summary } from "./api";
 import { Editor } from "./Editor";
 import { BackupsPanel, DeleteDialog, LogsDrawer } from "./Panels";
 import { TestResult } from "./TestResult";
@@ -10,12 +10,15 @@ import "./App.css";
 
 const CLIENTS = [
   { id: "claude-desktop", label: "Claude Desktop", ready: true },
-  { id: "claude-code", label: "Claude Code", ready: false },
+  { id: "claude-code", label: "Claude Code", ready: true },
   { id: "cursor", label: "Cursor", ready: false },
   { id: "vscode", label: "VS Code", ready: false },
 ];
 
 type View = "servers" | "backups";
+type Pending = { on: string[]; off: string[]; any: boolean };
+const NO_PENDING: Pending = { on: [], off: [], any: false };
+const appLabel = (id: string) => CLIENTS.find((c) => c.id === id)?.label ?? id;
 
 export default function App() {
   if (!inApp) return <NotInApp />;
@@ -36,7 +39,12 @@ function NotInApp() {
 }
 
 function Main() {
-  const [client, setClient] = useState("claude-desktop");
+  const [appId, setAppId] = useState("claude-desktop");
+  // Claude Code scope: "user" (all projects) | "local:<path>" (just me) | "project:<path>" (shared .mcp.json)
+  const [codeScope, setCodeScope] = useState("user");
+  const isCode = appId === "claude-code";
+  const client = isCode ? (codeScope === "user" ? "claude-code" : `claude-code:${codeScope}`) : appId;
+  const [scopes, setScopes] = useState<CodeScopes | null>(null);
   const [view, setView] = useState<View>("servers");
   const [servers, setServers] = useState<ServerInfo[] | null>(null);
   const [status, setStatus] = useState<ClientStatus | null>(null);
@@ -49,8 +57,11 @@ function Main() {
   const [logsFor, setLogsFor] = useState<string | null>(null);
   const [tests, setTests] = useState<Record<string, ProbeResult | "running">>({});
   const [busy, setBusy] = useState<string | null>(null);
-  // Changes Claude hasn't loaded yet (it only reads its config at startup).
-  const [pending, setPending] = useState<{ on: string[]; off: string[]; any: boolean }>({ on: [], off: [], any: false });
+  // Changes each app hasn't loaded yet (Claude Desktop reads its config only at startup).
+  const [pendingByApp, setPendingByApp] = useState<Record<string, Pending>>({});
+  const pending = pendingByApp[appId] ?? NO_PENDING;
+  const setPending = (next: Pending | ((p: Pending) => Pending)) =>
+    setPendingByApp((m) => ({ ...m, [appId]: typeof next === "function" ? next(m[appId] ?? NO_PENDING) : next }));
   const [flow, setFlow] = useState<{ check: boolean; on: { name: string; entry: Entry }[]; off: string[] } | null>(null);
   /** Snapshot what changed since Claude last started, for the restart flow. */
   const openFlow = (check: boolean, extraOn: { name: string; entry: Entry }[] = []) => {
@@ -74,11 +85,19 @@ function Main() {
       const list = await api.list(client);
       setServers(list);
       setLoadError(null);
+      if (client.startsWith("claude-code")) api.codeScopes().then(setScopes, () => {});
       detectClipboard(list);
     } catch (e) {
       setLoadError(errText(e));
       api.status(client).then(setStatus, () => {});
     }
+  }, [client]);
+
+  // Switching app or scope: don't show the previous list while the new one loads.
+  useEffect(() => {
+    setServers(null);
+    setTests({});
+    setLoadError(null);
   }, [client]);
 
   useEffect(() => {
@@ -99,7 +118,8 @@ function Main() {
     } catch {
       return; // empty clipboard, or not text
     }
-    if (!text.trim().startsWith("{") || text.length > 200_000 || text === dismissedClip.current) return setClip(null);
+    const looksLikeSetup = text.trim().startsWith("{") || /^\s*claude\s+mcp\s+add/.test(text);
+    if (!looksLikeSetup || text.length > 200_000 || text === dismissedClip.current) return setClip(null);
     const p = parsePasted(text);
     if (!p.servers) return setClip(null);
     const names = Object.keys(p.servers);
@@ -161,10 +181,10 @@ function Main() {
           {CLIENTS.map((c) => (
             <button
               key={c.id}
-              className={`nav-item ${client === c.id && view === "servers" ? "active" : ""}`}
+              className={`nav-item ${appId === c.id && view === "servers" ? "active" : ""}`}
               disabled={!c.ready}
               onClick={() => {
-                setClient(c.id);
+                setAppId(c.id);
                 setView("servers");
               }}
             >
@@ -180,7 +200,7 @@ function Main() {
         <div className="sidebar-foot muted">
           {status?.access_granted && (
             <div className="access-line">
-              Access to Claude: allowed ·{" "}
+              Access to {appLabel(appId)}: allowed ·{" "}
               <button
                 onClick={async () => {
                   await api.setAccess(client, false);
@@ -200,6 +220,7 @@ function Main() {
       <main className="main">
         {status && !status.access_granted ? (
           <AccessGate
+            app={appId}
             configPath={status.config_path}
             onAllow={async () => {
               try {
@@ -212,7 +233,16 @@ function Main() {
           />
         ) : (
         <>
-        {pendingRestart && (
+        {pendingRestart && isCode && (
+          <div className="banner">
+            <span>
+              New Claude Code sessions will use your changes. In a session that's already open, type <code>/mcp</code> to
+              reconnect.
+            </span>
+            <button className="ghost" onClick={() => setPending(NO_PENDING)}>Got it</button>
+          </div>
+        )}
+        {pendingRestart && !isCode && (
           <div className="banner">
             <span>Restart Claude to apply your changes.</span>
             <button className="primary" onClick={() => openFlow(false)}>
@@ -256,10 +286,11 @@ function Main() {
           <section className="panel">
             <div className="panel-head">
               <div>
-                <h1>Claude Desktop</h1>
+                <h1>{appLabel(appId)}</h1>
                 <button className="path" title="Show in Finder" onClick={() => api.revealConfig(client)}>
                   {status?.config_path ?? "…"}
                 </button>
+                {isCode && <ScopePicker scopes={scopes} value={codeScope} onChange={setCodeScope} />}
               </div>
               <button className="primary" onClick={() => setEditor({})}>+ Add server</button>
             </div>
@@ -278,8 +309,11 @@ function Main() {
               <div className="empty">Loading…</div>
             ) : servers.length === 0 ? (
               <div className="empty">
-                <h3>No MCP servers yet</h3>
-                <p>Add one from a template or paste the JSON from a server's README. No file editing needed.</p>
+                <h3>No MCP servers {isCode ? "here" : "yet"}</h3>
+                <p>
+                  Add one from a template, or paste the JSON {isCode ? "or the “claude mcp add” command " : ""}from a
+                  server's setup page. No file editing needed.
+                </p>
                 <button className="primary" onClick={() => setEditor({})}>+ Add your first server</button>
               </div>
             ) : (
@@ -315,7 +349,7 @@ function Main() {
                       </div>
                       <div className="row-actions">
                         <button className="ghost" onClick={() => test(s)} disabled={tests[s.name] === "running"}>Test</button>
-                        <button className="ghost" onClick={() => setLogsFor(s.name)}>Logs</button>
+                        {!isCode && <button className="ghost" onClick={() => setLogsFor(s.name)}>Logs</button>}
                         <button className="ghost" onClick={() => setEditor({ original: s })}>Edit</button>
                         <button className="ghost danger-text" onClick={() => setDeleting(s)}>Delete</button>
                       </div>
@@ -334,6 +368,7 @@ function Main() {
       {editor && (
         <Editor
           client={client}
+          app={appId}
           original={editor.original}
           initialJson={editor.initialJson}
           existingNames={(servers ?? []).map((s) => s.name)}
@@ -373,6 +408,7 @@ function Main() {
           turnedOff={flow.off}
           claudeRunning={!!status?.claude_running}
           watch={!status?.is_override}
+          target={isCode ? "code" : "desktop"}
           onClose={(restarted) => {
             setFlow(null);
             if (restarted) setPending({ on: [], off: [], any: false });
@@ -386,18 +422,67 @@ function Main() {
   );
 }
 
-function AccessGate({ configPath, onAllow }: { configPath: string; onAllow: () => void }) {
+const SCOPE_NOTES: Record<string, string> = {
+  user: "Available in every project, only for you. Saved in ~/.claude.json.",
+  local: "Only in this project, only for you. Saved in ~/.claude.json.",
+  project:
+    "Saved in the project's .mcp.json, so everyone who opens the project gets it (commit it to git). Don't put passwords here: use ${VAR} placeholders. Turning a server off only affects you.",
+};
+
+function ScopePicker({
+  scopes,
+  value,
+  onChange,
+}: {
+  scopes: CodeScopes | null;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const kind = value.split(":")[0];
+  const projects = (scopes?.projects ?? []).filter((p) => p.exists);
+  return (
+    <>
+      <div className="scope-picker">
+        <span className="muted">Where:</span>
+        <select value={value} onChange={(e) => onChange(e.target.value)} aria-label="Claude Code scope">
+          <option value="user">All projects · {scopes?.user_count ?? 0}</option>
+          {projects.map((p) => (
+            <optgroup key={p.path} label={`${p.name}  (${p.path})`}>
+              <option value={`local:${p.path}`}>{p.name}: just me · {p.local_count}</option>
+              <option value={`project:${p.path}`}>{p.name}: shared with team · {p.shared_count}</option>
+            </optgroup>
+          ))}
+        </select>
+      </div>
+      <div className="scope-note">{SCOPE_NOTES[kind]}</div>
+    </>
+  );
+}
+
+function AccessGate({ app, configPath, onAllow }: { app: string; configPath: string; onAllow: () => void }) {
+  const code = app === "claude-code";
   return (
     <section className="gate">
       <div className="logo" aria-hidden>⏻</div>
-      <h1>Allow access to Claude Desktop?</h1>
+      <h1>Allow access to {appLabel(app)}?</h1>
       <p className="muted">
-        MCP Switchboard manages Claude's MCP servers for you, so you never have to open Settings → Developer or
-        edit a JSON file. It needs your permission to read and change Claude's settings file:
+        {code
+          ? "MCP Switchboard manages Claude Code's MCP servers for you, so you never have to run “claude mcp add” or edit JSON. It needs your permission to read and change:"
+          : "MCP Switchboard manages Claude's MCP servers for you, so you never have to open Settings → Developer or edit a JSON file. It needs your permission to read and change Claude's settings file:"}
       </p>
-      <p className="mono muted" style={{ overflowWrap: "anywhere" }}>{configPath}</p>
+      <p className="mono muted" style={{ overflowWrap: "anywhere" }}>
+        {configPath}
+        {code && " and the .mcp.json file of a project, when you choose “shared with team”"}
+      </p>
       <div className="gate-list">
-        <div><b>✓</b><span>Changes only the MCP servers section. Your other Claude settings are kept as they are.</span></div>
+        <div>
+          <b>✓</b>
+          <span>
+            {code
+              ? "Changes only MCP server settings. Claude Code's other data in that file (history, trusted folders…) is kept exactly as it is."
+              : "Changes only the MCP servers section. Your other Claude settings are kept as they are."}
+          </span>
+        </div>
         <div><b>✓</b><span>Makes a backup before every change, so you can undo anything from Backups.</span></div>
         <div><b>✓</b><span>Asks you to review and allow each new server before it's added.</span></div>
         <div><b>✓</b><span>When you copy an MCP setup (e.g. "Copy configuration" in Elementor), offers to add it. The clipboard is read only on this Mac.</span></div>

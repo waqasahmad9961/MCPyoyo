@@ -39,8 +39,10 @@ type Fail = (String, String);
 
 fn run(entry: &Value) -> Result<ProbeResult, Fail> {
     let fail = |m: &str| (m.to_string(), String::new());
-    if entry.get("url").is_some() && entry.get("command").is_none() {
-        return Err(fail("Testing remote (URL) servers isn't supported yet. Enable it and check Claude's logs."));
+    if entry.get("command").is_none() {
+        if let Some(url) = entry.get("url").and_then(Value::as_str) {
+            return probe_http(url, entry);
+        }
     }
     let command = entry.get("command").and_then(Value::as_str).ok_or_else(|| fail("No command"))?;
     let args: Vec<String> = entry
@@ -157,6 +159,118 @@ fn run(entry: &Value) -> Result<ProbeResult, Fail> {
     }
 }
 
+/// Remote server over Streamable HTTP (Claude Code's `"type": "http"`).
+fn probe_http(url: &str, entry: &Value) -> Result<ProbeResult, Fail> {
+    let fail = |m: String| (m, String::new());
+    match entry.get("type").and_then(Value::as_str) {
+        Some("sse") => return Err(fail("Testing SSE servers isn't supported. SSE is deprecated; use \"type\": \"http\" if the server offers it.".into())),
+        Some("ws") => return Err(fail("Testing WebSocket servers isn't supported yet.".into())),
+        _ => {}
+    }
+    let url = expand_env(url);
+    let headers: Vec<(String, String)> = entry
+        .get("headers")
+        .and_then(Value::as_object)
+        .map(|h| h.iter().filter_map(|(k, v)| Some((k.clone(), expand_env(v.as_str()?)))).collect())
+        .unwrap_or_default();
+    let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(25)).build();
+    let mut session: Option<String> = None;
+
+    let mut call = |body: Value, expect_id: Option<i64>| -> Result<Option<Value>, String> {
+        let mut req = agent
+            .post(&url)
+            .set("Content-Type", "application/json")
+            .set("Accept", "application/json, text/event-stream")
+            .set("MCP-Protocol-Version", "2025-06-18");
+        for (k, v) in &headers {
+            req = req.set(k, v);
+        }
+        if let Some(sid) = &session {
+            req = req.set("Mcp-Session-Id", sid);
+        }
+        let resp = match req.send_string(&body.to_string()) {
+            Ok(r) => r,
+            Err(ureq::Error::Status(401 | 403, r)) => {
+                return Err(format!(
+                    "The server refused the login (HTTP {}). Check the password, token or application password.",
+                    r.status()
+                ))
+            }
+            Err(ureq::Error::Status(code, r)) => {
+                let text = r.into_string().unwrap_or_default();
+                return Err(format!("The server answered HTTP {code}. {}", tail(&text, 300)));
+            }
+            Err(e) => return Err(format!("Couldn't reach {url}: {e}")),
+        };
+        if let Some(sid) = resp.header("mcp-session-id") {
+            session = Some(sid.to_string());
+        }
+        let Some(id) = expect_id else { return Ok(None) };
+        let is_sse = resp.content_type().contains("event-stream");
+        let reader = BufReader::new(resp.into_reader());
+        for line in reader.lines().map_while(Result::ok) {
+            let json = if is_sse { line.strip_prefix("data:").map(str::trim) } else { Some(line.as_str()) };
+            if let Some(v) = json.and_then(|j| serde_json::from_str::<Value>(j).ok()) {
+                if v.get("id").and_then(Value::as_i64) == Some(id) {
+                    return Ok(Some(v));
+                }
+            }
+        }
+        Err("The server's reply didn't contain an MCP response.".into())
+    };
+
+    let init = call(
+        json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {},
+            "clientInfo": {"name": "mcp-switchboard", "version": env!("CARGO_PKG_VERSION")}
+        }}),
+        Some(1),
+    )
+    .map_err(fail)?
+    .unwrap();
+    if let Some(err) = init.get("error") {
+        return Err(fail(format!("Server rejected initialize: {err}")));
+    }
+    let info = &init["result"]["serverInfo"];
+    let mut result = ProbeResult {
+        server_name: info["name"].as_str().map(String::from),
+        server_version: info["version"].as_str().map(String::from),
+        ..Default::default()
+    };
+    let _ = call(json!({"jsonrpc": "2.0", "method": "notifications/initialized"}), None);
+    if init["result"]["capabilities"].get("tools").is_some() {
+        if let Ok(Some(tools)) = call(json!({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}), Some(2)) {
+            result.tools = tools["result"]["tools"]
+                .as_array()
+                .map(|a| a.iter().filter_map(|t| t["name"].as_str().map(String::from)).collect())
+                .unwrap_or_default();
+        }
+    }
+    result.ok = true;
+    Ok(result)
+}
+
+/// `${VAR}` and `${VAR:-default}`, as Claude Code expands them in .mcp.json.
+fn expand_env(s: &str) -> String {
+    let mut out = String::new();
+    let mut rest = s;
+    while let Some(start) = rest.find("${") {
+        out.push_str(&rest[..start]);
+        let Some(end) = rest[start..].find('}') else { break };
+        let inner = &rest[start + 2..start + end];
+        let (name, default) = inner.split_once(":-").map_or((inner, None), |(n, d)| (n, Some(d)));
+        match (std::env::var(name), default) {
+            (Ok(v), _) if !v.is_empty() => out.push_str(&v),
+            (_, Some(d)) => out.push_str(d),
+            _ => out.push_str(&rest[start..start + end + 1]),
+        }
+        rest = &rest[start + end + 1..];
+    }
+    out.push_str(rest);
+    out
+}
+
 fn wait_for_id(rx: &mpsc::Receiver<Value>, id: i64, timeout: Duration) -> Result<Value, String> {
     let deadline = Instant::now() + timeout;
     loop {
@@ -224,6 +338,78 @@ mod tests {
         assert!(r.ok, "{:?}", r.error);
         assert_eq!(r.server_name.as_deref(), Some("fake"));
         assert_eq!(r.tools, ["hello"]);
+    }
+
+    /// Minimal Streamable-HTTP MCP server on localhost: answers initialize (as SSE),
+    /// accepts the notification, and answers tools/list (as JSON). Checks the auth header.
+    fn fake_http_server() -> String {
+        use std::io::{Read as _, Write as _};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        std::thread::spawn(move || {
+            for stream in listener.incoming().take(3) {
+                let mut stream = stream.unwrap();
+                // Read headers, then exactly Content-Length bytes of body.
+                let mut data = Vec::new();
+                let mut buf = [0u8; 4096];
+                let req = loop {
+                    let n = stream.read(&mut buf).unwrap();
+                    data.extend_from_slice(&buf[..n]);
+                    let text = String::from_utf8_lossy(&data).to_string();
+                    if let Some(h) = text.find("\r\n\r\n") {
+                        let len = text[..h]
+                            .lines()
+                            .find_map(|l| l.to_ascii_lowercase().strip_prefix("content-length:").map(|v| v.trim().parse::<usize>().unwrap_or(0)))
+                            .unwrap_or(0);
+                        if data.len() >= h + 4 + len || n == 0 {
+                            break text;
+                        }
+                    }
+                    if n == 0 {
+                        break text;
+                    }
+                };
+                let authed = req.contains("Authorization: Basic dTpw") || req.contains("authorization: Basic dTpw");
+                let reply = if !authed {
+                    "HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string()
+                } else if req.contains("\"initialize\"") {
+                    let body = "event: message\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"fake-http\",\"version\":\"2\"}}}\n\n";
+                    format!("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nMcp-Session-Id: abc\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len())
+                } else if req.contains("tools/list") {
+                    let body = "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"tools\":[{\"name\":\"a\"},{\"name\":\"b\"}]}}";
+                    format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len())
+                } else {
+                    "HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string()
+                };
+                stream.write_all(reply.as_bytes()).unwrap();
+            }
+        });
+        format!("http://{addr}/mcp")
+    }
+
+    #[test]
+    fn http_server_handshake() {
+        let url = fake_http_server();
+        let r = probe(&json!({"type": "http", "url": url, "headers": {"Authorization": "Basic dTpw"}}));
+        assert!(r.ok, "{:?}", r.error);
+        assert_eq!(r.server_name.as_deref(), Some("fake-http"));
+        assert_eq!(r.tools, ["a", "b"]);
+    }
+
+    #[test]
+    fn http_server_bad_login() {
+        let url = fake_http_server();
+        let r = probe(&json!({"type": "http", "url": url, "headers": {"Authorization": "Basic wrong"}}));
+        assert!(!r.ok);
+        assert!(r.error.unwrap().contains("refused the login"));
+    }
+
+    #[test]
+    fn env_expansion() {
+        unsafe { std::env::set_var("MCPSB_T_HOST", "h.test") };
+        assert_eq!(expand_env("https://${MCPSB_T_HOST}/x"), "https://h.test/x");
+        assert_eq!(expand_env("${MCPSB_T_MISSING:-d}/y"), "d/y");
+        assert_eq!(expand_env("${MCPSB_T_MISSING}"), "${MCPSB_T_MISSING}");
     }
 
     #[test]
