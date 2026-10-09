@@ -8,7 +8,10 @@ without hand-editing JSON. macOS first, Windows second. Free core + paid Pro.
 - `src-tauri/src/probe.rs` — "Test server": spawn stdio server, MCP initialize + tools/list.
 - `src-tauri/src/system.rs` — OS paths, PATH fix-up, restart Claude, logs, reveal in Finder.
 - `src-tauri/src/lib.rs` — Tauri commands (thin; run blocking work via `blocking()`).
-- `src/` — React UI. `api.ts` wraps every command; `templates.ts` holds add-server templates and paste parsing.
+- `src-tauri/src/settings.rs` — per-client user permission; data commands refuse until granted.
+- `src/` — React UI. `api.ts` wraps every command; `templates.ts` holds add-server templates and paste parsing;
+  `inputs.ts` finds missing passwords/keys/placeholders and fills them (incl. WordPress Basic auth).
+- `src/devMock.ts` — dev-only fake backend: open http://localhost:1420/?mock (or ?mock=granted) in a browser.
 
 ## Config-safety rules (never break these)
 1. Back up the target file before every write (`backup_current`), keep newest 30.
@@ -16,8 +19,10 @@ without hand-editing JSON. macOS first, Windows second. Free core + paid Pro.
 3. Atomic writes only (`atomic_write_json`: temp file in same dir, fsync, rename).
 4. Preserve every key we don't own, and key order (`serde_json` `preserve_order`).
 5. Disabled servers live in our app-data store, not in the client config.
-6. Secrets: never log them; mask in UI; no network calls except opt-in update checks.
-7. Develop with `npm run dev:safe` (edits `.sandbox/` copy via `MCPSB_CLAUDE_DESKTOP_CONFIG`). Never point tests at the real config.
+6. Permission first: never read/write a client config until the user allowed it (enforced in Rust `manager()`).
+   Every new server goes through "Review and allow".
+7. Secrets: never log them; mask in UI; no network calls except opt-in update checks.
+8. Develop with `npm run dev:safe` (edits `.sandbox/` copy via `MCPSB_CLAUDE_DESKTOP_CONFIG`). Never point tests at the real config.
 
 ## Commands
 - `npm run dev:safe` — run app against the sandbox copy

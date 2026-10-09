@@ -1,5 +1,6 @@
 mod config;
 mod probe;
+mod settings;
 mod system;
 
 use config::{BackupInfo, ConfigManager, ImportResult, ServerInfo};
@@ -9,9 +10,23 @@ use tauri::{AppHandle, Manager};
 
 type Res<T> = Result<T, String>;
 
+pub const ACCESS_DENIED: &str = "ACCESS_NOT_GRANTED";
+
+fn data_dir(app: &AppHandle) -> Res<std::path::PathBuf> {
+    app.path().app_data_dir().map_err(|e| e.to_string())
+}
+
+/// Like `manager_unchecked`, but refuses until the user has allowed access to this client.
+fn manager(app: &AppHandle, client: &str) -> Res<ConfigManager> {
+    if !settings::access_granted(&data_dir(app)?, client) {
+        return Err(ACCESS_DENIED.into());
+    }
+    manager_unchecked(app, client)
+}
+
 /// Supported clients. Only Claude Desktop for now; Claude Code, Cursor and VS Code
 /// come in later milestones.
-fn manager(app: &AppHandle, client: &str) -> Res<ConfigManager> {
+fn manager_unchecked(app: &AppHandle, client: &str) -> Res<ConfigManager> {
     let data = app.path().app_data_dir().map_err(|e| e.to_string())?;
     match client {
         "claude-desktop" => Ok(ConfigManager {
@@ -35,13 +50,16 @@ struct ClientStatus {
     config_exists: bool,
     claude_running: bool,
     is_override: bool,
+    access_granted: bool,
 }
 
 #[tauri::command]
 async fn client_status(app: AppHandle, client: String) -> Res<ClientStatus> {
-    let m = manager(&app, &client)?;
+    let m = manager_unchecked(&app, &client)?;
+    let access_granted = settings::access_granted(&data_dir(&app)?, &client);
     blocking(move || {
         Ok(ClientStatus {
+            access_granted,
             config_exists: m.config_path.exists(),
             config_path: m.config_path.display().to_string(),
             claude_running: system::claude_running(),
@@ -49,6 +67,12 @@ async fn client_status(app: AppHandle, client: String) -> Res<ClientStatus> {
         })
     })
     .await
+}
+
+#[tauri::command]
+async fn set_access(app: AppHandle, client: String, allowed: bool) -> Res<()> {
+    manager_unchecked(&app, &client)?; // validates the client id
+    settings::set_access(&data_dir(&app)?, &client, allowed)
 }
 
 #[tauri::command]
@@ -116,7 +140,7 @@ async fn restart_claude() -> Res<()> {
 
 #[tauri::command]
 async fn reveal_config(app: AppHandle, client: String) -> Res<()> {
-    let m = manager(&app, &client)?;
+    let m = manager_unchecked(&app, &client)?;
     blocking(move || {
         let p = if m.config_path.exists() { m.config_path } else { m.config_path.parent().unwrap().to_path_buf() };
         system::reveal(&p)
@@ -140,6 +164,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             client_status,
+            set_access,
             list_servers,
             set_enabled,
             save_server,

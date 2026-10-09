@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import { api, Entry, errText, isSecretKey, ProbeResult } from "./api";
+import { api, Entry, errText, isSecretKey, ProbeResult, summary } from "./api";
 import { parsePasted, TEMPLATES } from "./templates";
+import { applyInputs, findInputs, hostsOf, Input, inputComplete } from "./inputs";
 import { TestResult } from "./TestResult";
 
 type Props = {
@@ -12,6 +13,7 @@ type Props = {
 };
 
 type EnvRow = { key: string; value: string; show: boolean };
+type ReviewItem = { name: string; entry: Entry; inputs: Input[] };
 
 const toRows = (env?: Record<string, string>): EnvRow[] =>
   Object.entries(env ?? {}).map(([key, value]) => ({ key, value, show: false }));
@@ -31,6 +33,8 @@ export function Editor({ client, original, onClose, onSaved }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [probe, setProbe] = useState<ProbeResult | "running" | null>(null);
+  const [review, setReview] = useState<ReviewItem[] | null>(null);
+  const [shown, setShown] = useState<Record<string, boolean>>({});
 
   /** Builds the entry from the form, keeping any extra keys the original had (cwd, type…). */
   const formEntry = (): Entry => {
@@ -84,32 +88,51 @@ export function Editor({ client, original, onClose, onSaved }: Props) {
   const pasted = useMemo(() => (tab === "json" && jsonText.trim() ? parsePasted(jsonText) : null), [tab, jsonText]);
   const pastedCount = pasted?.servers ? Object.keys(pasted.servers).length : 0;
 
-  const save = async () => {
+  /** The servers this dialog will write, before missing values are filled in. */
+  const collect = (): ReviewItem[] => {
+    if (tab === "json") {
+      if (!pasted || pasted.error) throw pasted?.error ?? "Paste a server's JSON first.";
+      if (pasted.servers) {
+        if (editing && pastedCount > 1) throw "When editing, paste only this one server.";
+        return Object.entries(pasted.servers).map(([n, e]) => ({ name: n, entry: e, inputs: findInputs(e) }));
+      }
+      const n = name.trim();
+      if (!n) throw "Give the server a name (switch to the Form tab), or paste it as {\"name\": {...}}.";
+      return [{ name: n, entry: pasted.single!, inputs: findInputs(pasted.single!) }];
+    }
+    const e = formEntry();
+    return [{ name: name.trim(), entry: e, inputs: findInputs(e) }];
+  };
+
+  /** Step 1 → step 2. New servers always get a review; edits only when something is missing. */
+  const next = async () => {
+    setError(null);
+    try {
+      const items = collect();
+      if (!items[0].name) throw "Give the server a name.";
+      if (editing && items.every((i) => i.inputs.length === 0)) return await commit(items);
+      setReview(items);
+      setProbe(null);
+    } catch (e) {
+      setError(errText(e));
+    }
+  };
+
+  const commit = async (items: ReviewItem[]) => {
     setError(null);
     setBusy(true);
     try {
-      if (tab === "json") {
-        if (!pasted || pasted.error) throw pasted?.error ?? "Paste a server's JSON first.";
-        if (pasted.servers && (!editing || pastedCount > 1)) {
-          if (editing) throw "When editing, paste only this one server.";
-          const results = await api.import(client, pasted.servers);
-          const ok = results.filter((r) => r.ok).map((r) => r.name);
-          const bad = results.filter((r) => !r.ok);
-          if (!ok.length) throw bad.map((b) => `${b.name}: ${b.error}`).join("\n");
-          onSaved(
-            `Added ${ok.join(", ")}.` + (bad.length ? ` Skipped: ${bad.map((b) => `${b.name} (${b.error})`).join("; ")}` : ""),
-          );
-          return;
-        }
-        const entry = pasted.single ?? Object.values(pasted.servers!)[0];
-        const n = pasted.single ? name.trim() : Object.keys(pasted.servers!)[0];
-        if (!n) throw "Give the server a name (switch to the Form tab), or paste it as {\"name\": {...}}.";
-        await api.save(client, original?.name ?? null, n, entry);
-        onSaved(editing ? `Saved ${n}.` : `Added ${n}.`);
+      const final = items.map((i) => ({ name: i.name, entry: applyInputs(i.entry, i.inputs) }));
+      if (final.length === 1) {
+        await api.save(client, original?.name ?? null, final[0].name, final[0].entry);
+        onSaved(editing ? `Saved ${final[0].name}.` : `Added ${final[0].name} to Claude.`);
         return;
       }
-      await api.save(client, original?.name ?? null, name, formEntry());
-      onSaved(editing ? `Saved ${name.trim()}.` : `Added ${name.trim()}.`);
+      const results = await api.import(client, Object.fromEntries(final.map((f) => [f.name, f.entry])));
+      const ok = results.filter((r) => r.ok).map((r) => r.name);
+      const bad = results.filter((r) => !r.ok);
+      if (!ok.length) throw bad.map((b) => `${b.name}: ${b.error}`).join("\n");
+      onSaved(`Added ${ok.join(", ")} to Claude.` + (bad.length ? ` Skipped: ${bad.map((b) => `${b.name} (${b.error})`).join("; ")}` : ""));
     } catch (e) {
       setError(errText(e));
     } finally {
@@ -117,10 +140,21 @@ export function Editor({ client, original, onClose, onSaved }: Props) {
     }
   };
 
+  const reviewReady = !review || review.every((it) => it.inputs.every(inputComplete));
+
+  const updateInput = (item: number, id: string, patch: Partial<Input>) =>
+    setReview((r) =>
+      r!.map((it, i) =>
+        i !== item ? it : { ...it, inputs: it.inputs.map((x) => (x.id === id ? ({ ...x, ...patch } as Input) : x)) },
+      ),
+    );
+
   const runTest = async () => {
     setProbe("running");
     let entry = formEntry();
-    if (tab === "json" && pasted && !pasted.error) {
+    if (review) {
+      entry = applyInputs(review[0].entry, review[0].inputs);
+    } else if (tab === "json" && pasted && !pasted.error) {
       entry = pasted.single ?? Object.values(pasted.servers ?? {})[0] ?? entry;
     }
     try {
@@ -138,15 +172,82 @@ export function Editor({ client, original, onClose, onSaved }: Props) {
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal" role="dialog" aria-label={editing ? "Edit server" : "Add server"}>
         <header className="modal-head">
-          <h2>{editing ? `Edit “${original!.name}”` : "Add a server"}</h2>
-          <div className="seg">
-            <button className={tab === "form" ? "on" : ""} onClick={() => switchTab("form")}>Form</button>
-            <button className={tab === "json" ? "on" : ""} onClick={() => switchTab("json")}>Paste JSON</button>
-          </div>
+          <h2>{review ? "Review and allow" : editing ? `Edit “${original!.name}”` : "Add a server"}</h2>
+          {!review && (
+            <div className="seg">
+              <button className={tab === "form" ? "on" : ""} onClick={() => switchTab("form")}>Form</button>
+              <button className={tab === "json" ? "on" : ""} onClick={() => switchTab("json")}>Paste JSON</button>
+            </div>
+          )}
         </header>
 
         <div className="modal-body">
-          {tab === "form" ? (
+          {review ? (
+            <>
+              {review.map((item, idx) => (
+                <div className="review-card" key={item.name}>
+                  <div className="review-title">{item.name}</div>
+                  <dl className="review-facts">
+                    <dt>Runs on your Mac</dt>
+                    <dd className="mono">{summary(applyInputs(item.entry, item.inputs))}</dd>
+                    {hostsOf(applyInputs(item.entry, item.inputs)).length > 0 && (
+                      <>
+                        <dt>Connects to</dt>
+                        <dd>{hostsOf(applyInputs(item.entry, item.inputs)).join(", ")}</dd>
+                      </>
+                    )}
+                  </dl>
+                  {item.inputs.length > 0 && (
+                    <div className="needs">
+                      <div className="needs-title">This server needs a few details</div>
+                      {item.inputs.map((inp) => {
+                        const key = `${idx}-${inp.id}`;
+                        const visible = shown[key];
+                        return (
+                          <div className="field" key={inp.id}>
+                            <span>{inp.label}</span>
+                            {inp.kind === "basic" && (
+                              <input
+                                placeholder="Username"
+                                value={inp.username}
+                                autoComplete="off"
+                                spellCheck={false}
+                                onChange={(e) => updateInput(idx, inp.id, { username: e.target.value })}
+                              />
+                            )}
+                            <div className="env-row">
+                              <input
+                                type={inp.secret && !visible ? "password" : "text"}
+                                placeholder={inp.kind === "basic" ? "Application password" : inp.secret ? "Paste it here" : ""}
+                                value={inp.value}
+                                autoComplete="off"
+                                spellCheck={false}
+                                onChange={(e) => updateInput(idx, inp.id, { value: e.target.value })}
+                              />
+                              {inp.secret && (
+                                <button className="icon" onClick={() => setShown({ ...shown, [key]: !visible })}>
+                                  {visible ? "Hide" : "Show"}
+                                </button>
+                              )}
+                            </div>
+                            {inp.hint && <small>{inp.hint}</small>}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ))}
+              <div className="consent">
+                <strong>Allow MCP Switchboard to add {review.length > 1 ? "these servers" : "this server"} to Claude Desktop?</strong>
+                <ul>
+                  <li>Claude will start {review.length > 1 ? "them" : "it"} with the same access to your Mac as your user account. Only add servers from sources you trust.</li>
+                  <li>Passwords and keys are saved in Claude's settings file on this Mac. They're never uploaded by this app.</li>
+                  <li>A backup of the settings file is made first, so you can undo this from Backups.</li>
+                </ul>
+              </div>
+            </>
+          ) : tab === "form" ? (
             <>
               {!editing && (
                 <label className="field">
@@ -222,14 +323,27 @@ export function Editor({ client, original, onClose, onSaved }: Props) {
         </div>
 
         <footer className="modal-foot">
-          <button className="ghost" onClick={runTest} disabled={busy || probe === "running"}>
-            {probe === "running" ? "Testing…" : "Test server"}
-          </button>
+          {(!review || review.length === 1) && (
+            <button className="ghost" onClick={runTest} disabled={busy || probe === "running" || !reviewReady}>
+              {probe === "running" ? "Testing…" : "Test server"}
+            </button>
+          )}
           <span className="grow" />
-          <button className="ghost" onClick={onClose}>Cancel</button>
-          <button className="primary" onClick={save} disabled={busy}>
-            {busy ? "Saving…" : editing ? "Save" : pastedCount > 1 ? `Add ${pastedCount} servers` : "Add server"}
-          </button>
+          {review ? (
+            <>
+              <button className="ghost" onClick={() => { setReview(null); setProbe(null); setError(null); }}>Back</button>
+              <button className="primary" onClick={() => commit(review)} disabled={busy || !reviewReady}>
+                {busy ? "Saving…" : editing ? "Allow and save" : "Allow and add"}
+              </button>
+            </>
+          ) : (
+            <>
+              <button className="ghost" onClick={onClose}>Cancel</button>
+              <button className="primary" onClick={next} disabled={busy}>
+                {busy ? "Saving…" : editing ? "Save" : "Continue"}
+              </button>
+            </>
+          )}
         </footer>
       </div>
     </div>

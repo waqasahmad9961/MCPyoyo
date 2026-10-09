@@ -55,9 +55,10 @@ function Main() {
 
   const refresh = useCallback(async () => {
     try {
-      const [list, st] = await Promise.all([api.list(client), api.status(client)]);
-      setServers(list);
+      const st = await api.status(client);
       setStatus(st);
+      if (!st.access_granted) return;
+      setServers(await api.list(client));
       setLoadError(null);
     } catch (e) {
       setLoadError(errText(e));
@@ -149,12 +150,40 @@ function Main() {
           </button>
         </nav>
         <div className="sidebar-foot muted">
+          {status?.access_granted && (
+            <div className="access-line">
+              Access to Claude: allowed ·{" "}
+              <button
+                onClick={async () => {
+                  await api.setAccess(client, false);
+                  setServers(null);
+                  refresh();
+                }}
+              >
+                Revoke
+              </button>
+            </div>
+          )}
           Not affiliated with Anthropic.
           <br />v0.1.0
         </div>
       </aside>
 
       <main className="main">
+        {status && !status.access_granted ? (
+          <AccessGate
+            configPath={status.config_path}
+            onAllow={async () => {
+              try {
+                await api.setAccess(client, true);
+                refresh();
+              } catch (e) {
+                notify(errText(e), true);
+              }
+            }}
+          />
+        ) : (
+        <>
         {pendingRestart && (
           <div className="banner">
             <span>Restart Claude to apply your changes.</span>
@@ -245,6 +274,8 @@ function Main() {
             )}
           </section>
         )}
+        </>
+        )}
       </main>
 
       {editor && (
@@ -282,5 +313,29 @@ function Main() {
       {logsFor && <LogsDrawer name={logsFor} onClose={() => setLogsFor(null)} />}
       {toast && <div className={`toast ${toast.bad ? "bad" : ""}`} role="status">{toast.text}</div>}
     </div>
+  );
+}
+
+function AccessGate({ configPath, onAllow }: { configPath: string; onAllow: () => void }) {
+  return (
+    <section className="gate">
+      <div className="logo" aria-hidden>⏻</div>
+      <h1>Allow access to Claude Desktop?</h1>
+      <p className="muted">
+        MCP Switchboard manages Claude's MCP servers for you, so you never have to open Settings → Developer or
+        edit a JSON file. It needs your permission to read and change Claude's settings file:
+      </p>
+      <p className="mono muted" style={{ overflowWrap: "anywhere" }}>{configPath}</p>
+      <div className="gate-list">
+        <div><b>✓</b><span>Changes only the MCP servers section. Your other Claude settings are kept as they are.</span></div>
+        <div><b>✓</b><span>Makes a backup before every change, so you can undo anything from Backups.</span></div>
+        <div><b>✓</b><span>Asks you to review and allow each new server before it's added.</span></div>
+        <div><b className="no">✕</b><span>Never uploads your settings, passwords or keys. Everything stays on this Mac.</span></div>
+      </div>
+      <div className="gate-actions">
+        <button className="primary" onClick={onAllow}>Allow access</button>
+        <span className="muted">You can revoke this any time from the sidebar.</span>
+      </div>
+    </section>
   );
 }

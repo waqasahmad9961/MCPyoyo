@@ -16,6 +16,7 @@ export type ClientStatus = {
   config_exists: boolean;
   claude_running: boolean;
   is_override: boolean;
+  access_granted: boolean;
 };
 export type ProbeResult = {
   ok: boolean;
@@ -32,6 +33,7 @@ export const inApp = typeof window !== "undefined" && "__TAURI_INTERNALS__" in w
 
 export const api = {
   status: (client: string) => invoke<ClientStatus>("client_status", { client }),
+  setAccess: (client: string, allowed: boolean) => invoke<void>("set_access", { client, allowed }),
   list: (client: string) => invoke<ServerInfo[]>("list_servers", { client }),
   setEnabled: (client: string, name: string, enabled: boolean) =>
     invoke<void>("set_enabled", { client, name, enabled }),
