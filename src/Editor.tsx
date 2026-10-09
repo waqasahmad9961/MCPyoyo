@@ -1,0 +1,237 @@
+import { useMemo, useState } from "react";
+import { api, Entry, errText, isSecretKey, ProbeResult } from "./api";
+import { parsePasted, TEMPLATES } from "./templates";
+import { TestResult } from "./TestResult";
+
+type Props = {
+  client: string;
+  /** Present when editing an existing server. */
+  original?: { name: string; entry: Entry };
+  onClose: () => void;
+  onSaved: (message: string) => void;
+};
+
+type EnvRow = { key: string; value: string; show: boolean };
+
+const toRows = (env?: Record<string, string>): EnvRow[] =>
+  Object.entries(env ?? {}).map(([key, value]) => ({ key, value, show: false }));
+
+export function Editor({ client, original, onClose, onSaved }: Props) {
+  const editing = !!original;
+  const [tab, setTab] = useState<"form" | "json">("form");
+  const [templateId, setTemplateId] = useState(editing ? "" : "npx");
+  const template = TEMPLATES.find((t) => t.id === templateId);
+
+  const start = original?.entry ?? TEMPLATES[0].entry;
+  const [name, setName] = useState(original?.name ?? "");
+  const [command, setCommand] = useState(start.command ?? "");
+  const [argsText, setArgsText] = useState((start.args ?? []).join("\n"));
+  const [env, setEnv] = useState<EnvRow[]>(toRows(start.env));
+  const [jsonText, setJsonText] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [probe, setProbe] = useState<ProbeResult | "running" | null>(null);
+
+  /** Builds the entry from the form, keeping any extra keys the original had (cwd, type…). */
+  const formEntry = (): Entry => {
+    const e: Entry = { ...(original?.entry ?? {}) };
+    if (command.trim()) e.command = command.trim();
+    else delete e.command;
+    const args = argsText.split("\n").map((a) => a.trim()).filter(Boolean);
+    if (args.length) e.args = args;
+    else delete e.args;
+    const envObj = Object.fromEntries(env.filter((r) => r.key.trim()).map((r) => [r.key.trim(), r.value]));
+    if (Object.keys(envObj).length) e.env = envObj;
+    else delete e.env;
+    return e;
+  };
+
+  const loadEntry = (e: Entry) => {
+    setCommand(e.command ?? "");
+    setArgsText((e.args ?? []).join("\n"));
+    setEnv(toRows(e.env));
+  };
+
+  const pickTemplate = (id: string) => {
+    setTemplateId(id);
+    const t = TEMPLATES.find((x) => x.id === id);
+    if (!t) return;
+    loadEntry(t.entry);
+    if (t.name && !name) setName(t.name);
+    setProbe(null);
+  };
+
+  const switchTab = (next: "form" | "json") => {
+    setError(null);
+    if (next === "json") {
+      // Adding with an untouched form: start empty so pasting is one step.
+      const e = formEntry();
+      setJsonText(editing || name.trim() ? JSON.stringify(name.trim() ? { [name.trim()]: e } : e, null, 2) : "");
+    } else if (jsonText.trim()) {
+      const p = parsePasted(jsonText);
+      if (p.error) return setError(p.error);
+      if (p.single) loadEntry(p.single);
+      else if (p.servers) {
+        const names = Object.keys(p.servers);
+        if (names.length > 1) return setError("This JSON has several servers. Save them from the JSON tab.");
+        setName(names[0]);
+        loadEntry(p.servers[names[0]]);
+      }
+    }
+    setTab(next);
+  };
+
+  const pasted = useMemo(() => (tab === "json" && jsonText.trim() ? parsePasted(jsonText) : null), [tab, jsonText]);
+  const pastedCount = pasted?.servers ? Object.keys(pasted.servers).length : 0;
+
+  const save = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      if (tab === "json") {
+        if (!pasted || pasted.error) throw pasted?.error ?? "Paste a server's JSON first.";
+        if (pasted.servers && (!editing || pastedCount > 1)) {
+          if (editing) throw "When editing, paste only this one server.";
+          const results = await api.import(client, pasted.servers);
+          const ok = results.filter((r) => r.ok).map((r) => r.name);
+          const bad = results.filter((r) => !r.ok);
+          if (!ok.length) throw bad.map((b) => `${b.name}: ${b.error}`).join("\n");
+          onSaved(
+            `Added ${ok.join(", ")}.` + (bad.length ? ` Skipped: ${bad.map((b) => `${b.name} (${b.error})`).join("; ")}` : ""),
+          );
+          return;
+        }
+        const entry = pasted.single ?? Object.values(pasted.servers!)[0];
+        const n = pasted.single ? name.trim() : Object.keys(pasted.servers!)[0];
+        if (!n) throw "Give the server a name (switch to the Form tab), or paste it as {\"name\": {...}}.";
+        await api.save(client, original?.name ?? null, n, entry);
+        onSaved(editing ? `Saved ${n}.` : `Added ${n}.`);
+        return;
+      }
+      await api.save(client, original?.name ?? null, name, formEntry());
+      onSaved(editing ? `Saved ${name.trim()}.` : `Added ${name.trim()}.`);
+    } catch (e) {
+      setError(errText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const runTest = async () => {
+    setProbe("running");
+    let entry = formEntry();
+    if (tab === "json" && pasted && !pasted.error) {
+      entry = pasted.single ?? Object.values(pasted.servers ?? {})[0] ?? entry;
+    }
+    try {
+      setProbe(await api.test(entry));
+    } catch (e) {
+      setError(errText(e));
+      setProbe(null);
+    }
+  };
+
+  const updateEnv = (i: number, patch: Partial<EnvRow>) =>
+    setEnv((rows) => rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+
+  return (
+    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal" role="dialog" aria-label={editing ? "Edit server" : "Add server"}>
+        <header className="modal-head">
+          <h2>{editing ? `Edit “${original!.name}”` : "Add a server"}</h2>
+          <div className="seg">
+            <button className={tab === "form" ? "on" : ""} onClick={() => switchTab("form")}>Form</button>
+            <button className={tab === "json" ? "on" : ""} onClick={() => switchTab("json")}>Paste JSON</button>
+          </div>
+        </header>
+
+        <div className="modal-body">
+          {tab === "form" ? (
+            <>
+              {!editing && (
+                <label className="field">
+                  <span>Template</span>
+                  <select value={templateId} onChange={(e) => pickTemplate(e.target.value)}>
+                    {TEMPLATES.map((t) => (
+                      <option key={t.id} value={t.id}>{t.label}</option>
+                    ))}
+                  </select>
+                  {template && <small>{template.hint}</small>}
+                </label>
+              )}
+              <label className="field">
+                <span>Name</span>
+                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. github" autoFocus />
+                <small>Shown in Claude as the server's name. Letters, numbers and dashes work best.</small>
+              </label>
+              <label className="field">
+                <span>Command</span>
+                <input value={command} onChange={(e) => setCommand(e.target.value)} placeholder="npx" spellCheck={false} />
+              </label>
+              <label className="field">
+                <span>Arguments <em>(one per line)</em></span>
+                <textarea rows={4} value={argsText} onChange={(e) => setArgsText(e.target.value)} spellCheck={false} />
+              </label>
+              <div className="field">
+                <span>Environment variables</span>
+                {env.map((r, i) => {
+                  const secret = isSecretKey(r.key);
+                  return (
+                    <div className="env-row" key={i}>
+                      <input value={r.key} placeholder="NAME" spellCheck={false} onChange={(e) => updateEnv(i, { key: e.target.value })} />
+                      <input
+                        value={r.value}
+                        placeholder="value"
+                        spellCheck={false}
+                        type={secret && !r.show ? "password" : "text"}
+                        onChange={(e) => updateEnv(i, { value: e.target.value })}
+                      />
+                      {secret && (
+                        <button className="icon" title={r.show ? "Hide" : "Show"} onClick={() => updateEnv(i, { show: !r.show })}>
+                          {r.show ? "Hide" : "Show"}
+                        </button>
+                      )}
+                      <button className="icon" title="Remove" onClick={() => setEnv(env.filter((_, j) => j !== i))}>✕</button>
+                    </div>
+                  );
+                })}
+                <button className="link" onClick={() => setEnv([...env, { key: "", value: "", show: true }])}>+ Add variable</button>
+                <small>API keys are stored as plain text in the config file, as Claude requires. Don't share that file.</small>
+              </div>
+            </>
+          ) : (
+            <label className="field">
+              <span>{editing ? "Server JSON" : "Paste from a README or another config"}</span>
+              <textarea
+                className="code"
+                rows={14}
+                value={jsonText}
+                spellCheck={false}
+                onChange={(e) => setJsonText(e.target.value)}
+                placeholder={'{\n  "mcpServers": {\n    "github": {\n      "command": "npx",\n      "args": ["-y", "@modelcontextprotocol/server-github"]\n    }\n  }\n}'}
+              />
+              <small className={pasted?.error ? "bad" : ""}>
+                {pasted?.error ??
+                  (pastedCount > 1 ? `Found ${pastedCount} servers. They'll all be added.` : pastedCount === 1 || pasted?.single ? "Looks good." : "Accepts a full config, a {\"name\": {...}} block, or a single server.")}
+              </small>
+            </label>
+          )}
+
+          {probe && <TestResult result={probe} />}
+          {error && <div className="error-box">{error}</div>}
+        </div>
+
+        <footer className="modal-foot">
+          <button className="ghost" onClick={runTest} disabled={busy || probe === "running"}>
+            {probe === "running" ? "Testing…" : "Test server"}
+          </button>
+          <span className="grow" />
+          <button className="ghost" onClick={onClose}>Cancel</button>
+          <button className="primary" onClick={save} disabled={busy}>
+            {busy ? "Saving…" : editing ? "Save" : pastedCount > 1 ? `Add ${pastedCount} servers` : "Add server"}
+          </button>
+        </footer>
+      </div>
+    </div>
+  );
+}

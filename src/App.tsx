@@ -1,0 +1,268 @@
+import { useCallback, useEffect, useState } from "react";
+import { api, ClientStatus, errText, kindOf, ProbeResult, ServerInfo, summary } from "./api";
+import { Editor } from "./Editor";
+import { BackupsPanel, DeleteDialog, LogsDrawer } from "./Panels";
+import { TestResult } from "./TestResult";
+import "./App.css";
+
+const CLIENTS = [
+  { id: "claude-desktop", label: "Claude Desktop", ready: true },
+  { id: "claude-code", label: "Claude Code", ready: false },
+  { id: "cursor", label: "Cursor", ready: false },
+  { id: "vscode", label: "VS Code", ready: false },
+];
+
+type View = "servers" | "backups";
+
+export default function App() {
+  const [client, setClient] = useState("claude-desktop");
+  const [view, setView] = useState<View>("servers");
+  const [servers, setServers] = useState<ServerInfo[] | null>(null);
+  const [status, setStatus] = useState<ClientStatus | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [editor, setEditor] = useState<{ original?: ServerInfo } | null>(null);
+  const [deleting, setDeleting] = useState<ServerInfo | null>(null);
+  const [logsFor, setLogsFor] = useState<string | null>(null);
+  const [tests, setTests] = useState<Record<string, ProbeResult | "running">>({});
+  const [busy, setBusy] = useState<string | null>(null);
+  const [pendingRestart, setPendingRestart] = useState(false);
+  const [restarting, setRestarting] = useState(false);
+  const [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null);
+
+  const notify = (text: string, bad = false) => {
+    setToast({ text, bad });
+    window.setTimeout(() => setToast((t) => (t?.text === text ? null : t)), bad ? 8000 : 3500);
+  };
+
+  const refresh = useCallback(async () => {
+    try {
+      const [list, st] = await Promise.all([api.list(client), api.status(client)]);
+      setServers(list);
+      setStatus(st);
+      setLoadError(null);
+    } catch (e) {
+      setLoadError(errText(e));
+      api.status(client).then(setStatus, () => {});
+    }
+  }, [client]);
+
+  useEffect(() => {
+    refresh();
+    // Pick up edits made elsewhere (by hand, or by Claude itself).
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [refresh]);
+
+  const changed = (message: string) => {
+    setPendingRestart(true);
+    notify(message);
+    refresh();
+  };
+
+  const toggle = async (s: ServerInfo) => {
+    const next = !s.enabled;
+    setBusy(s.name);
+    try {
+      await api.setEnabled(client, s.name, next);
+      changed(`${s.name} ${next ? "enabled" : "disabled"}.`);
+    } catch (e) {
+      notify(errText(e), true);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const test = async (s: ServerInfo) => {
+    setTests((t) => ({ ...t, [s.name]: "running" }));
+    try {
+      const r = await api.test(s.entry);
+      setTests((t) => ({ ...t, [s.name]: r }));
+    } catch (e) {
+      setTests(({ [s.name]: _, ...rest }) => rest);
+      notify(errText(e), true);
+    }
+  };
+
+  const restart = async () => {
+    setRestarting(true);
+    try {
+      await api.restartClaude();
+      setPendingRestart(false);
+      notify("Claude restarted. Your changes are live.");
+      refresh();
+    } catch (e) {
+      notify(errText(e), true);
+    } finally {
+      setRestarting(false);
+    }
+  };
+
+  const visible = (servers ?? []).filter((s) =>
+    `${s.name} ${summary(s.entry)}`.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  const enabledCount = servers?.filter((s) => s.enabled).length ?? 0;
+
+  return (
+    <div className="app">
+      <aside className="sidebar">
+        <div className="brand">
+          <span className="logo" aria-hidden>⏻</span> MCP Switchboard
+        </div>
+        <nav>
+          <div className="nav-label">Apps</div>
+          {CLIENTS.map((c) => (
+            <button
+              key={c.id}
+              className={`nav-item ${client === c.id && view === "servers" ? "active" : ""}`}
+              disabled={!c.ready}
+              onClick={() => {
+                setClient(c.id);
+                setView("servers");
+              }}
+            >
+              {c.label}
+              {!c.ready && <span className="soon">Soon</span>}
+            </button>
+          ))}
+          <div className="nav-label">Safety</div>
+          <button className={`nav-item ${view === "backups" ? "active" : ""}`} onClick={() => setView("backups")}>
+            Backups
+          </button>
+        </nav>
+        <div className="sidebar-foot muted">
+          Not affiliated with Anthropic.
+          <br />v0.1.0
+        </div>
+      </aside>
+
+      <main className="main">
+        {pendingRestart && (
+          <div className="banner">
+            <span>Restart Claude to apply your changes.</span>
+            <button className="primary" onClick={restart} disabled={restarting}>
+              {restarting ? "Restarting…" : status?.claude_running ? "Restart Claude" : "Open Claude"}
+            </button>
+            <button className="ghost" onClick={() => setPendingRestart(false)}>Later</button>
+          </div>
+        )}
+        {status?.is_override && (
+          <div className="banner dev">Development mode: editing a test copy at {status.config_path}</div>
+        )}
+
+        {view === "backups" ? (
+          <BackupsPanel client={client} onRestored={changed} />
+        ) : (
+          <section className="panel">
+            <div className="panel-head">
+              <div>
+                <h1>Claude Desktop</h1>
+                <button className="path" title="Show in Finder" onClick={() => api.revealConfig(client)}>
+                  {status?.config_path ?? "…"}
+                </button>
+              </div>
+              <button className="primary" onClick={() => setEditor({})}>+ Add server</button>
+            </div>
+
+            {loadError ? (
+              <div className="error-box">
+                <strong>Can't read the config file.</strong>
+                <div>{loadError}</div>
+                <div className="actions">
+                  <button className="ghost" onClick={() => api.revealConfig(client)}>Show file</button>
+                  <button className="ghost" onClick={() => setView("backups")}>Restore a backup</button>
+                  <button className="ghost" onClick={refresh}>Try again</button>
+                </div>
+              </div>
+            ) : servers === null ? (
+              <div className="empty">Loading…</div>
+            ) : servers.length === 0 ? (
+              <div className="empty">
+                <h3>No MCP servers yet</h3>
+                <p>Add one from a template or paste the JSON from a server's README. No file editing needed.</p>
+                <button className="primary" onClick={() => setEditor({})}>+ Add your first server</button>
+              </div>
+            ) : (
+              <>
+                <div className="toolbar">
+                  <input
+                    className="search"
+                    placeholder="Search servers"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                  <span className="muted">{enabledCount} of {servers.length} on</span>
+                </div>
+                <ul className="rows">
+                  {visible.map((s) => (
+                    <li key={s.name} className={`row ${s.enabled ? "" : "off"}`}>
+                      <label className="switch" title={s.enabled ? "Turn off" : "Turn on"}>
+                        <input
+                          type="checkbox"
+                          checked={s.enabled}
+                          disabled={busy === s.name}
+                          onChange={() => toggle(s)}
+                          aria-label={`${s.enabled ? "Disable" : "Enable"} ${s.name}`}
+                        />
+                        <span />
+                      </label>
+                      <div className="row-main">
+                        <div className="row-title">
+                          {s.name} <span className={`kind k-${kindOf(s.entry)}`}>{kindOf(s.entry)}</span>
+                        </div>
+                        <div className="row-sub mono" title={summary(s.entry)}>{summary(s.entry)}</div>
+                        {tests[s.name] && <TestResult result={tests[s.name]} />}
+                      </div>
+                      <div className="row-actions">
+                        <button className="ghost" onClick={() => test(s)} disabled={tests[s.name] === "running"}>Test</button>
+                        <button className="ghost" onClick={() => setLogsFor(s.name)}>Logs</button>
+                        <button className="ghost" onClick={() => setEditor({ original: s })}>Edit</button>
+                        <button className="ghost danger-text" onClick={() => setDeleting(s)}>Delete</button>
+                      </div>
+                    </li>
+                  ))}
+                  {visible.length === 0 && <li className="empty">No servers match “{query}”.</li>}
+                </ul>
+              </>
+            )}
+          </section>
+        )}
+      </main>
+
+      {editor && (
+        <Editor
+          client={client}
+          original={editor.original}
+          onClose={() => setEditor(null)}
+          onSaved={(m) => {
+            setEditor(null);
+            changed(m);
+          }}
+        />
+      )}
+      {deleting && (
+        <DeleteDialog
+          server={deleting}
+          onCancel={() => setDeleting(null)}
+          onDisable={async () => {
+            const s = deleting;
+            setDeleting(null);
+            await toggle(s);
+          }}
+          onDelete={async () => {
+            const s = deleting;
+            setDeleting(null);
+            try {
+              await api.remove(client, s.name);
+              changed(`${s.name} deleted. Remember to revoke its credentials.`);
+            } catch (e) {
+              notify(errText(e), true);
+            }
+          }}
+        />
+      )}
+      {logsFor && <LogsDrawer name={logsFor} onClose={() => setLogsFor(null)} />}
+      {toast && <div className={`toast ${toast.bad ? "bad" : ""}`} role="status">{toast.text}</div>}
+    </div>
+  );
+}

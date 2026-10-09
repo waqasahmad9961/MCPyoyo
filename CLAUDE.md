@@ -1,0 +1,38 @@
+# MCP Switchboard
+
+Desktop app (Tauri 2 + React/TypeScript) that manages MCP servers for AI apps
+without hand-editing JSON. macOS first, Windows second. Free core + paid Pro.
+
+## Layout
+- `src-tauri/src/config.rs` — all reads/writes of client config files. Unit-tested.
+- `src-tauri/src/probe.rs` — "Test server": spawn stdio server, MCP initialize + tools/list.
+- `src-tauri/src/system.rs` — OS paths, PATH fix-up, restart Claude, logs, reveal in Finder.
+- `src-tauri/src/lib.rs` — Tauri commands (thin; run blocking work via `blocking()`).
+- `src/` — React UI. `api.ts` wraps every command; `templates.ts` holds add-server templates and paste parsing.
+
+## Config-safety rules (never break these)
+1. Back up the target file before every write (`backup_current`), keep newest 30.
+2. Never write a file we failed to parse. Invalid JSON → show error + offer restore.
+3. Atomic writes only (`atomic_write_json`: temp file in same dir, fsync, rename).
+4. Preserve every key we don't own, and key order (`serde_json` `preserve_order`).
+5. Disabled servers live in our app-data store, not in the client config.
+6. Secrets: never log them; mask in UI; no network calls except opt-in update checks.
+7. Develop with `npm run dev:safe` (edits `.sandbox/` copy via `MCPSB_CLAUDE_DESKTOP_CONFIG`). Never point tests at the real config.
+
+## Commands
+- `npm run dev:safe` — run app against the sandbox copy
+- `npm test` — Rust unit tests (config + probe)
+- `npx tsc --noEmit` — typecheck UI
+- `npm run tauri build` — release bundle (.app/.dmg)
+
+## Roadmap
+- M1/M2 ✅ Claude Desktop: list, toggle, add/edit/paste, delete checklist, test, logs, backups, restart.
+- M3 Claude Code (`~/.claude.json` user + per-project `mcpServers`, project `.mcp.json`).
+- M4 Cursor (`~/.cursor/mcp.json`), VS Code (`mcp.json`, key `servers`).
+- M5 Pro: license (Lemon Squeezy), profiles, menu-bar quick toggle, copy servers between apps.
+- M6 Signing + notarization, updater, legal pages, real app icon.
+- Phase 2: Windows build (NSIS/MSI, code signing), then marketing.
+
+## Branding
+Working name "MCP Switchboard" (not final). Don't use "Claude" or Anthropic marks in the
+app name/icon; always show "Not affiliated with Anthropic".

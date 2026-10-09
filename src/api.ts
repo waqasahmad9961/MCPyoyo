@@ -1,0 +1,97 @@
+import { invoke } from "@tauri-apps/api/core";
+
+export type Entry = {
+  command?: string;
+  args?: string[];
+  env?: Record<string, string>;
+  url?: string;
+  [key: string]: unknown;
+};
+
+export type ServerInfo = { name: string; enabled: boolean; entry: Entry };
+export type BackupInfo = { file_name: string; size: number; modified_ms: number };
+export type ImportResult = { name: string; ok: boolean; error: string | null };
+export type ClientStatus = {
+  config_path: string;
+  config_exists: boolean;
+  claude_running: boolean;
+  is_override: boolean;
+};
+export type ProbeResult = {
+  ok: boolean;
+  server_name: string | null;
+  server_version: string | null;
+  tools: string[];
+  error: string | null;
+  stderr: string;
+  elapsed_ms: number;
+};
+
+export const api = {
+  status: (client: string) => invoke<ClientStatus>("client_status", { client }),
+  list: (client: string) => invoke<ServerInfo[]>("list_servers", { client }),
+  setEnabled: (client: string, name: string, enabled: boolean) =>
+    invoke<void>("set_enabled", { client, name, enabled }),
+  save: (client: string, originalName: string | null, name: string, entry: Entry) =>
+    invoke<void>("save_server", { client, originalName, name, entry }),
+  import: (client: string, servers: Record<string, Entry>) =>
+    invoke<ImportResult[]>("import_servers", { client, servers }),
+  remove: (client: string, name: string) => invoke<void>("delete_server", { client, name }),
+  backups: (client: string) => invoke<BackupInfo[]>("list_backups", { client }),
+  restore: (client: string, fileName: string) => invoke<void>("restore_backup", { client, fileName }),
+  test: (entry: Entry) => invoke<ProbeResult>("test_server", { entry }),
+  log: (name: string) => invoke<string>("read_server_log", { name }),
+  restartClaude: () => invoke<void>("restart_claude"),
+  revealConfig: (client: string) => invoke<void>("reveal_config", { client }),
+  revealBackups: (client: string) => invoke<void>("reveal_backups", { client }),
+};
+
+export const errText = (e: unknown) => (typeof e === "string" ? e : e instanceof Error ? e.message : JSON.stringify(e));
+
+const SECRET_RE = /(key|token|secret|pass|pwd|auth|credential|cookie|session|bearer|private)/i;
+export const isSecretKey = (k: string) => SECRET_RE.test(k);
+
+/** Short label for what kind of server this is. */
+export function kindOf(e: Entry): string {
+  if (e.url && !e.command) return "remote";
+  const cmd = (e.command ?? "").split(/[\\/]/).pop() ?? "";
+  if ((e.args ?? []).includes("mcp-remote")) return "remote";
+  if (["npx", "npx.cmd", "node", "bunx"].includes(cmd)) return "node";
+  if (["uvx", "uv", "python", "python3", "pipx"].includes(cmd)) return "python";
+  if (cmd === "docker") return "docker";
+  return "custom";
+}
+
+/** One-line command summary with likely secrets hidden. */
+export function summary(e: Entry): string {
+  if (e.url && !e.command) return e.url;
+  const args = (e.args ?? []).map((a, i, all) => {
+    const prev = all[i - 1] ?? "";
+    if (/^--?[\w-]*(token|key|secret|password)[\w-]*=/i.test(a)) return a.replace(/=.*/, "=••••");
+    if (/^--?[\w-]*(token|key|secret|password)/i.test(prev) || /^bearer\s/i.test(a) || /authorization:/i.test(a))
+      return "••••";
+    return /\s/.test(a) ? JSON.stringify(a) : a;
+  });
+  return [e.command, ...args].join(" ");
+}
+
+/** Things the user should revoke/clean up when removing a server for good. */
+export function cleanupHints(e: Entry): { secrets: string[]; hosts: string[] } {
+  const secrets = Object.keys(e.env ?? {}).filter(isSecretKey);
+  const hosts = new Set<string>();
+  const texts = [e.url ?? "", ...(e.args ?? []), ...Object.values(e.env ?? {})];
+  for (const t of texts) {
+    for (const m of String(t).matchAll(/https?:\/\/[^\s"'/]+/g)) {
+      try {
+        hosts.add(new URL(m[0]).host);
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+  (e.args ?? []).forEach((a, i, all) => {
+    if (/authorization/i.test(a)) secrets.push("Authorization header");
+    else if (/^--?[\w-]*(token|key|secret|password)/i.test(a) && i + 1 < all.length) secrets.push(a.split("=")[0]);
+  });
+  return { secrets: [...new Set(secrets)], hosts: [...hosts] };
+}
