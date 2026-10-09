@@ -40,7 +40,8 @@
     "shortDescription": "Manage MCP servers without editing JSON",
     "copyright": "\u00a9 2026 MCP Switchboard",
     "macOS": {
-      "minimumSystemVersion": "11.0"
+      "minimumSystemVersion": "11.0",
+      "entitlements": "Entitlements.plist"
     }
   }
 }

@@ -6,6 +6,7 @@ const servers: Srv[] = [
   { name: "filesystem", enabled: true, entry: { command: "npx", args: ["-y", "@modelcontextprotocol/server-filesystem", "/Users/you/Documents"] } },
   { name: "github", enabled: false, entry: { command: "npx", args: ["-y", "@modelcontextprotocol/server-github"], env: { GITHUB_TOKEN: "ghp_x" } } },
 ];
+let polls = 0;
 const wait = () => new Promise((r) => setTimeout(r, 150));
 (window as any).__TAURI_INTERNALS__ = {
   transformCallback: () => 0,
@@ -28,6 +29,11 @@ const wait = () => new Promise((r) => setTimeout(r, 150));
         return Object.entries(a.servers).map(([name, entry]) => (servers.push({ name, enabled: true, entry: entry as any }), { name, ok: true, error: null }));
       case "delete_server": servers.splice(servers.findIndex((s) => s.name === a.name), 1); return null;
       case "list_backups": return [];
+      case "restart_claude": await new Promise((r) => setTimeout(r, 1500)); return Date.now();
+      case "claude_connection_status": {
+        polls++;
+        return a.names.map((name: string) => ({ name, state: polls < 2 ? "starting" : "connected", detail: null }));
+      }
       case "plugin:clipboard-manager|read_text":
         return JSON.stringify({ mcpServers: { "demo-site-elementor": { command: "npx", args: ["-y", "mcp-remote", "https://demo.example.org/wp-json/elementor/mcp/", "--header", "Authorization: Basic ZGVtbzpkZW1v"] } } }, null, 2);
       case "test_server": return { ok: true, server_name: "mock", server_version: "1.0", tools: ["one", "two"], error: null, stderr: "", elapsed_ms: 900 };

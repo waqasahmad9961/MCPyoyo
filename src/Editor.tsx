@@ -13,7 +13,8 @@ type Props = {
   /** JSON to start with (e.g. found in the clipboard); opens straight to the review step. */
   initialJson?: string;
   onClose: () => void;
-  onSaved: (message: string) => void;
+  /** `saved`: the servers that were added or changed, as written. */
+  onSaved: (message: string, saved: { name: string; entry: Entry }[]) => void;
 };
 
 type EnvRow = { key: string; value: string; show: boolean };
@@ -129,19 +130,22 @@ export function Editor({ client, original, existingNames, initialJson, onClose, 
     setBusy(true);
     try {
       const done: string[] = [];
+      const saved: { name: string; entry: Entry }[] = [];
       const failed: string[] = [];
       for (const i of items) {
         const from = editing ? original!.name : replaces(i.name) ? i.name : null;
+        const entry = applyInputs(i.entry, i.inputs);
         try {
-          await api.save(client, from, i.name, applyInputs(i.entry, i.inputs));
+          await api.save(client, from, i.name, entry);
           done.push(i.name);
+          saved.push({ name: i.name, entry });
         } catch (e) {
           failed.push(`${i.name}: ${errText(e)}`);
         }
       }
       if (!done.length) throw failed.join("\n");
       const verb = editing ? "Saved" : items.some((i) => replaces(i.name)) ? "Updated" : "Added";
-      onSaved(`${verb} ${done.join(", ")}.` + (failed.length ? ` Not saved: ${failed.join("; ")}` : ""));
+      onSaved(`${verb} ${done.join(", ")}.` + (failed.length ? ` Not saved: ${failed.join("; ")}` : ""), saved);
     } catch (e) {
       setError(errText(e));
     } finally {

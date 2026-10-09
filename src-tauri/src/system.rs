@@ -104,33 +104,153 @@ pub fn claude_running() -> bool {
     return false;
 }
 
-/// Quit Claude gracefully, wait for it to exit, then open it again.
-pub fn restart_claude() -> Result<(), String> {
+/// Quit Claude completely (like Cmd+Q), wait for it to exit, then open it again.
+/// Returns the time (ms since epoch) just before Claude was reopened, so callers can
+/// read only the log lines written by the new session.
+pub fn restart_claude() -> Result<u64, String> {
     #[cfg(target_os = "macos")]
     {
         if claude_running() {
-            Command::new("osascript")
-                .args(["-e", "tell application \"Claude\" to quit"])
+            // A normal quit via Apple Events. The first time, macOS asks the user to allow
+            // MCP Switchboard to control Claude.
+            let asked = Command::new("osascript")
+                .args(["-e", "tell application id \"com.anthropic.claudefordesktop\" to quit"])
                 .output()
                 .map_err(|e| e.to_string())?;
-            let deadline = Instant::now() + Duration::from_secs(15);
-            while claude_running() {
-                if Instant::now() > deadline {
-                    return Err("Claude didn't quit within 15 seconds. Quit it manually and reopen it.".into());
+            if !wait_until_quit(Duration::from_secs(20)) {
+                if !asked.status.success() {
+                    // Automation permission was declined: fall back to a polite terminate signal.
+                    let _ = Command::new("pkill").args(["-TERM", "-x", "Claude"]).status();
                 }
-                std::thread::sleep(Duration::from_millis(250));
+                if !wait_until_quit(Duration::from_secs(10)) {
+                    return Err("Claude didn't quit. It may be asking you something; check its window, or quit it with Cmd+Q.".into());
+                }
+            }
+            std::thread::sleep(Duration::from_millis(600)); // let it release its files
+        }
+        let since = now_ms();
+        let out = Command::new("open").args(["-b", "com.anthropic.claudefordesktop"]).output().map_err(|e| e.to_string())?;
+        if !out.status.success() {
+            let out = Command::new("open").args(["-a", "Claude"]).output().map_err(|e| e.to_string())?;
+            if !out.status.success() {
+                return Err("Couldn't open Claude. Is the Claude desktop app installed?".into());
             }
         }
-        let out = Command::new("open").args(["-a", "Claude"]).output().map_err(|e| e.to_string())?;
-        if !out.status.success() {
-            return Err("Couldn't open Claude. Is the Claude desktop app installed?".into());
-        }
-        Ok(())
+        Ok(since)
     }
     #[cfg(not(target_os = "macos"))]
     {
         let _ = (Instant::now(), Duration::from_secs(0));
         Err("Restarting Claude isn't supported on this OS yet. Please restart it manually.".into())
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn wait_until_quit(timeout: Duration) -> bool {
+    let deadline = Instant::now() + timeout;
+    while claude_running() {
+        if Instant::now() > deadline {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(250));
+    }
+    true
+}
+
+pub fn now_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0)
+}
+
+#[derive(serde::Serialize, Debug, PartialEq)]
+pub struct Connection {
+    pub name: String,
+    /// "connected" | "failed" | "starting" | "waiting"
+    pub state: &'static str,
+    pub detail: Option<String>,
+}
+
+/// Whether Claude has connected to each server since `since_ms`, judged from Claude's
+/// own per-server log (`mcp-server-<name>.log`).
+pub fn connection_status(names: &[String], since_ms: u64) -> Vec<Connection> {
+    let since = chrono::DateTime::from_timestamp_millis(since_ms as i64)
+        .map(|t| t.format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string())
+        .unwrap_or_default();
+    names
+        .iter()
+        .map(|name| {
+            let log = read_server_log(name, 512 * 1024).unwrap_or_default();
+            let (state, detail) = judge_log(&log, &since);
+            Connection { name: name.clone(), state, detail }
+        })
+        .collect()
+}
+
+/// Lines look like `2026-10-09T22:18:01.121Z [name] [info] Message from server: id=0 result …`.
+/// ISO-8601 UTC timestamps compare correctly as strings.
+fn judge_log(log: &str, since_iso: &str) -> (&'static str, Option<String>) {
+    let mut state = "waiting";
+    let mut detail = None;
+    for line in log.lines() {
+        let Some(ts) = line.get(..24) else { continue };
+        if !ts.ends_with('Z') || ts < since_iso {
+            continue;
+        }
+        if line.contains("Message from server: id=0 result") {
+            return ("connected", None);
+        }
+        if line.contains("Initializing server") && state == "waiting" {
+            state = "starting";
+        }
+        // "Couldn't start for Cowork and Code sessions" doesn't affect normal chats.
+        let is_error = (line.contains("[error]") && !line.contains("Cowork and Code"))
+            || line.contains("transport closed unexpectedly")
+            || line.contains("Server disconnected");
+        if is_error {
+            state = "failed";
+            detail = Some(redact(line.get(25..).unwrap_or(line)));
+        }
+    }
+    (state, detail)
+}
+
+/// Hide credentials that might appear in an error line.
+fn redact(line: &str) -> String {
+    let mut out: Vec<String> = Vec::new();
+    let mut hide_next = false;
+    for w in line.split(' ') {
+        if hide_next {
+            out.push("••••".into());
+            hide_next = false;
+            continue;
+        }
+        hide_next = matches!(w.to_ascii_lowercase().as_str(), "basic" | "bearer" | "\"basic" | "\"bearer");
+        out.push(w.into());
+    }
+    let s = out.join(" ");
+    if s.len() > 400 { format!("{}…", &s[..s.floor_char_boundary(400)]) } else { s }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn judges_claude_log() {
+        let log = "2026-10-09T22:00:00.000Z [x] [info] Message from server: id=0 result {}\n\
+                   2026-10-09T22:18:01.074Z [x] [info] Initializing server... { metadata: undefined }\n\
+                   2026-10-09T22:18:01.100Z [x] [error] Couldn't start for Cowork and Code sessions. Error: Connection closed\n";
+        let since = "2026-10-09T22:18:00.000Z";
+        assert_eq!(judge_log(log, since).0, "starting"); // old success is ignored
+        let ok = format!("{log}2026-10-09T22:18:03.000Z [x] [info] Message from server: id=0 result {{}}\n");
+        assert_eq!(judge_log(&ok, since).0, "connected");
+        let bad = format!("{log}2026-10-09T22:18:03.000Z [x] [error] spawn npx ENOENT Authorization: Basic c2VjcmV0\n");
+        let (state, detail) = judge_log(&bad, since);
+        assert_eq!(state, "failed");
+        assert!(!detail.unwrap().contains("c2VjcmV0"));
+        assert_eq!(judge_log("", since).0, "waiting");
     }
 }
 

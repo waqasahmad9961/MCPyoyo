@@ -142,8 +142,13 @@ async fn read_server_log(name: String) -> Res<String> {
 }
 
 #[tauri::command]
-async fn restart_claude() -> Res<()> {
+async fn restart_claude() -> Res<u64> {
     blocking(system::restart_claude).await
+}
+
+#[tauri::command]
+async fn claude_connection_status(names: Vec<String>, since_ms: u64) -> Res<Vec<system::Connection>> {
+    blocking(move || Ok(system::connection_status(&names, since_ms))).await
 }
 
 #[tauri::command]
@@ -184,6 +189,7 @@ pub fn run() {
             test_server,
             read_server_log,
             restart_claude,
+            claude_connection_status,
             reveal_config,
             reveal_backups,
         ])

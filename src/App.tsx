@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readText } from "@tauri-apps/plugin-clipboard-manager";
 import { parsePasted } from "./templates";
-import { api, inApp, ClientStatus, errText, kindOf, ProbeResult, ServerInfo, summary } from "./api";
+import { api, inApp, ClientStatus, Entry, errText, kindOf, ProbeResult, ServerInfo, summary } from "./api";
 import { Editor } from "./Editor";
 import { BackupsPanel, DeleteDialog, LogsDrawer } from "./Panels";
 import { TestResult } from "./TestResult";
+import { RestartFlow } from "./Restart";
 import "./App.css";
 
 const CLIENTS = [
@@ -48,8 +49,16 @@ function Main() {
   const [logsFor, setLogsFor] = useState<string | null>(null);
   const [tests, setTests] = useState<Record<string, ProbeResult | "running">>({});
   const [busy, setBusy] = useState<string | null>(null);
-  const [pendingRestart, setPendingRestart] = useState(false);
-  const [restarting, setRestarting] = useState(false);
+  // Changes Claude hasn't loaded yet (it only reads its config at startup).
+  const [pending, setPending] = useState<{ on: string[]; off: string[]; any: boolean }>({ on: [], off: [], any: false });
+  const [flow, setFlow] = useState<{ check: boolean; on: { name: string; entry: Entry }[]; off: string[] } | null>(null);
+  /** Snapshot what changed since Claude last started, for the restart flow. */
+  const openFlow = (check: boolean, extraOn: { name: string; entry: Entry }[] = []) => {
+    const on = (servers ?? []).filter((s) => s.enabled && pending.on.includes(s.name) && !extraOn.some((x) => x.name === s.name));
+    const off = pending.off.filter((n) => !servers?.some((s) => s.name === n && s.enabled) && !extraOn.some((x) => x.name === n));
+    setFlow({ check, on: [...on, ...extraOn], off });
+  };
+  const pendingRestart = pending.any;
   const [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null);
 
   const notify = (text: string, bad = false) => {
@@ -101,8 +110,12 @@ function Main() {
     setClip(alreadySame || !names.length ? null : { text, names });
   };
 
-  const changed = (message: string) => {
-    setPendingRestart(true);
+  const changed = (message: string, on: string[] = [], off: string[] = []) => {
+    setPending((p) => ({
+      on: [...new Set([...p.on.filter((n) => !off.includes(n)), ...on])],
+      off: [...new Set([...p.off.filter((n) => !on.includes(n)), ...off])],
+      any: true,
+    }));
     notify(message);
     refresh();
   };
@@ -112,7 +125,7 @@ function Main() {
     setBusy(s.name);
     try {
       await api.setEnabled(client, s.name, next);
-      changed(`${s.name} ${next ? "enabled" : "disabled"}.`);
+      changed(`${s.name} turned ${next ? "on" : "off"}.`, next ? [s.name] : [], next ? [] : [s.name]);
     } catch (e) {
       notify(errText(e), true);
     } finally {
@@ -131,19 +144,6 @@ function Main() {
     }
   };
 
-  const restart = async () => {
-    setRestarting(true);
-    try {
-      await api.restartClaude();
-      setPendingRestart(false);
-      notify("Claude restarted. Your changes are live.");
-      refresh();
-    } catch (e) {
-      notify(errText(e), true);
-    } finally {
-      setRestarting(false);
-    }
-  };
 
   const visible = (servers ?? []).filter((s) =>
     `${s.name} ${summary(s.entry)}`.toLowerCase().includes(query.trim().toLowerCase()),
@@ -215,10 +215,9 @@ function Main() {
         {pendingRestart && (
           <div className="banner">
             <span>Restart Claude to apply your changes.</span>
-            <button className="primary" onClick={restart} disabled={restarting}>
-              {restarting ? "Restarting…" : status?.claude_running ? "Restart Claude" : "Open Claude"}
+            <button className="primary" onClick={() => openFlow(false)}>
+              {status?.claude_running ? "Restart Claude" : "Open Claude"}
             </button>
-            <button className="ghost" onClick={() => setPendingRestart(false)}>Later</button>
           </div>
         )}
         {status?.is_override && (
@@ -339,9 +338,10 @@ function Main() {
           initialJson={editor.initialJson}
           existingNames={(servers ?? []).map((s) => s.name)}
           onClose={() => setEditor(null)}
-          onSaved={(m) => {
+          onSaved={(m, saved) => {
             setEditor(null);
-            changed(m);
+            changed(m, saved.map((s) => s.name));
+            openFlow(true, saved);
           }}
         />
       )}
@@ -359,10 +359,24 @@ function Main() {
             setDeleting(null);
             try {
               await api.remove(client, s.name);
-              changed(`${s.name} deleted. Remember to revoke its credentials.`);
+              changed(`${s.name} deleted. Remember to revoke its credentials.`, [], [s.name]);
             } catch (e) {
               notify(errText(e), true);
             }
+          }}
+        />
+      )}
+      {flow && (
+        <RestartFlow
+          check={flow.check}
+          turnedOn={flow.on}
+          turnedOff={flow.off}
+          claudeRunning={!!status?.claude_running}
+          watch={!status?.is_override}
+          onClose={(restarted) => {
+            setFlow(null);
+            if (restarted) setPending({ on: [], off: [], any: false });
+            refresh();
           }}
         />
       )}

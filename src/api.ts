@@ -18,6 +18,7 @@ export type ClientStatus = {
   is_override: boolean;
   access_granted: boolean;
 };
+export type Connection = { name: string; state: "connected" | "failed" | "starting" | "waiting"; detail: string | null };
 export type ProbeResult = {
   ok: boolean;
   server_name: string | null;
@@ -46,7 +47,10 @@ export const api = {
   restore: (client: string, fileName: string) => invoke<void>("restore_backup", { client, fileName }),
   test: (entry: Entry) => invoke<ProbeResult>("test_server", { entry }),
   log: (name: string) => invoke<string>("read_server_log", { name }),
-  restartClaude: () => invoke<void>("restart_claude"),
+  /** Returns the time Claude was reopened (ms), for connectionStatus. */
+  restartClaude: () => invoke<number>("restart_claude"),
+  connectionStatus: (names: string[], sinceMs: number) =>
+    invoke<Connection[]>("claude_connection_status", { names, sinceMs }),
   revealConfig: (client: string) => invoke<void>("reveal_config", { client }),
   revealBackups: (client: string) => invoke<void>("reveal_backups", { client }),
 };
