@@ -9,6 +9,11 @@ fn home() -> PathBuf {
     dirs::home_dir().unwrap_or_else(|| PathBuf::from("."))
 }
 
+/// True when running against a test copy instead of the real Claude config.
+pub fn is_test_mode() -> bool {
+    std::env::var("MCPSB_CLAUDE_DESKTOP_CONFIG").is_ok_and(|v| !v.is_empty())
+}
+
 /// Claude Desktop's config file. `MCPSB_CLAUDE_DESKTOP_CONFIG` overrides it so we can
 /// develop against a copy instead of the user's real file.
 pub fn claude_desktop_config_path() -> PathBuf {

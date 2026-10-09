@@ -9,6 +9,8 @@ for AI apps on your computer.
 - The configuration files of supported apps (for example Claude Desktop's
   `claude_desktop_config.json`), which may contain API keys or tokens you added.
 - Log files those apps write about MCP servers, only when you open a log.
+- The clipboard, when you switch to the app, to offer adding an MCP setup you just copied.
+  It is checked on your computer only and never stored or sent anywhere.
 - When you click **Test**, the app runs the server command you configured, on your computer.
 
 ## What the app stores

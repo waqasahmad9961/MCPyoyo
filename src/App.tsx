@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { readText } from "@tauri-apps/plugin-clipboard-manager";
+import { parsePasted } from "./templates";
 import { api, inApp, ClientStatus, errText, kindOf, ProbeResult, ServerInfo, summary } from "./api";
 import { Editor } from "./Editor";
 import { BackupsPanel, DeleteDialog, LogsDrawer } from "./Panels";
@@ -39,7 +41,9 @@ function Main() {
   const [status, setStatus] = useState<ClientStatus | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [editor, setEditor] = useState<{ original?: ServerInfo } | null>(null);
+  const [editor, setEditor] = useState<{ original?: ServerInfo; initialJson?: string } | null>(null);
+  const [clip, setClip] = useState<{ text: string; names: string[] } | null>(null);
+  const dismissedClip = useRef<string | null>(null);
   const [deleting, setDeleting] = useState<ServerInfo | null>(null);
   const [logsFor, setLogsFor] = useState<string | null>(null);
   const [tests, setTests] = useState<Record<string, ProbeResult | "running">>({});
@@ -58,8 +62,10 @@ function Main() {
       const st = await api.status(client);
       setStatus(st);
       if (!st.access_granted) return;
-      setServers(await api.list(client));
+      const list = await api.list(client);
+      setServers(list);
       setLoadError(null);
+      detectClipboard(list);
     } catch (e) {
       setLoadError(errText(e));
       api.status(client).then(setStatus, () => {});
@@ -72,6 +78,28 @@ function Main() {
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);
   }, [refresh]);
+
+  /**
+   * When the user copied an MCP setup (e.g. "Copy configuration" in a WordPress plugin),
+   * offer to add it. Read locally only; never stored or sent anywhere.
+   */
+  const detectClipboard = async (list: ServerInfo[]) => {
+    let text: string;
+    try {
+      text = (await readText()) ?? "";
+    } catch {
+      return; // empty clipboard, or not text
+    }
+    if (!text.trim().startsWith("{") || text.length > 200_000 || text === dismissedClip.current) return setClip(null);
+    const p = parsePasted(text);
+    if (!p.servers) return setClip(null);
+    const names = Object.keys(p.servers);
+    const alreadySame = names.every((n) => {
+      const s = list.find((x) => x.name === n);
+      return s && JSON.stringify(s.entry) === JSON.stringify(p.servers![n]);
+    });
+    setClip(alreadySame || !names.length ? null : { text, names });
+  };
 
   const changed = (message: string) => {
     setPendingRestart(true);
@@ -194,7 +222,33 @@ function Main() {
           </div>
         )}
         {status?.is_override && (
-          <div className="banner dev">Development mode: editing a test copy at {status.config_path}</div>
+          <div className="banner dev">Test mode: editing a copy at {status.config_path}. Claude won't see these changes.</div>
+        )}
+        {clip && !editor && status?.access_granted && (
+          <div className="banner clip">
+            <span>
+              Found an MCP setup in your clipboard: <b>{clip.names.join(", ")}</b>
+            </span>
+            <button
+              className="primary"
+              onClick={() => {
+                dismissedClip.current = clip.text;
+                setEditor({ initialJson: clip.text });
+                setClip(null);
+              }}
+            >
+              Review and add
+            </button>
+            <button
+              className="ghost"
+              onClick={() => {
+                dismissedClip.current = clip.text;
+                setClip(null);
+              }}
+            >
+              Dismiss
+            </button>
+          </div>
         )}
 
         {view === "backups" ? (
@@ -282,6 +336,8 @@ function Main() {
         <Editor
           client={client}
           original={editor.original}
+          initialJson={editor.initialJson}
+          existingNames={(servers ?? []).map((s) => s.name)}
           onClose={() => setEditor(null)}
           onSaved={(m) => {
             setEditor(null);
@@ -330,6 +386,7 @@ function AccessGate({ configPath, onAllow }: { configPath: string; onAllow: () =
         <div><b>✓</b><span>Changes only the MCP servers section. Your other Claude settings are kept as they are.</span></div>
         <div><b>✓</b><span>Makes a backup before every change, so you can undo anything from Backups.</span></div>
         <div><b>✓</b><span>Asks you to review and allow each new server before it's added.</span></div>
+        <div><b>✓</b><span>When you copy an MCP setup (e.g. "Copy configuration" in Elementor), offers to add it. The clipboard is read only on this Mac.</span></div>
         <div><b className="no">✕</b><span>Never uploads your settings, passwords or keys. Everything stays on this Mac.</span></div>
       </div>
       <div className="gate-actions">

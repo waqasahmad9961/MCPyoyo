@@ -28,6 +28,8 @@ const wait = () => new Promise((r) => setTimeout(r, 150));
         return Object.entries(a.servers).map(([name, entry]) => (servers.push({ name, enabled: true, entry: entry as any }), { name, ok: true, error: null }));
       case "delete_server": servers.splice(servers.findIndex((s) => s.name === a.name), 1); return null;
       case "list_backups": return [];
+      case "plugin:clipboard-manager|read_text":
+        return JSON.stringify({ mcpServers: { "demo-site-elementor": { command: "npx", args: ["-y", "mcp-remote", "https://demo.example.org/wp-json/elementor/mcp/", "--header", "Authorization: Basic ZGVtbzpkZW1v"] } } }, null, 2);
       case "test_server": return { ok: true, server_name: "mock", server_version: "1.0", tools: ["one", "two"], error: null, stderr: "", elapsed_ms: 900 };
       default: return null;
     }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api, Entry, errText, isSecretKey, ProbeResult, summary } from "./api";
 import { parsePasted, TEMPLATES } from "./templates";
 import { applyInputs, findInputs, hostsOf, Input, inputComplete } from "./inputs";
@@ -8,6 +8,10 @@ type Props = {
   client: string;
   /** Present when editing an existing server. */
   original?: { name: string; entry: Entry };
+  /** Names already configured; adding one of these replaces it (e.g. a new password). */
+  existingNames: string[];
+  /** JSON to start with (e.g. found in the clipboard); opens straight to the review step. */
+  initialJson?: string;
   onClose: () => void;
   onSaved: (message: string) => void;
 };
@@ -18,9 +22,9 @@ type ReviewItem = { name: string; entry: Entry; inputs: Input[] };
 const toRows = (env?: Record<string, string>): EnvRow[] =>
   Object.entries(env ?? {}).map(([key, value]) => ({ key, value, show: false }));
 
-export function Editor({ client, original, onClose, onSaved }: Props) {
+export function Editor({ client, original, existingNames, initialJson, onClose, onSaved }: Props) {
   const editing = !!original;
-  const [tab, setTab] = useState<"form" | "json">("form");
+  const [tab, setTab] = useState<"form" | "json">(initialJson ? "json" : "form");
   const [templateId, setTemplateId] = useState(editing ? "" : "npx");
   const template = TEMPLATES.find((t) => t.id === templateId);
 
@@ -29,7 +33,7 @@ export function Editor({ client, original, onClose, onSaved }: Props) {
   const [command, setCommand] = useState(start.command ?? "");
   const [argsText, setArgsText] = useState((start.args ?? []).join("\n"));
   const [env, setEnv] = useState<EnvRow[]>(toRows(start.env));
-  const [jsonText, setJsonText] = useState("");
+  const [jsonText, setJsonText] = useState(initialJson ?? "");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [probe, setProbe] = useState<ProbeResult | "running" | null>(null);
@@ -118,27 +122,38 @@ export function Editor({ client, original, onClose, onSaved }: Props) {
     }
   };
 
+  const replaces = (name: string) => !editing && existingNames.includes(name);
+
   const commit = async (items: ReviewItem[]) => {
     setError(null);
     setBusy(true);
     try {
-      const final = items.map((i) => ({ name: i.name, entry: applyInputs(i.entry, i.inputs) }));
-      if (final.length === 1) {
-        await api.save(client, original?.name ?? null, final[0].name, final[0].entry);
-        onSaved(editing ? `Saved ${final[0].name}.` : `Added ${final[0].name} to Claude.`);
-        return;
+      const done: string[] = [];
+      const failed: string[] = [];
+      for (const i of items) {
+        const from = editing ? original!.name : replaces(i.name) ? i.name : null;
+        try {
+          await api.save(client, from, i.name, applyInputs(i.entry, i.inputs));
+          done.push(i.name);
+        } catch (e) {
+          failed.push(`${i.name}: ${errText(e)}`);
+        }
       }
-      const results = await api.import(client, Object.fromEntries(final.map((f) => [f.name, f.entry])));
-      const ok = results.filter((r) => r.ok).map((r) => r.name);
-      const bad = results.filter((r) => !r.ok);
-      if (!ok.length) throw bad.map((b) => `${b.name}: ${b.error}`).join("\n");
-      onSaved(`Added ${ok.join(", ")} to Claude.` + (bad.length ? ` Skipped: ${bad.map((b) => `${b.name} (${b.error})`).join("; ")}` : ""));
+      if (!done.length) throw failed.join("\n");
+      const verb = editing ? "Saved" : items.some((i) => replaces(i.name)) ? "Updated" : "Added";
+      onSaved(`${verb} ${done.join(", ")}.` + (failed.length ? ` Not saved: ${failed.join("; ")}` : ""));
     } catch (e) {
       setError(errText(e));
     } finally {
       setBusy(false);
     }
   };
+
+  // Opened with JSON (e.g. from the clipboard): go straight to Review and allow.
+  useEffect(() => {
+    if (initialJson) next();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const reviewReady = !review || review.every((it) => it.inputs.every(inputComplete));
 
@@ -187,6 +202,11 @@ export function Editor({ client, original, onClose, onSaved }: Props) {
               {review.map((item, idx) => (
                 <div className="review-card" key={item.name}>
                   <div className="review-title">{item.name}</div>
+                  {replaces(item.name) && (
+                    <div className="replace-note">
+                      Already in your list. Allowing will replace its settings, for example with a new password.
+                    </div>
+                  )}
                   <dl className="review-facts">
                     <dt>Runs on your Mac</dt>
                     <dd className="mono">{summary(applyInputs(item.entry, item.inputs))}</dd>
@@ -333,7 +353,7 @@ export function Editor({ client, original, onClose, onSaved }: Props) {
             <>
               <button className="ghost" onClick={() => { setReview(null); setProbe(null); setError(null); }}>Back</button>
               <button className="primary" onClick={() => commit(review)} disabled={busy || !reviewReady}>
-                {busy ? "Saving…" : editing ? "Allow and save" : "Allow and add"}
+                {busy ? "Saving…" : editing ? "Allow and save" : review.some((i) => replaces(i.name)) ? "Allow and update" : "Allow and add"}
               </button>
             </>
           ) : (

@@ -16,9 +16,16 @@ fn data_dir(app: &AppHandle) -> Res<std::path::PathBuf> {
     app.path().app_data_dir().map_err(|e| e.to_string())
 }
 
+/// Test mode (MCPSB_CLAUDE_DESKTOP_CONFIG) keeps its own permission, store and backups,
+/// so test data never mixes with the real config and allowing the test copy doesn't
+/// count as allowing the real file.
+fn slot(client: &str) -> String {
+    if system::is_test_mode() { format!("{client}-test") } else { client.to_string() }
+}
+
 /// Like `manager_unchecked`, but refuses until the user has allowed access to this client.
 fn manager(app: &AppHandle, client: &str) -> Res<ConfigManager> {
-    if !settings::access_granted(&data_dir(app)?, client) {
+    if !settings::access_granted(&data_dir(app)?, &slot(client)) {
         return Err(ACCESS_DENIED.into());
     }
     manager_unchecked(app, client)
@@ -28,11 +35,12 @@ fn manager(app: &AppHandle, client: &str) -> Res<ConfigManager> {
 /// come in later milestones.
 fn manager_unchecked(app: &AppHandle, client: &str) -> Res<ConfigManager> {
     let data = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let slot = slot(client);
     match client {
         "claude-desktop" => Ok(ConfigManager {
             config_path: system::claude_desktop_config_path(),
-            store_path: data.join("disabled").join("claude-desktop.json"),
-            backup_dir: data.join("backups").join("claude-desktop"),
+            store_path: data.join("disabled").join(format!("{slot}.json")),
+            backup_dir: data.join("backups").join(&slot),
             servers_key: "mcpServers".into(),
         }),
         other => Err(format!("Unknown client \"{other}\"")),
@@ -56,14 +64,14 @@ struct ClientStatus {
 #[tauri::command]
 async fn client_status(app: AppHandle, client: String) -> Res<ClientStatus> {
     let m = manager_unchecked(&app, &client)?;
-    let access_granted = settings::access_granted(&data_dir(&app)?, &client);
+    let access_granted = settings::access_granted(&data_dir(&app)?, &slot(&client));
     blocking(move || {
         Ok(ClientStatus {
             access_granted,
             config_exists: m.config_path.exists(),
             config_path: m.config_path.display().to_string(),
             claude_running: system::claude_running(),
-            is_override: std::env::var("MCPSB_CLAUDE_DESKTOP_CONFIG").is_ok_and(|v| !v.is_empty()),
+            is_override: system::is_test_mode(),
         })
     })
     .await
@@ -72,7 +80,7 @@ async fn client_status(app: AppHandle, client: String) -> Res<ClientStatus> {
 #[tauri::command]
 async fn set_access(app: AppHandle, client: String, allowed: bool) -> Res<()> {
     manager_unchecked(&app, &client)?; // validates the client id
-    settings::set_access(&data_dir(&app)?, &client, allowed)
+    settings::set_access(&data_dir(&app)?, &slot(&client), allowed)
 }
 
 #[tauri::command]
@@ -162,6 +170,7 @@ async fn reveal_backups(app: AppHandle, client: String) -> Res<()> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
         .invoke_handler(tauri::generate_handler![
             client_status,
             set_access,
