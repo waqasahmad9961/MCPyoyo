@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readText } from "@tauri-apps/plugin-clipboard-manager";
 import { parsePasted } from "./templates";
-import { api, inApp, ClientStatus, CodeScopes, Entry, errText, kindOf, ProbeResult, ServerInfo, summary } from "./api";
+import { api, inApp, AppProject, ClientStatus, CodeScopes, Entry, errText, kindOf, ProbeResult, ServerInfo, summary } from "./api";
 import { Editor } from "./Editor";
 import { BackupsPanel, DeleteDialog, LogsDrawer } from "./Panels";
 import { TestResult } from "./TestResult";
@@ -11,14 +11,21 @@ import "./App.css";
 const CLIENTS = [
   { id: "claude-desktop", label: "Claude Desktop", ready: true },
   { id: "claude-code", label: "Claude Code", ready: true },
-  { id: "cursor", label: "Cursor", ready: false },
-  { id: "vscode", label: "VS Code", ready: false },
+  { id: "cursor", label: "Cursor", ready: true },
+  { id: "vscode", label: "VS Code", ready: true },
 ];
 
 type View = "servers" | "backups";
 type Pending = { on: string[]; off: string[]; any: boolean };
 const NO_PENDING: Pending = { on: [], off: [], any: false };
 const appLabel = (id: string) => CLIENTS.find((c) => c.id === id)?.label ?? id;
+
+/** How changes reach each app that reloads by itself (Claude Desktop needs a restart instead). */
+const APPLY_HINT: Record<string, string> = {
+  "claude-code": "Start a new Claude Code session and it's there. In a session that's already open, type /mcp to reconnect.",
+  cursor: "Cursor reloads its MCP servers when the file changes. If one doesn't appear, open Cursor Settings → MCP and check it's switched on.",
+  vscode: "VS Code picks up the change. Start the server from the tools menu in Chat, or run “MCP: List Servers” from the Command Palette.",
+};
 
 export default function App() {
   if (!inApp) return <NotInApp />;
@@ -41,10 +48,15 @@ function NotInApp() {
 function Main() {
   const [appId, setAppId] = useState("claude-desktop");
   // Claude Code scope: "user" (all projects) | "local:<path>" (just me) | "project:<path>" (shared .mcp.json)
-  const [codeScope, setCodeScope] = useState("user");
+  // Scope per app: "user" (all projects) | "local:<path>" (Claude Code, just me) | "project:<path>" (shared file)
+  const [scopeByApp, setScopeByApp] = useState<Record<string, string>>({});
+  const scope = scopeByApp[appId] ?? "user";
+  const setScope = (v: string) => setScopeByApp((m) => ({ ...m, [appId]: v }));
   const isCode = appId === "claude-code";
-  const client = isCode ? (codeScope === "user" ? "claude-code" : `claude-code:${codeScope}`) : appId;
+  const reloads = appId !== "claude-desktop"; // applies changes without a restart
+  const client = scope === "user" ? appId : `${appId}:${scope}`;
   const [scopes, setScopes] = useState<CodeScopes | null>(null);
+  const [projects, setProjects] = useState<AppProject[] | null>(null);
   const [view, setView] = useState<View>("servers");
   const [servers, setServers] = useState<ServerInfo[] | null>(null);
   const [status, setStatus] = useState<ClientStatus | null>(null);
@@ -86,6 +98,9 @@ function Main() {
       setServers(list);
       setLoadError(null);
       if (client.startsWith("claude-code")) api.codeScopes().then(setScopes, () => {});
+      if (client.startsWith("cursor") || client.startsWith("vscode")) {
+        api.appProjects(client.split(":")[0]).then(setProjects, () => {});
+      }
       detectClipboard(list);
     } catch (e) {
       setLoadError(errText(e));
@@ -236,16 +251,13 @@ function Main() {
           />
         ) : (
         <>
-        {pendingRestart && isCode && (
+        {pendingRestart && reloads && (
           <div className="banner">
-            <span>
-              New Claude Code sessions will use your changes. In a session that's already open, type <code>/mcp</code> to
-              reconnect.
-            </span>
+            <span>{APPLY_HINT[appId]}</span>
             <button className="ghost" onClick={() => setPending(NO_PENDING)}>Got it</button>
           </div>
         )}
-        {pendingRestart && !isCode && (
+        {pendingRestart && !reloads && (
           <div className="banner">
             <span>Restart Claude to apply your changes.</span>
             <button className="primary" onClick={() => openFlow(false)}>
@@ -293,7 +305,23 @@ function Main() {
                 <button className="path" title="Show in Finder" onClick={() => api.revealConfig(client)}>
                   {status?.config_path ?? "…"}
                 </button>
-                {isCode && <ScopePicker scopes={scopes} value={codeScope} onChange={setCodeScope} />}
+                {isCode && <ScopePicker scopes={scopes} value={scope} onChange={setScope} />}
+                {(appId === "cursor" || appId === "vscode") && (
+                  <ProjectPicker
+                    app={appId}
+                    projects={projects}
+                    value={scope}
+                    onChange={setScope}
+                    onAdd={async () => {
+                      try {
+                        const path = await api.addProject(appId);
+                        if (path) setScope(`project:${path}`);
+                      } catch (e) {
+                        notify(errText(e), true);
+                      }
+                    }}
+                  />
+                )}
               </div>
               <button className="primary" onClick={() => setEditor({})}>+ Add server</button>
             </div>
@@ -312,7 +340,7 @@ function Main() {
               <div className="empty">Loading…</div>
             ) : servers.length === 0 ? (
               <div className="empty">
-                <h3>No MCP servers {isCode ? "here" : "yet"}</h3>
+                <h3>No MCP servers {reloads ? "here" : "yet"}</h3>
                 <p>
                   Add one from a template, or paste the JSON {isCode ? "or the “claude mcp add” command " : ""}from a
                   server's setup page. No file editing needed.
@@ -352,7 +380,7 @@ function Main() {
                       </div>
                       <div className="row-actions">
                         <button className="ghost" onClick={() => test(s)} disabled={tests[s.name] === "running"}>Test</button>
-                        {!isCode && <button className="ghost" onClick={() => setLogsFor(s.name)}>Logs</button>}
+                        {!reloads && <button className="ghost" onClick={() => setLogsFor(s.name)}>Logs</button>}
                         <button className="ghost" onClick={() => setEditor({ original: s })}>Edit</button>
                         <button className="ghost danger-text" onClick={() => setDeleting(s)}>Delete</button>
                       </div>
@@ -411,7 +439,9 @@ function Main() {
           turnedOff={flow.off}
           claudeRunning={!!status?.claude_running}
           watch={!status?.is_override}
-          target={isCode ? "code" : "desktop"}
+          target={reloads ? "code" : "desktop"}
+          appName={appLabel(appId)}
+          applyHint={APPLY_HINT[appId]}
           onClose={(restarted) => {
             setFlow(null);
             if (restarted) setPending({ on: [], off: [], any: false });
@@ -462,6 +492,65 @@ function ScopePicker({
   );
 }
 
+const PROJECT_NOTES: Record<string, { user: string; project: string }> = {
+  cursor: {
+    user: "Available in all your Cursor projects. Saved in ~/.cursor/mcp.json.",
+    project:
+      "Saved in the project's .cursor/mcp.json, so everyone who opens the project gets it (commit it to git). Don't put passwords here: use ${env:NAME}.",
+  },
+  vscode: {
+    user: "Available in all your VS Code workspaces. Saved in your VS Code profile's mcp.json.",
+    project:
+      "Saved in the project's .vscode/mcp.json, shared with everyone who opens it. Don't put passwords here: VS Code can ask for them with ${input:…} prompts.",
+  },
+};
+
+function ProjectPicker({
+  app,
+  projects,
+  value,
+  onChange,
+  onAdd,
+}: {
+  app: string;
+  projects: AppProject[] | null;
+  value: string;
+  onChange: (v: string) => void;
+  onAdd: () => void;
+}) {
+  const list = (projects ?? []).filter((p) => p.exists);
+  const current = value.startsWith("project:") ? value.slice(8) : null;
+  // A just-picked folder shows up even before the list reloads.
+  if (current && !list.some((p) => p.path === current)) {
+    list.push({ path: current, name: current.split("/").pop() ?? current, count: 0, exists: true });
+  }
+  return (
+    <>
+      <div className="scope-picker">
+        <span className="muted">Where:</span>
+        <select
+          value={value}
+          aria-label={`${appLabel(app)} scope`}
+          onChange={(e) => (e.target.value === "__add__" ? onAdd() : onChange(e.target.value))}
+        >
+          <option value="user">All projects</option>
+          {list.length > 0 && (
+            <optgroup label="One project (shared file)">
+              {list.map((p) => (
+                <option key={p.path} value={`project:${p.path}`}>
+                  {p.name} · {p.count}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          <option value="__add__">Choose project folder…</option>
+        </select>
+      </div>
+      <div className="scope-note">{PROJECT_NOTES[app]?.[value === "user" ? "user" : "project"]}</div>
+    </>
+  );
+}
+
 function AccessGate({ app, configPath, onAllow }: { app: string; configPath: string; onAllow: () => void }) {
   const code = app === "claude-code";
   return (
@@ -471,11 +560,15 @@ function AccessGate({ app, configPath, onAllow }: { app: string; configPath: str
       <p className="muted">
         {code
           ? "MCPyoyo manages Claude Code's MCP servers for you, so you never have to run “claude mcp add” or edit JSON. It needs your permission to read and change:"
+          : app === "cursor" || app === "vscode"
+          ? `MCPyoyo manages ${appLabel(app)}'s MCP servers for you, so you never have to edit mcp.json by hand. It needs your permission to read and change:`
           : "MCPyoyo manages Claude's MCP servers for you, so you never have to open Settings → Developer or edit a JSON file. It needs your permission to read and change Claude's settings file:"}
       </p>
       <p className="mono muted" style={{ overflowWrap: "anywhere" }}>
         {configPath}
         {code && " and the .mcp.json file of a project, when you choose “shared with team”"}
+        {(app === "cursor" || app === "vscode") &&
+          ` and the ${app === "cursor" ? ".cursor/mcp.json" : ".vscode/mcp.json"} file of a project folder you choose`}
       </p>
       <div className="gate-list">
         <div>

@@ -16,4 +16,7 @@ if [ ! -f "$CODE_COPY" ] && [ -f "$HOME/.claude.json" ]; then
   echo "Copied your Claude Code config to $CODE_COPY"
 fi
 export PATH="$HOME/.cargo/bin:$PATH"
-MCPSB_CLAUDE_DESKTOP_CONFIG="$COPY" MCPSB_CLAUDE_CODE_CONFIG="$CODE_COPY" exec npm run tauri dev
+# Cursor and VS Code start from empty test files (created on the first change).
+MCPSB_CLAUDE_DESKTOP_CONFIG="$COPY" MCPSB_CLAUDE_CODE_CONFIG="$CODE_COPY" \
+  MCPSB_CURSOR_CONFIG="$PWD/.sandbox/cursor-mcp.json" MCPSB_VSCODE_CONFIG="$PWD/.sandbox/vscode-mcp.json" \
+  exec npm run tauri dev

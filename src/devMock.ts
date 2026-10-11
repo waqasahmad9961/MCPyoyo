@@ -9,6 +9,7 @@ const servers: Srv[] = [
   { name: "github", enabled: false, entry: { command: "npx", args: ["-y", "@modelcontextprotocol/server-github"], env: { GITHUB_TOKEN: "ghp_x" } } },
 ];
 let polls = 0;
+const mockProjects = ["/Users/you/Sites/glitz"];
 const wait = () => new Promise((r) => setTimeout(r, 150));
 (window as any).__TAURI_INTERNALS__ = {
   transformCallback: () => 0,
@@ -31,12 +32,22 @@ const wait = () => new Promise((r) => setTimeout(r, 150));
             exists: true,
           })),
         };
+      case "app_projects":
+        return mockProjects.map((path) => ({ path, name: path.split("/").pop(), count: listFor(`${a.appId}:project:${path}`).length, exists: true }));
+      case "add_project": {
+        const path = "/Users/you/Sites/new-shop";
+        if (!mockProjects.includes(path)) mockProjects.push(path);
+        return path;
+      }
+      case "add_vscode_inputs":
+        console.log("[mock] inputs", JSON.stringify(a.inputs));
+        return a.inputs.length;
       case "save_server": {
         const servers = listFor(a.client);
         const i = servers.findIndex((s) => s.name === (a.originalName ?? a.name));
         if (i >= 0) servers[i] = { ...servers[i], name: a.name, entry: a.entry };
         else servers.push({ name: a.name, enabled: true, entry: a.entry });
-        console.log("[mock] saved", a.name, JSON.stringify(a.entry));
+        console.log("[mock] saved", a.client, a.name, JSON.stringify(a.entry));
         return null;
       }
       case "import_servers":

@@ -293,6 +293,30 @@ impl ConfigManager {
         self.update_disabled_list(name, false, None)
     }
 
+    /// VS Code: add `${input:…}` definitions to the file's top-level "inputs" list, skipping
+    /// ids that are already there. Returns how many were added.
+    pub fn add_inputs(&self, inputs: Vec<Value>) -> Res<usize> {
+        let mut root = self.read_config()?;
+        let list = root.entry("inputs").or_insert_with(|| Value::Array(vec![]));
+        let Some(list) = list.as_array_mut() else {
+            return Err("\"inputs\" in the config file is not a list; nothing was changed".into());
+        };
+        let mut added = 0;
+        for input in inputs {
+            let Some(id) = input.get("id").and_then(Value::as_str).map(String::from) else { continue };
+            if list.iter().any(|i| i.get("id").and_then(Value::as_str) == Some(&id)) {
+                continue;
+            }
+            list.push(input);
+            added += 1;
+        }
+        if added > 0 {
+            self.backup_current()?;
+            atomic_write_json(&self.config_path, &Value::Object(root))?;
+        }
+        Ok(added)
+    }
+
     // ---------- backups ----------
 
     fn backup_current(&self) -> Res<()> {
@@ -716,6 +740,32 @@ mod tests {
         assert!(cfg["projects"]["/p"].get("mcpServers").is_none(), "MCP settings restored");
         assert_eq!(cfg["numStartups"], 5, "other state kept");
         assert_eq!(cfg["projects"]["/p"]["history"], json!(["old", "new"]));
+    }
+
+    #[test]
+    fn vscode_servers_key_and_inputs() {
+        let d = tempfile::tempdir().unwrap();
+        let m = ConfigManager {
+            config_path: d.path().join("Code/User/mcp.json"),
+            store_path: d.path().join("app/disabled/vscode.json"),
+            backup_dir: d.path().join("app/backups/vscode"),
+            servers_path: vec!["servers".into()],
+            disabled_list: None,
+            restore_mcp_only: false,
+        };
+        write(&m, json!({"inputs": [{"id": "gh", "type": "promptString", "password": true}], "servers": {}}));
+        m.save_server(None, "github", json!({"type": "stdio", "command": "npx", "env": {"TOKEN": "${input:gh}"}})).unwrap();
+        let added = m
+            .add_inputs(vec![json!({"id": "gh", "type": "promptString"}), json!({"id": "wp", "type": "promptString", "password": true})])
+            .unwrap();
+        assert_eq!(added, 1);
+        let cfg = read(&m);
+        assert_eq!(cfg["inputs"].as_array().unwrap().len(), 2);
+        assert_eq!(cfg["servers"]["github"]["env"]["TOKEN"], "${input:gh}");
+        assert!(cfg.get("mcpServers").is_none());
+        m.set_enabled("github", false).unwrap();
+        assert!(read(&m)["servers"].get("github").is_none());
+        assert_eq!(read(&m)["inputs"].as_array().unwrap().len(), 2, "inputs kept");
     }
 
     #[test]

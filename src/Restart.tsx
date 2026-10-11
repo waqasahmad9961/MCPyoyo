@@ -16,10 +16,14 @@ export function RestartFlow({
   claudeRunning,
   watch,
   target = "desktop",
+  appName = "Claude Code",
+  applyHint,
   onClose,
 }: {
-  /** Claude Code loads changes in new sessions, so there's nothing to restart. */
+  /** Apps other than Claude Desktop load changes by themselves, so there's nothing to restart. */
   target?: "desktop" | "code";
+  appName?: string;
+  applyHint?: string;
   /** Run a connection test first (right after adding a server). */
   check: boolean;
   /** Servers that should be running after the restart. */
@@ -125,11 +129,10 @@ export function RestartFlow({
             )}
 
             {code && (
-              <Step state={phase === "done" ? "done" : "todo"} title="Use it in Claude Code">
+              <Step state={phase === "done" ? "done" : "todo"} title={`Use it in ${appName}`}>
                 {phase === "done" && (
                   <p>
-                    Start a <b>new</b> Claude Code session and it's there. In a session that's already open, type{" "}
-                    <code>/mcp</code> to see it and reconnect.
+                    {applyHint}
                     {failedTests.length > 0 && <span className="warn-text"> The check above failed, so fix that first.</span>}
                   </p>
                 )}

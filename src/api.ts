@@ -22,6 +22,7 @@ export type ClientStatus = {
   access_granted: boolean;
 };
 export type ProjectScope = { path: string; name: string; local_count: number; shared_count: number; exists: boolean };
+export type AppProject = { path: string; name: string; count: number; exists: boolean };
 export type CodeScopes = { user_count: number; projects: ProjectScope[] };
 export type Connection = { name: string; state: "connected" | "failed" | "starting" | "waiting"; detail: string | null };
 export type ProbeResult = {
@@ -57,6 +58,11 @@ export const api = {
   connectionStatus: (names: string[], sinceMs: number) =>
     invoke<Connection[]>("claude_connection_status", { names, sinceMs }),
   codeScopes: () => invoke<CodeScopes>("claude_code_scopes"),
+  appProjects: (appId: string) => invoke<AppProject[]>("app_projects", { appId }),
+  /** Opens a folder picker; resolves to the chosen path, or null if cancelled. */
+  addProject: (appId: string) => invoke<string | null>("add_project", { appId }),
+  forgetProject: (appId: string, path: string) => invoke<void>("forget_project", { appId, path }),
+  addVscodeInputs: (client: string, inputs: unknown[]) => invoke<number>("add_vscode_inputs", { client, inputs }),
   revealConfig: (client: string) => invoke<void>("reveal_config", { client }),
   revealBackups: (client: string) => invoke<void>("reveal_backups", { client }),
 };

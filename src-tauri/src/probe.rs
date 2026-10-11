@@ -39,19 +39,25 @@ type Fail = (String, String);
 
 fn run(entry: &Value) -> Result<ProbeResult, Fail> {
     let fail = |m: &str| (m.to_string(), String::new());
+    if entry.to_string().contains("${input:") {
+        return Err(fail(
+            "This server uses a VS Code password prompt (${input:…}). VS Code asks for it when the server starts, so it can't be tested here. Start it from VS Code's MCP: List Servers.",
+        ));
+    }
     if entry.get("command").is_none() {
         if let Some(url) = entry.get("url").and_then(Value::as_str) {
             return probe_http(url, entry);
         }
     }
     let command = entry.get("command").and_then(Value::as_str).ok_or_else(|| fail("No command"))?;
+    let command = expand_editor_vars(command);
     let args: Vec<String> = entry
         .get("args")
         .and_then(Value::as_array)
-        .map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect())
+        .map(|a| a.iter().filter_map(|v| v.as_str().map(expand_editor_vars)).collect())
         .unwrap_or_default();
 
-    let mut cmd = Command::new(command);
+    let mut cmd = Command::new(&command);
     cmd.args(&args)
         .env("PATH", crate::system::augmented_path())
         .stdin(Stdio::piped())
@@ -60,7 +66,7 @@ fn run(entry: &Value) -> Result<ProbeResult, Fail> {
     if let Some(env) = entry.get("env").and_then(Value::as_object) {
         for (k, v) in env {
             if let Some(v) = v.as_str() {
-                cmd.env(k, v);
+                cmd.env(k, expand_editor_vars(v));
             }
         }
     }
@@ -251,8 +257,30 @@ fn probe_http(url: &str, entry: &Value) -> Result<ProbeResult, Fail> {
     Ok(result)
 }
 
-/// `${VAR}` and `${VAR:-default}`, as Claude Code expands them in .mcp.json.
+/// Cursor / VS Code variables: `${env:NAME}`, `${userHome}`, `${pathSeparator}`, `${/}`.
+/// Plain `${VAR}` is left alone: Claude Desktop passes it through and tools like
+/// mcp-remote expand it themselves.
+fn expand_editor_vars(s: &str) -> String {
+    if !s.contains("${") {
+        return s.to_string();
+    }
+    let home = dirs::home_dir().map(|h| h.to_string_lossy().into_owned()).unwrap_or_default();
+    let sep = std::path::MAIN_SEPARATOR.to_string();
+    let mut out = s.replace("${userHome}", &home).replace("${pathSeparator}", &sep).replace("${/}", &sep);
+    while let Some(start) = out.find("${env:") {
+        let Some(len) = out[start..].find('}') else { break };
+        let name = out[start + 6..start + len].to_string();
+        let value = std::env::var(&name).unwrap_or_default();
+        out.replace_range(start..start + len + 1, &value);
+    }
+    out
+}
+
+/// `${VAR}` and `${VAR:-default}` (Claude Code), plus `${env:VAR}` (Cursor/VS Code), in
+/// remote URLs and headers.
 fn expand_env(s: &str) -> String {
+    let expanded = expand_editor_vars(s);
+    let s = expanded.as_str();
     let mut out = String::new();
     let mut rest = s;
     while let Some(start) = rest.find("${") {
@@ -407,6 +435,11 @@ mod tests {
     #[test]
     fn env_expansion() {
         unsafe { std::env::set_var("MCPSB_T_HOST", "h.test") };
+        assert_eq!(expand_env("https://${env:MCPSB_T_HOST}/x"), "https://h.test/x");
+        assert_eq!(expand_editor_vars("Authorization:${AUTH}"), "Authorization:${AUTH}", "plain variables are left alone");
+        assert!(expand_editor_vars("${userHome}/a").ends_with("/a") && !expand_editor_vars("${userHome}/a").contains('$'));
+        let r = probe(&json!({"command": "npx", "env": {"T": "${input:tok}"}}));
+        assert!(r.error.unwrap().contains("password prompt"));
         assert_eq!(expand_env("https://${MCPSB_T_HOST}/x"), "https://h.test/x");
         assert_eq!(expand_env("${MCPSB_T_MISSING:-d}/y"), "d/y");
         assert_eq!(expand_env("${MCPSB_T_MISSING}"), "${MCPSB_T_MISSING}");

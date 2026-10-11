@@ -11,9 +11,48 @@ fn home() -> PathBuf {
 
 /// True when running against a test copy instead of the real Claude config.
 pub fn is_test_mode() -> bool {
-    ["MCPSB_CLAUDE_DESKTOP_CONFIG", "MCPSB_CLAUDE_CODE_CONFIG"]
-        .iter()
-        .any(|k| std::env::var(k).is_ok_and(|v| !v.is_empty()))
+    test_env_root().is_some()
+}
+
+const TEST_ENV: [&str; 4] =
+    ["MCPSB_CLAUDE_DESKTOP_CONFIG", "MCPSB_CLAUDE_CODE_CONFIG", "MCPSB_CURSOR_CONFIG", "MCPSB_VSCODE_CONFIG"];
+
+/// In test mode, the folder holding the test copies (used for project files too).
+fn test_env_root() -> Option<PathBuf> {
+    TEST_ENV.iter().find_map(|k| match std::env::var(k) {
+        Ok(p) if !p.is_empty() => Some(PathBuf::from(p).parent().unwrap_or(std::path::Path::new(".")).to_path_buf()),
+        _ => None,
+    })
+}
+
+fn env_path(key: &str) -> Option<PathBuf> {
+    std::env::var(key).ok().filter(|p| !p.is_empty()).map(PathBuf::from)
+}
+
+/// Cursor's global MCP file. `MCPSB_CURSOR_CONFIG` overrides it.
+pub fn cursor_config_path() -> PathBuf {
+    env_path("MCPSB_CURSOR_CONFIG").unwrap_or_else(|| home().join(".cursor").join("mcp.json"))
+}
+
+/// VS Code's user-profile MCP file. `MCPSB_VSCODE_CONFIG` overrides it.
+pub fn vscode_config_path() -> PathBuf {
+    if let Some(p) = env_path("MCPSB_VSCODE_CONFIG") {
+        return p;
+    }
+    #[cfg(target_os = "macos")]
+    let base = home().join("Library/Application Support");
+    #[cfg(not(target_os = "macos"))]
+    let base = dirs::config_dir().unwrap_or_else(home); // %APPDATA% on Windows, ~/.config on Linux
+    base.join("Code").join("User").join("mcp.json")
+}
+
+/// A file inside a project (e.g. ".cursor/mcp.json"). In test mode it lives next to the
+/// test copies, never inside the real project folder.
+pub fn project_file(project: &str, rel: &str) -> PathBuf {
+    match test_env_root() {
+        Some(root) => root.join("projects").join(short_hash(project)).join(rel),
+        None => PathBuf::from(project).join(rel),
+    }
 }
 
 /// Claude Code's main file (user + local scopes). `MCPSB_CLAUDE_CODE_CONFIG` overrides it.
@@ -27,15 +66,7 @@ pub fn claude_code_config_path() -> PathBuf {
 /// A project's shared `.mcp.json`. In test mode it lives next to the test copy, never
 /// inside the real project folder.
 pub fn project_mcp_json(project: &str) -> PathBuf {
-    match std::env::var("MCPSB_CLAUDE_CODE_CONFIG") {
-        Ok(p) if !p.is_empty() => PathBuf::from(p)
-            .parent()
-            .unwrap_or(std::path::Path::new("."))
-            .join("projects")
-            .join(short_hash(project))
-            .join(".mcp.json"),
-        _ => PathBuf::from(project).join(".mcp.json"),
-    }
+    project_file(project, ".mcp.json")
 }
 
 /// Stable short id for a path (FNV-1a), for file names.

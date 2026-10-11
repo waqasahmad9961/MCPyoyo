@@ -21,10 +21,10 @@ export const TEMPLATES: Template[] = [
   {
     id: "http",
     label: "Remote URL",
-    hint: "Claude Code connects to hosted MCP servers directly. For a token, set the Authorization header below.",
+    hint: "Connects to a hosted MCP server directly. For a token, set the Authorization header below.",
     name: "",
     entry: { type: "http", url: "https://example.com/mcp", headers: { Authorization: "Bearer YOUR_TOKEN" } },
-    apps: ["claude-code"],
+    apps: ["claude-code", "cursor", "vscode"],
   },
   {
     id: "remote",
@@ -65,7 +65,9 @@ export const TEMPLATES: Template[] = [
  * Understands the shapes people paste: a full config ({"mcpServers": {...}}),
  * a map of servers ({"name": {...}}), or a single entry ({"command": ...}).
  */
-export function parsePasted(text: string): { servers?: Record<string, Entry>; single?: Entry; error?: string } {
+export type Pasted = { servers?: Record<string, Entry>; single?: Entry; error?: string; inputs?: unknown[] };
+
+export function parsePasted(text: string): Pasted {
   if (/^\s*claude\s+mcp\s+add/.test(text)) return parseClaudeCommand(text);
   let v: unknown;
   try {
@@ -81,8 +83,10 @@ export function parsePasted(text: string): { servers?: Record<string, Entry>; si
   const obj = v as Record<string, unknown>;
   const looksLikeEntry = (x: unknown) =>
     !!x && typeof x === "object" && ("command" in (x as object) || "url" in (x as object));
+  // VS Code configs carry "inputs" (password prompts) that their servers refer to.
+  const inputs = Array.isArray(obj.inputs) ? (obj.inputs as unknown[]) : undefined;
   for (const key of ["mcpServers", "servers"]) {
-    if (obj[key] && typeof obj[key] === "object") return { servers: obj[key] as Record<string, Entry> };
+    if (obj[key] && typeof obj[key] === "object") return { servers: obj[key] as Record<string, Entry>, inputs };
   }
   if (looksLikeEntry(obj)) return { single: obj as Entry };
   const values = Object.values(obj);
@@ -187,4 +191,31 @@ function parseClaudeCommand(text: string): { servers?: Record<string, Entry>; er
   const e: Entry = { type: transport === "streamable-http" ? "http" : transport, url };
   if (Object.keys(headers).length) e.headers = headers;
   return { servers: { [name]: e } };
+}
+
+/**
+ * Adjusts an entry to what each app expects, so a setup copied for one app works in another:
+ * - Claude Desktop only runs local commands: a remote URL becomes `npx mcp-remote <url>`.
+ * - Claude Code and VS Code want an explicit "type"; Cursor reads remote servers by "url".
+ */
+export function normalizeFor(app: string, entry: Entry): Entry {
+  const e: Entry = { ...entry };
+  const remote = !!e.url && !e.command;
+  if (app === "claude-desktop" && remote) {
+    const args = ["-y", "mcp-remote", e.url!];
+    for (const [k, v] of Object.entries(e.headers ?? {})) args.push("--header", `${k}: ${v}`);
+    const out: Entry = { command: "npx", args };
+    if (e.env) out.env = e.env;
+    return out;
+  }
+  if (remote) {
+    if (app === "cursor") {
+      if (e.type === "http" || e.type === "streamable-http") delete e.type;
+    } else if (app === "claude-code" || app === "vscode") {
+      if (!e.type || e.type === "streamable-http") e.type = "http";
+    }
+  } else if (e.command && (app === "cursor" || app === "vscode") && !e.type) {
+    e.type = "stdio";
+  }
+  return e;
 }

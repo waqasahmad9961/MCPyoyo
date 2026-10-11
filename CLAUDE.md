@@ -23,7 +23,8 @@ without hand-editing JSON. macOS first, Windows second. Free core + paid Pro.
    Every new server goes through "Review and allow".
 7. Secrets: never log them; mask in UI; no network calls except opt-in update checks.
 8. Develop with `npm run dev:safe` (edits `.sandbox/` copies via `MCPSB_CLAUDE_DESKTOP_CONFIG` and
-   `MCPSB_CLAUDE_CODE_CONFIG`). Never point tests at the real config.
+   `MCPSB_CLAUDE_CODE_CONFIG`, `MCPSB_CURSOR_CONFIG`, `MCPSB_VSCODE_CONFIG`; project files go under .sandbox/projects).
+   Never point tests at the real config.
 9. `~/.claude.json` is Claude Code's own state file: writes must stay byte-identical outside MCP keys
    (`fidelity_on_real_file_copy` test: `MCPSB_FIDELITY_FILE=<copy> npm test`), and restores only touch MCP keys.
 
@@ -37,7 +38,9 @@ without hand-editing JSON. macOS first, Windows second. Free core + paid Pro.
 - M1/M2 ✅ Claude Desktop: list, toggle, add/edit/paste, delete checklist, test, logs, backups, restart.
 - M3 ✅ Claude Code: user (`~/.claude.json` mcpServers), local (`projects[path].mcpServers`), project (`.mcp.json`;
   toggles via `projects[path].disabledMcpjsonServers`). Remote `type: http` servers, `claude mcp add` paste, HTTP Test.
-- M4 Cursor (`~/.cursor/mcp.json`), VS Code (`mcp.json`, key `servers`).
+- M4 ✅ Cursor (`~/.cursor/mcp.json`, `<project>/.cursor/mcp.json`) and VS Code (profile `mcp.json` + `<project>/.vscode/mcp.json`,
+  key `servers`, `inputs` kept). Per-app format via `normalizeFor` (templates.ts); remote → mcp-remote for Claude Desktop.
+  Project folders: chosen via dialog (settings `<app>-projects`) + Claude Code projects that already have the file.
 - M5 Pro: license (Lemon Squeezy), profiles, menu-bar quick toggle, copy servers between apps.
 - M6 Signing + notarization, updater, legal pages, real app icon.
 - Phase 2: Windows build (NSIS/MSI, code signing), then marketing.

@@ -34,6 +34,29 @@ pub fn set_access(data_dir: &Path, client: &str, allowed: bool) -> Result<(), St
     crate::config::atomic_write_json(&path(data_dir), &Value::Object(root))
 }
 
+/// Project folders the user chose for an app (Cursor and VS Code don't keep a list).
+pub fn projects(data_dir: &Path, app: &str) -> Vec<String> {
+    read(data_dir)
+        .get("projects")
+        .and_then(|p| p.get(app))
+        .and_then(Value::as_array)
+        .map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect())
+        .unwrap_or_default()
+}
+
+pub fn set_projects(data_dir: &Path, app: &str, list: Vec<String>) -> Result<(), String> {
+    let mut root = read(data_dir);
+    let projects = root.entry("projects").or_insert_with(|| Value::Object(Map::new()));
+    if !projects.is_object() {
+        *projects = Value::Object(Map::new());
+    }
+    projects
+        .as_object_mut()
+        .unwrap()
+        .insert(app.into(), Value::Array(list.into_iter().map(Value::String).collect()));
+    crate::config::atomic_write_json(&path(data_dir), &Value::Object(root))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -47,5 +70,9 @@ mod tests {
         assert!(!access_granted(d.path(), "cursor"));
         set_access(d.path(), "claude-desktop", false).unwrap();
         assert!(!access_granted(d.path(), "claude-desktop"));
+        set_projects(d.path(), "cursor", vec!["/a".into(), "/b".into()]).unwrap();
+        assert_eq!(projects(d.path(), "cursor"), ["/a", "/b"]);
+        assert!(projects(d.path(), "vscode").is_empty());
+        assert!(!access_granted(d.path(), "claude-desktop"), "projects don't touch access");
     }
 }

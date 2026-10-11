@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, Entry, errText, isSecretKey, ProbeResult, summary } from "./api";
-import { parsePasted, TEMPLATES } from "./templates";
+import { normalizeFor, parsePasted, TEMPLATES } from "./templates";
 import { applyInputs, findInputs, hostsOf, Input, inputComplete } from "./inputs";
 import { TestResult } from "./TestResult";
 
@@ -75,7 +75,10 @@ const toRows = (env?: Record<string, string>): EnvRow[] =>
 export function Editor({ client, app, original, existingNames, initialJson, onClose, onSaved }: Props) {
   const editing = !!original;
   /** Claude Code connects to remote servers itself; Claude Desktop needs mcp-remote. */
-  const supportsRemote = app === "claude-code";
+  const supportsRemote = app !== "claude-desktop";
+  /** The entry exactly as it will be written for this app. */
+  const appName = ({ "claude-code": "Claude Code", cursor: "Cursor", vscode: "VS Code" } as Record<string, string>)[app] ?? "Claude";
+  const finalEntry = (i: ReviewItem) => normalizeFor(app, applyInputs(i.entry, i.inputs));
   const templates = TEMPLATES.filter((t) => !t.apps || t.apps.includes(app));
   const [tab, setTab] = useState<"form" | "json">(initialJson ? "json" : "form");
   const [templateId, setTemplateId] = useState(editing ? "" : "npx");
@@ -202,12 +205,16 @@ export function Editor({ client, app, original, existingNames, initialJson, onCl
     setError(null);
     setBusy(true);
     try {
+      // VS Code: keep the password prompts (${input:…}) the pasted servers refer to.
+      if (app === "vscode" && tab === "json" && pasted?.inputs?.length) {
+        await api.addVscodeInputs(client, pasted.inputs);
+      }
       const done: string[] = [];
       const saved: { name: string; entry: Entry }[] = [];
       const failed: string[] = [];
       for (const i of items) {
         const from = editing ? original!.name : replaces(i.name) ? i.name : null;
-        const entry = applyInputs(i.entry, i.inputs);
+        const entry = finalEntry(i);
         try {
           await api.save(client, from, i.name, entry);
           done.push(i.name);
@@ -283,12 +290,12 @@ export function Editor({ client, app, original, existingNames, initialJson, onCl
                     </div>
                   )}
                   <dl className="review-facts">
-                    <dt>{item.entry.command ? "Runs on your Mac" : "Remote server"}</dt>
-                    <dd className="mono">{summary(applyInputs(item.entry, item.inputs))}</dd>
-                    {hostsOf(applyInputs(item.entry, item.inputs)).length > 0 && (
+                    <dt>{finalEntry(item).command ? "Runs on your Mac" : "Remote server"}</dt>
+                    <dd className="mono">{summary(finalEntry(item))}</dd>
+                    {hostsOf(finalEntry(item)).length > 0 && (
                       <>
                         <dt>Connects to</dt>
-                        <dd>{hostsOf(applyInputs(item.entry, item.inputs)).join(", ")}</dd>
+                        <dd>{hostsOf(finalEntry(item)).join(", ")}</dd>
                       </>
                     )}
                   </dl>
@@ -334,15 +341,15 @@ export function Editor({ client, app, original, existingNames, initialJson, onCl
                 </div>
               ))}
               <div className="consent">
-                <strong>Allow MCPyoyo to add {review.length > 1 ? "these servers" : "this server"} to {app === "claude-code" ? "Claude Code" : "Claude Desktop"}?</strong>
+                <strong>Allow MCPyoyo to add {review.length > 1 ? "these servers" : "this server"} to {({ "claude-code": "Claude Code", cursor: "Cursor", vscode: "VS Code" } as Record<string, string>)[app] ?? "Claude Desktop"}?</strong>
                 <ul>
                   <li>
-                    {review.some((i) => i.entry.command)
-                      ? `Claude will start ${review.length > 1 ? "them" : "it"} with the same access to your Mac as your user account.`
-                      : "Claude will send your requests and the login details to this server."}{" "}
+                    {review.some((i) => finalEntry(i).command)
+                      ? `${appName} will start ${review.length > 1 ? "them" : "it"} with the same access to your Mac as your user account.`
+                      : `${appName} will send your requests and the login details to this server.`}{" "}
                     Only add servers from sources you trust.
                   </li>
-                  <li>Passwords and keys are saved in Claude's settings file on this Mac. They're never uploaded by this app.</li>
+                  <li>Passwords and keys are saved in {appName}'s settings file on this Mac. They're never uploaded by this app.</li>
                   <li>A backup of the settings file is made first, so you can undo this from Backups.</li>
                 </ul>
               </div>
@@ -363,7 +370,7 @@ export function Editor({ client, app, original, existingNames, initialJson, onCl
               <label className="field">
                 <span>Name</span>
                 <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. github" autoFocus />
-                <small>Shown in Claude as the server's name. Letters, numbers and dashes work best.</small>
+                <small>Shown in {appName} as the server's name. Letters, numbers and dashes work best.</small>
               </label>
               {supportsRemote && (
                 <div className="field">

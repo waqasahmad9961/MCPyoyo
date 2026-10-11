@@ -21,6 +21,8 @@ fn data_dir(app: &AppHandle) -> Res<std::path::PathBuf> {
 /// - "claude-code" (user scope: all projects)
 /// - "claude-code:local:<abs project path>" (private to you, in ~/.claude.json)
 /// - "claude-code:project:<abs project path>" (shared `.mcp.json` in the project)
+/// - "cursor" (~/.cursor/mcp.json), "cursor:project:<path>" (<path>/.cursor/mcp.json)
+/// - "vscode" (user mcp.json, key "servers"), "vscode:project:<path>" (<path>/.vscode/mcp.json)
 ///
 /// Permission is per app ("claude-code" covers all its scopes). Test mode keeps its own
 /// permission, store and backups, so test data never mixes with the real config and
@@ -32,7 +34,7 @@ fn slot(client: &str) -> String {
 
 /// Splits "claude-code:local:/path" into ("local", "/path"), checking the path.
 fn code_scope(client: &str) -> Res<(&str, &str)> {
-    let rest = client.strip_prefix("claude-code:").ok_or("Unknown client")?;
+    let rest = client.split_once(':').map(|(_, r)| r).ok_or("Unknown client")?;
     let (scope, path) = rest.split_once(':').ok_or("Missing project path")?;
     if !std::path::Path::new(path).is_absolute() || path.contains("..") {
         return Err(format!("Invalid project path \"{path}\""));
@@ -51,7 +53,17 @@ fn manager(app: &AppHandle, client: &str) -> Res<ConfigManager> {
     manager_unchecked(app, client)
 }
 
-/// Supported clients. Cursor and VS Code come in a later milestone.
+/// The project file each app reads, relative to the project folder.
+fn project_rel(app: &str) -> Option<&'static str> {
+    match app {
+        "claude-code" => Some(".mcp.json"),
+        "cursor" => Some(".cursor/mcp.json"),
+        "vscode" => Some(".vscode/mcp.json"),
+        _ => None,
+    }
+}
+
+/// Supported clients.
 fn manager_unchecked(app: &AppHandle, client: &str) -> Res<ConfigManager> {
     let data = app.path().app_data_dir().map_err(|e| e.to_string())?;
     let slot = slot(client);
@@ -102,8 +114,127 @@ fn manager_unchecked(app: &AppHandle, client: &str) -> Res<ConfigManager> {
                 other => Err(format!("Unknown Claude Code scope \"{other}\"")),
             }
         }
+        "cursor" | "vscode" => {
+            let vscode = client == "vscode";
+            Ok(ConfigManager {
+                config_path: if vscode { system::vscode_config_path() } else { system::cursor_config_path() },
+                store_path: data.join("disabled").join(format!("{slot}.json")),
+                backup_dir: data.join("backups").join(&slot),
+                servers_path: s(&[if vscode { "servers" } else { "mcpServers" }]),
+                disabled_list: None,
+                restore_mcp_only: false,
+            })
+        }
+        c if c.starts_with("cursor:") || c.starts_with("vscode:") => {
+            let app_id = c.split(':').next().unwrap();
+            let (scope, path) = code_scope(c)?;
+            if scope != "project" {
+                return Err(format!("Unknown scope \"{scope}\""));
+            }
+            let id = system::short_hash(path);
+            Ok(ConfigManager {
+                config_path: system::project_file(path, project_rel(app_id).unwrap()),
+                store_path: data.join("disabled").join(format!("{slot}-project-{id}.json")),
+                backup_dir: data.join("backups").join(format!("{slot}-project-{id}")),
+                servers_path: s(&[if app_id == "vscode" { "servers" } else { "mcpServers" }]),
+                disabled_list: None,
+                restore_mcp_only: false,
+            })
+        }
         other => Err(format!("Unknown client \"{other}\"")),
     }
+}
+
+#[derive(Serialize)]
+struct AppProject {
+    path: String,
+    name: String,
+    count: usize,
+    exists: bool,
+}
+
+fn folder_name(path: &str) -> String {
+    std::path::Path::new(path).file_name().map_or(path.to_string(), |n| n.to_string_lossy().into_owned())
+}
+
+/// Project folders for Cursor / VS Code: the ones the user chose, plus Claude Code's known
+/// projects that already have this app's MCP file.
+#[tauri::command]
+async fn app_projects(app: AppHandle, app_id: String) -> Res<Vec<AppProject>> {
+    manager(&app, &app_id)?; // permission check
+    let rel = project_rel(&app_id).ok_or("This app has no project files")?;
+    let chosen = settings::projects(&data_dir(&app)?, &format!("{}-projects", slot(&app_id)));
+    blocking(move || {
+        let known: Vec<String> = std::fs::read_to_string(system::claude_code_config_path())
+            .ok()
+            .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+            .and_then(|v| v["projects"].as_object().map(|m| m.keys().cloned().collect()))
+            .unwrap_or_default();
+        let mut paths = chosen.clone();
+        for p in known {
+            if !paths.contains(&p) && system::project_file(&p, rel).is_file() {
+                paths.push(p);
+            }
+        }
+        let mut out: Vec<AppProject> = paths
+            .into_iter()
+            .map(|path| {
+                let file = system::project_file(&path, rel);
+                let count = std::fs::read_to_string(&file)
+                    .ok()
+                    .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+                    .map_or(0, |v| {
+                        let key = if app_id == "vscode" { "servers" } else { "mcpServers" };
+                        v[key].as_object().map_or(0, |m| m.len())
+                    });
+                AppProject {
+                    name: folder_name(&path),
+                    exists: system::is_test_mode() || std::path::Path::new(&path).is_dir(),
+                    count,
+                    path,
+                }
+            })
+            .collect();
+        out.sort_by_key(|p| p.name.to_lowercase());
+        Ok(out)
+    })
+    .await
+}
+
+/// Opens a folder picker and remembers the chosen project. Returns its path, or None if cancelled.
+#[tauri::command]
+async fn add_project(app: AppHandle, app_id: String) -> Res<Option<String>> {
+    use tauri_plugin_dialog::DialogExt;
+    manager(&app, &app_id)?;
+    let key = format!("{}-projects", slot(&app_id));
+    let data = data_dir(&app)?;
+    let picked = app.dialog().file().set_title("Choose a project folder").blocking_pick_folder();
+    let Some(folder) = picked.and_then(|f| f.into_path().ok()) else { return Ok(None) };
+    let path = folder.to_string_lossy().into_owned();
+    let mut list = settings::projects(&data, &key);
+    if !list.contains(&path) {
+        list.push(path.clone());
+        settings::set_projects(&data, &key, list)?;
+    }
+    Ok(Some(path))
+}
+
+#[tauri::command]
+async fn forget_project(app: AppHandle, app_id: String, path: String) -> Res<()> {
+    let key = format!("{}-projects", slot(&app_id));
+    let data = data_dir(&app)?;
+    let list = settings::projects(&data, &key).into_iter().filter(|p| p != &path).collect();
+    settings::set_projects(&data, &key, list)
+}
+
+/// VS Code: copy `${input:…}` definitions that pasted servers rely on.
+#[tauri::command]
+async fn add_vscode_inputs(app: AppHandle, client: String, inputs: Vec<Value>) -> Res<usize> {
+    if !client.starts_with("vscode") {
+        return Ok(0);
+    }
+    let m = manager(&app, &client)?;
+    blocking(move || m.add_inputs(inputs)).await
 }
 
 #[derive(Serialize)]
@@ -316,6 +447,7 @@ pub fn run() {
         })
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             client_status,
             set_access,
@@ -330,6 +462,10 @@ pub fn run() {
             read_server_log,
             restart_claude,
             claude_code_scopes,
+            app_projects,
+            add_project,
+            forget_project,
+            add_vscode_inputs,
             claude_connection_status,
             reveal_config,
             reveal_backups,
