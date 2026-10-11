@@ -334,7 +334,7 @@ export function Editor({ client, app, original, existingNames, initialJson, onCl
                 </div>
               ))}
               <div className="consent">
-                <strong>Allow MCP Switchboard to add {review.length > 1 ? "these servers" : "this server"} to {app === "claude-code" ? "Claude Code" : "Claude Desktop"}?</strong>
+                <strong>Allow MCPyoyo to add {review.length > 1 ? "these servers" : "this server"} to {app === "claude-code" ? "Claude Code" : "Claude Desktop"}?</strong>
                 <ul>
                   <li>
                     {review.some((i) => i.entry.command)

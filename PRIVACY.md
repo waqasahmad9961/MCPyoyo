@@ -2,7 +2,7 @@
 
 _Last updated: [DATE]_
 
-MCP Switchboard ("the app") is a desktop application that edits MCP server settings
+MCPyoyo ("the app") is a desktop application that edits MCP server settings
 for AI apps on your computer.
 
 ## What the app accesses

@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    mcp_switchboard_lib::run()
+    mcpyoyo_lib::run()
 }

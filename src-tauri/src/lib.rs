@@ -282,9 +282,38 @@ async fn reveal_backups(app: AppHandle, client: String) -> Res<()> {
     .await
 }
 
+/// The app was called "MCP Switchboard" (com.mcpswitchboard.app) before. Copy its data
+/// (permissions, backups, turned-off servers) on first launch so nothing is lost. The old
+/// folder is left in place as a fallback.
+fn migrate_old_data(app: &AppHandle) {
+    let Ok(new) = app.path().app_data_dir() else { return };
+    let Some(old) = new.parent().map(|p| p.join("com.mcpswitchboard.app")) else { return };
+    if !old.is_dir() || new.join("settings.json").exists() {
+        return;
+    }
+    fn copy_dir(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
+        std::fs::create_dir_all(to)?;
+        for entry in std::fs::read_dir(from)? {
+            let entry = entry?;
+            let dest = to.join(entry.file_name());
+            if entry.file_type()?.is_dir() {
+                copy_dir(&entry.path(), &dest)?;
+            } else if !dest.exists() {
+                std::fs::copy(entry.path(), &dest)?;
+            }
+        }
+        Ok(())
+    }
+    let _ = copy_dir(&old, &new);
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .setup(|app| {
+            migrate_old_data(app.handle());
+            Ok(())
+        })
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .invoke_handler(tauri::generate_handler![

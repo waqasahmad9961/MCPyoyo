@@ -209,3 +209,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .scope-picker { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
 .scope-picker select { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); max-width: 100%; }
 .scope-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+/* Brand */
+.brand img { display: block; height: auto; }
+.app-icon { display: block; margin-bottom: 16px; }
+.not-in-app .app-icon { margin: 0 auto 16px; }

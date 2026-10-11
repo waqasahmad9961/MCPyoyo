@@ -28,11 +28,11 @@ export default function App() {
 function NotInApp() {
   return (
     <div className="not-in-app">
-      <div className="logo" aria-hidden>⏻</div>
-      <h1>Open MCP Switchboard as an app</h1>
+      <img className="app-icon" src="/brand/icon-orange-tile.svg" alt="" width={56} height={56} />
+      <h1>Open MCPyoyo as an app</h1>
       <p className="muted">
         This page is only the app's interface. It can't reach your Mac's files from a web browser.
-        Use the MCP Switchboard window (check the Dock), or start it with <code>npm run dev:safe</code>.
+        Use the MCPyoyo window (check the Dock), or start it with <code>npm run dev:safe</code>.
       </p>
     </div>
   );
@@ -174,7 +174,10 @@ function Main() {
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
-          <span className="logo" aria-hidden>⏻</span> MCP Switchboard
+          <picture>
+            <source srcSet="/brand/logo-dark-transparent.svg" media="(prefers-color-scheme: dark)" />
+            <img src="/brand/logo-light-transparent.svg" alt="MCPyoyo" width={132} />
+          </picture>
         </div>
         <nav>
           <div className="nav-label">Apps</div>
@@ -463,12 +466,12 @@ function AccessGate({ app, configPath, onAllow }: { app: string; configPath: str
   const code = app === "claude-code";
   return (
     <section className="gate">
-      <div className="logo" aria-hidden>⏻</div>
+      <img className="app-icon" src="/brand/icon-orange-tile.svg" alt="" width={52} height={52} />
       <h1>Allow access to {appLabel(app)}?</h1>
       <p className="muted">
         {code
-          ? "MCP Switchboard manages Claude Code's MCP servers for you, so you never have to run “claude mcp add” or edit JSON. It needs your permission to read and change:"
-          : "MCP Switchboard manages Claude's MCP servers for you, so you never have to open Settings → Developer or edit a JSON file. It needs your permission to read and change Claude's settings file:"}
+          ? "MCPyoyo manages Claude Code's MCP servers for you, so you never have to run “claude mcp add” or edit JSON. It needs your permission to read and change:"
+          : "MCPyoyo manages Claude's MCP servers for you, so you never have to open Settings → Developer or edit a JSON file. It needs your permission to read and change Claude's settings file:"}
       </p>
       <p className="mono muted" style={{ overflowWrap: "anywhere" }}>
         {configPath}

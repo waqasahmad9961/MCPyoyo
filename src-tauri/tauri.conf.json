@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "MCP Switchboard",
+  "productName": "MCPyoyo",
   "version": "0.1.0",
-  "identifier": "com.mcpswitchboard.app",
+  "identifier": "com.mcpyoyo.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "MCP Switchboard",
+        "title": "MCPyoyo",
         "width": 1040,
         "height": 700,
         "minWidth": 760,
@@ -38,7 +38,7 @@
     ],
     "category": "DeveloperTool",
     "shortDescription": "Manage MCP servers without editing JSON",
-    "copyright": "\u00a9 2026 MCP Switchboard",
+    "copyright": "© 2026 MCPyoyo",
     "macOS": {
       "minimumSystemVersion": "11.0",
       "entitlements": "Entitlements.plist"

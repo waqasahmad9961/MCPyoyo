@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
   <key>NSAppleEventsUsageDescription</key>
-  <string>MCP Switchboard quits and reopens Claude so it loads your MCP server changes.</string>
+  <string>MCPyoyo quits and reopens Claude so it loads your MCP server changes.</string>
 </dict>
 </plist>

@@ -146,7 +146,7 @@ pub fn restart_claude() -> Result<u64, String> {
     {
         if claude_running() {
             // A normal quit via Apple Events. The first time, macOS asks the user to allow
-            // MCP Switchboard to control Claude.
+            // MCPyoyo to control Claude.
             let asked = Command::new("osascript")
                 .args(["-e", "tell application id \"com.anthropic.claudefordesktop\" to quit"])
                 .output()

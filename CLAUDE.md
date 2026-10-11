@@ -1,4 +1,4 @@
-# MCP Switchboard
+# MCPyoyo
 
 Desktop app (Tauri 2 + React/TypeScript) that manages MCP servers for AI apps
 without hand-editing JSON. macOS first, Windows second. Free core + paid Pro.
@@ -43,5 +43,6 @@ without hand-editing JSON. macOS first, Windows second. Free core + paid Pro.
 - Phase 2: Windows build (NSIS/MSI, code signing), then marketing.
 
 ## Branding
-Working name "MCP Switchboard" (not final). Don't use "Claude" or Anthropic marks in the
+Bundle id `com.mcpyoyo.desktop` (was `com.mcpswitchboard.app`; `migrate_old_data` in lib.rs copies the old data dir on first launch).
+Name: MCPyoyo (mcpyoyo.com). Brand assets: `npm run brand` → design/brand/out. Don't use "Claude" or Anthropic marks in the
 app name/icon; always show "Not affiliated with Anthropic".

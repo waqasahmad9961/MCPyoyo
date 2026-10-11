@@ -181,6 +181,17 @@ for (const [name, opt] of Object.entries(ICONS)) {
   for (const s of [1024, 512, 192, 180]) png(`${name}-${s}.png`, svg, s);
 }
 
+// ---------- macOS app icon: tile on Apple's 1024 grid (824 tile + transparent margin) ----------
+{
+  const inner = iconSvg({ ...ICONS["icon-orange-tile"], label: "MCPyoyo" })
+    .replace(/^<svg[^>]*>/, "")
+    .replace(/<\/svg>\s*$/, "")
+    .replace(/<title>.*?<\/title>/, "");
+  const mac = svgDoc(1024, 1024, `<g transform="translate(100 100) scale(${824 / 512})">${inner}</g>`, "MCPyoyo app icon");
+  save("app-icon-macos.svg", mac);
+  png("app-icon-macos-1024.png", mac, 1024);
+}
+
 // ---------- favicon: heavier line so it survives 16px ----------
 const fav = iconSvg({ tile: THEMES.light.brand, line: "#FFFFFF", knob: "#FFFFFF", radius: 120, stroke: 56, label: "MCPyoyo" });
 save("favicon.svg", fav);

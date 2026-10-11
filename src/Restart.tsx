@@ -160,7 +160,7 @@ export function RestartFlow({
               )}
               {phase === "restarting" && (
                 <p className="muted">
-                  Quitting and reopening Claude… If macOS asks whether MCP Switchboard may control “Claude”,
+                  Quitting and reopening Claude… If macOS asks whether MCPyoyo may control “Claude”,
                   click <b>OK</b>.
                 </p>
               )}

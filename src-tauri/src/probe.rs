@@ -119,7 +119,7 @@ fn run(entry: &Value) -> Result<ProbeResult, Fail> {
             json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
                 "protocolVersion": "2025-06-18",
                 "capabilities": {},
-                "clientInfo": {"name": "mcp-switchboard", "version": env!("CARGO_PKG_VERSION")}
+                "clientInfo": {"name": "mcpyoyo", "version": env!("CARGO_PKG_VERSION")}
             }}),
         )
         .map_err(|e| format!("Server closed its input immediately ({e})"))?;
@@ -223,7 +223,7 @@ fn probe_http(url: &str, entry: &Value) -> Result<ProbeResult, Fail> {
         json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
             "protocolVersion": "2025-06-18",
             "capabilities": {},
-            "clientInfo": {"name": "mcp-switchboard", "version": env!("CARGO_PKG_VERSION")}
+            "clientInfo": {"name": "mcpyoyo", "version": env!("CARGO_PKG_VERSION")}
         }}),
         Some(1),
     )

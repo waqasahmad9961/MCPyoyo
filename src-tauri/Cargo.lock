@@ -2127,7 +2127,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mcp-switchboard"
+name = "mcpyoyo"
 version = "0.1.0"
 dependencies = [
  "chrono",

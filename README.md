@@ -1,4 +1,4 @@
-# MCP Switchboard
+# MCPyoyo
 
 Turn MCP servers on and off, add new ones from templates or pasted JSON, test them, and
 read their logs — without hand-editing `claude_desktop_config.json`.
