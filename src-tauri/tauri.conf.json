@@ -41,7 +41,8 @@
     "copyright": "© 2026 MCPyoyo",
     "macOS": {
       "minimumSystemVersion": "11.0",
-      "entitlements": "Entitlements.plist"
+      "entitlements": "Entitlements.plist",
+      "signingIdentity": "-"
     }
   }
 }

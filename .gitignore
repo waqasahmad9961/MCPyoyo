@@ -26,3 +26,6 @@ dist-ssr
 # Local test copy of the Claude config (may contain secrets)
 .sandbox/
 .DS_Store
+
+# Beta builds (send via Drive, not git)
+beta/*.dmg
