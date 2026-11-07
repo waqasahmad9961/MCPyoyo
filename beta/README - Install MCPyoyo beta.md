@@ -5,16 +5,16 @@ Cursor and VS Code, without editing JSON files.
 
 ## Install (2 minutes)
 
-1. Open `MCPyoyo_0.1.0_universal.dmg` and drag **MCPyoyo** into **Applications**.
+1. Open `MCPyoyo_0.1.0-beta2_universal.dmg` and drag **MCPyoyo** into **Applications**.
 2. Open MCPyoyo from Applications. Because this beta isn't notarized by Apple yet, macOS
    blocks it the first time:
    - Click **Done** (or **OK**) on the warning.
    - Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**
      next to "MCPyoyo was blocked".
    - Confirm with your password. You only do this once.
-3. If macOS says the app **"is damaged"**, open Terminal and run:
-   `xattr -cr /Applications/MCPyoyo.app`
-   then open it again.
+3. If there's no **Open Anyway** button, or macOS says the app **"is damaged"**, open
+   Terminal, paste this line and press Return, then open MCPyoyo again:
+   `xattr -dr com.apple.quarantine /Applications/MCPyoyo.app`
 
 Works on macOS 11 or newer, on both Apple Silicon and Intel Macs.
 
