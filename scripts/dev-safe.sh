@@ -19,4 +19,5 @@ export PATH="$HOME/.cargo/bin:$PATH"
 # Cursor and VS Code start from empty test files (created on the first change).
 MCPSB_CLAUDE_DESKTOP_CONFIG="$COPY" MCPSB_CLAUDE_CODE_CONFIG="$CODE_COPY" \
   MCPSB_CURSOR_CONFIG="$PWD/.sandbox/cursor-mcp.json" MCPSB_VSCODE_CONFIG="$PWD/.sandbox/vscode-mcp.json" \
+  MCPSB_GEMINI_CONFIG="$PWD/.sandbox/gemini-settings.json" \
   exec npm run tauri dev

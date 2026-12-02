@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MCPyoyo: switch MCP servers on and off, no JSON required</title>
-  <meta name="description" content="MCPyoyo is a Mac app that turns MCP servers on and off for Claude Desktop, Claude Code, Cursor and VS Code. Paste a setup, allow it, done. No JSON editing.">
+  <meta name="description" content="MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI and Cursor. For macOS, Windows and Linux. No JSON editing.">
   <link rel="canonical" href="https://mcpyoyo.com/">
   <meta name="theme-color" content="#C15334">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -19,7 +19,7 @@
   <link rel="preload" href="/assets/fonts/archivo-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/styles.css">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"MCPyoyo","operatingSystem":"macOS 11 or later","applicationCategory":"DeveloperApplication","description":"Switch MCP servers on and off for Claude Desktop, Claude Code, Cursor and VS Code without editing JSON.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://mcpyoyo.com/"}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"MCPyoyo","operatingSystem":"macOS 11+, Windows 10/11, Linux","applicationCategory":"DeveloperApplication","description":"Switch MCP servers on and off for Claude Desktop, Claude Code, Cursor and VS Code without editing JSON.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://mcpyoyo.com/"}
   </script>
 </head>
 <body>
@@ -34,7 +34,7 @@
       <li><a href="#pricing">Pricing</a></li>
       <li><a href="#faq">FAQ</a></li>
     </ul>
-    <a class="btn btn-ink" href="#download">Download</a>
+    <button class="btn btn-ink" type="button" data-open-installer>Download</button>
   </div>
 </header>
 
@@ -45,15 +45,15 @@
       <div class="hero-card">
         <div>
           <h1 id="hero-title">Flip MCP<br>servers.<span class="acid">Skip the JSON.</span></h1>
-          <p class="sub">MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, Cursor and VS Code. Copy a setup, allow it, done. No config files, no terminal.</p>
+          <p class="sub">MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI and Cursor. Copy a setup, allow it, done. No config files, no terminal.</p>
           <div class="ctas" id="download">
-            <a class="btn btn-acid" href="/downloads/MCPyoyo-mac-universal.dmg" download>
+            <button class="btn btn-acid" type="button" data-open-installer>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-              Download for Mac
-            </a>
+              Download free
+            </button>
             <a class="btn btn-ghost" href="#how">See how it works</a>
           </div>
-          <p class="meta">Free beta · v0.1 · macOS 11+ · Apple Silicon and Intel · <a href="#install">First-launch note</a></p>
+          <p class="meta">Free beta · v0.1 · macOS (Apple Silicon and Intel) · Windows 64 and 32-bit · Linux · <a href="#install">First-launch note</a></p>
         </div>
 
         <div class="demo" id="demo" aria-label="Interactive example: switch a server on and off">
@@ -83,17 +83,40 @@
     </div>
   </section>
 
-  <!-- Works with -->
-  <div class="works" aria-label="Works with">
+  <!-- Platforms -->
+  <section class="platforms" id="platforms" aria-labelledby="plat-title">
     <div class="wrap">
-      <span class="label">Works with</span>
-      <span class="chip">Claude Desktop</span>
-      <span class="chip">Claude Code</span>
-      <span class="chip">Cursor</span>
-      <span class="chip">VS Code</span>
-      <span class="chip wp">WordPress · Elementor · WPForms</span>
+      <p class="eyebrow">Platforms</p>
+      <h2 id="plat-title">One switchboard for<br>your AI tools.</h2>
+      <p class="lead">The same MCP server, set up once, in the apps you use. More AI tools are coming in MCPyoyo Pro.</p>
+      <div class="plat-groups">
+        <div class="plat-group">
+          <h3><span class="dot on" aria-hidden="true"></span>Available now · free</h3>
+          <ul class="plat-list">
+            <li class="plat"><b>Claude Desktop</b><small>Anthropic</small></li>
+            <li class="plat"><b>Claude Code</b><small>Anthropic · all 3 scopes</small></li>
+            <li class="plat"><b>VS Code · Copilot</b><small>GitHub Copilot Chat</small></li>
+            <li class="plat"><b>Gemini CLI</b><small>Google</small></li>
+            <li class="plat"><b>Cursor</b><small>Anysphere</small></li>
+          </ul>
+        </div>
+        <div class="plat-group soon">
+          <h3><span class="dot" aria-hidden="true"></span>Coming soon in Pro</h3>
+          <ul class="plat-list">
+            <li class="plat" aria-disabled="true"><b>Codex</b><small>OpenAI</small><span class="pro">Pro</span></li>
+            <li class="plat" aria-disabled="true"><b>Windsurf</b><small>Devin Desktop</small><span class="pro">Pro</span></li>
+            <li class="plat" aria-disabled="true"><b>Antigravity</b><small>Google</small><span class="pro">Pro</span></li>
+            <li class="plat" aria-disabled="true"><b>Copilot CLI</b><small>GitHub</small><span class="pro">Pro</span></li>
+            <li class="plat" aria-disabled="true"><b>Zed</b><small>Editor</small><span class="pro">Pro</span></li>
+            <li class="plat" aria-disabled="true"><b>Cline · Roo Code</b><small>VS Code extensions</small><span class="pro">Pro</span></li>
+            <li class="plat" aria-disabled="true"><b>Kiro</b><small>Amazon</small><span class="pro">Pro</span></li>
+            <li class="plat" aria-disabled="true"><b>Amp · OpenCode · Continue</b><small>Coding agents</small><span class="pro">Pro</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="plat-note">Works great with WordPress MCP: Elementor, WPForms and more. ChatGPT isn't listed because its connectors are managed in your OpenAI account, not on your computer.</p>
     </div>
-  </div>
+  </section>
 
   <!-- Before / after -->
   <section aria-labelledby="ba-title">
@@ -158,7 +181,7 @@
         <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div><h3>Test before you restart</h3><p>Starts the server, says hello and lists its tools, or shows the exact error.</p></div>
         <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div><h3>Backups, always</h3><p>A copy is saved before every change. Restore any version in one click.</p></div>
         <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div><h3>Restart and confirm</h3><p>Restarts Claude Desktop properly and watches its logs until your server is connected.</p></div>
-        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h12"/></svg></div><h3>Four apps, one place</h3><p>Claude Desktop, Claude Code (all three scopes), Cursor and VS Code, each in its own format.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h12"/></svg></div><h3>Five AI tools, one place</h3><p>Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI and Cursor, each in its own format.</p></div>
         <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div><h3>Safe delete</h3><p>Removing a server shows which keys and app passwords to revoke, so nothing is left exposed.</p></div>
         <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Logs in one click</h3><p>Read each server's Claude log without digging through hidden folders.</p></div>
       </div>
@@ -192,12 +215,12 @@
           <h3>Free</h3>
           <div class="price">$0</div>
           <ul>
-            <li>Claude Desktop, Claude Code, Cursor and VS Code</li>
+            <li>Claude Desktop, Claude Code, VS Code · Copilot, Gemini CLI and Cursor</li>
             <li>On/off switches, add from clipboard</li>
             <li>Password fields, test and logs</li>
             <li>Backups and one-click restore</li>
           </ul>
-          <a class="btn btn-ink" href="/downloads/MCPyoyo-mac-universal.dmg" download>Download for Mac</a>
+          <button class="btn btn-ink" type="button" data-open-installer>Download free</button>
         </div>
         <div class="plan pro">
           <span class="tag">Coming soon</span>
@@ -208,6 +231,7 @@
             <li>Profiles: switch whole sets of servers at once</li>
             <li>Menu bar quick toggle</li>
             <li>Copy servers between apps</li>
+            <li>More AI tools: Codex, Windsurf, Antigravity, Zed, Cline and more</li>
           </ul>
           <a class="btn btn-ghost" href="mailto:hello@mcpyoyo.com?subject=Tell%20me%20when%20MCPyoyo%20Pro%20launches">Get notified</a>
         </div>
@@ -240,15 +264,15 @@
         </details>
         <details>
           <summary>Do I need to restart Claude?</summary>
-          <p>Claude Desktop reads its settings at startup, so MCPyoyo restarts it for you and confirms the server connected. Claude Code, Cursor and VS Code pick changes up without a restart.</p>
+          <p>Claude Desktop reads its settings at startup, so MCPyoyo restarts it for you and confirms the server connected. Claude Code, VS Code and Cursor pick changes up by themselves; Gemini CLI loads them in its next session.</p>
         </details>
         <details>
-          <summary>Is there a Windows version?</summary>
-          <p>It's next on the roadmap. Use "Get notified" under Pricing and we'll tell you when it's ready.</p>
+          <summary>Is there a Windows or Linux version?</summary>
+          <p>Yes, both are in beta: Windows 10/11 (64-bit and 32-bit) and Linux (AppImage and .deb). Claude Desktop isn't available for Linux, so there MCPyoyo manages Claude Code, VS Code, Gemini CLI and Cursor.</p>
         </details>
         <details>
           <summary>Is MCPyoyo made by Anthropic?</summary>
-          <p>No. MCPyoyo is an independent app and isn't affiliated with or endorsed by Anthropic, Cursor or Microsoft.</p>
+          <p>No. MCPyoyo is an independent app and isn't affiliated with or endorsed by Anthropic, Google, OpenAI, GitHub, Microsoft or Cursor.</p>
         </details>
       </div>
     </div>
@@ -259,12 +283,77 @@
     <div class="wrap">
       <div class="final-card">
         <h2>Stop editing JSON.<br><span>Start flipping switches.</span></h2>
-        <a class="btn btn-acid" href="/downloads/MCPyoyo-mac-universal.dmg" download>Download for Mac, free</a>
+        <button class="btn btn-acid" type="button" data-open-installer>Download free</button>
       </div>
     </div>
   </section>
 </main>
 
+
+<!-- Installer chooser -->
+<dialog class="installer" id="installer" aria-labelledby="inst-title">
+  <form method="dialog" class="inst-close-form"><button class="inst-close" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+  <h2 id="inst-title">Choose your installer</h2>
+  <p class="inst-sub">Choose your operating system and processor.</p>
+  <div class="inst-tabs" role="tablist" aria-label="Operating system">
+    <button role="tab" id="tab-mac" aria-controls="panel-mac" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>
+      macOS</button>
+    <button role="tab" id="tab-win" aria-controls="panel-win" aria-selected="false" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 21h8M12 17v4"/></svg>
+      Windows</button>
+    <button role="tab" id="tab-linux" aria-controls="panel-linux" aria-selected="false" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6-6-6M12 19h8"/></svg>
+      Linux</button>
+  </div>
+
+  <div class="inst-panel" role="tabpanel" id="panel-mac" aria-labelledby="tab-mac">
+    <h3>MCPyoyo for macOS</h3>
+    <p class="inst-sub">Choose the chip in your Mac. macOS 11 or newer.</p>
+    <div class="inst-cards">
+      <div class="inst-card"><span class="arch">M</span><b>Apple Silicon</b><small>Macs with an Apple M-series chip (M1 to M4)</small>
+        <a class="btn btn-acid" href="/downloads/MCPyoyo-mac-apple-silicon.dmg" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Download .dmg</a></div>
+      <div class="inst-card"><span class="arch">x64</span><b>Intel</b><small>Macs with an Intel processor</small>
+        <a class="btn btn-acid" href="/downloads/MCPyoyo-mac-intel.dmg" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Download .dmg</a></div>
+    </div>
+    <details class="inst-help"><summary>Not sure which chip you have?</summary>
+      <p>Click the Apple menu → <b>About This Mac</b>. If it says <b>Chip: Apple M…</b>, choose Apple Silicon. If it says <b>Processor: … Intel</b>, choose Intel.</p></details>
+    <p class="inst-note">Open the .dmg, then drag MCPyoyo to Applications. The first time, macOS asks you to confirm in Privacy &amp; Security: <a href="#install" data-close-installer>see how</a>.</p>
+  </div>
+
+  <div class="inst-panel" role="tabpanel" id="panel-win" aria-labelledby="tab-win" hidden>
+    <h3>MCPyoyo for Windows</h3>
+    <p class="inst-sub">For Windows 10/11. Choose 64-bit (x64) for modern PCs or 32-bit (x86) for older systems.</p>
+    <div class="inst-cards">
+      <div class="inst-card"><span class="arch">x64</span><b>Windows 10/11 · 64-bit</b><small>Recommended for modern PCs</small>
+        <a class="btn btn-acid" href="/downloads/MCPyoyo-windows-x64-setup.exe" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Download .exe</a></div>
+      <div class="inst-card"><span class="arch">x86</span><b>Windows · 32-bit</b><small>For older 32-bit (x86) PCs</small>
+        <a class="btn btn-acid" href="/downloads/MCPyoyo-windows-x86-setup.exe" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Download .exe</a></div>
+    </div>
+    <details class="inst-help"><summary>Not sure which one you have?</summary>
+      <p>Open <b>Settings → System → About</b>. Under <b>System type</b>, “64-bit operating system” means x64; “32-bit” means x86.</p></details>
+    <p class="inst-note">Beta: if Windows shows “Windows protected your PC”, click <b>More info → Run anyway</b>.</p>
+  </div>
+
+  <div class="inst-panel" role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" hidden>
+    <h3>MCPyoyo for Linux</h3>
+    <p class="inst-sub">64-bit (x86_64). Pick the package for your system.</p>
+    <div class="inst-cards">
+      <div class="inst-card"><span class="arch">.AppImage</span><b>AppImage</b><small>Runs on most distributions, no install</small>
+        <a class="btn btn-acid" href="/downloads/MCPyoyo-linux-x86_64.AppImage" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Download .AppImage</a></div>
+      <div class="inst-card"><span class="arch">.deb</span><b>Debian · Ubuntu</b><small>Installs with your package manager</small>
+        <a class="btn btn-acid" href="/downloads/MCPyoyo-linux-amd64.deb" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Download .deb</a></div>
+    </div>
+    <p class="inst-note">Claude Desktop isn't available for Linux; MCPyoyo manages Claude Code, VS Code, Gemini CLI and Cursor there. AppImage: make it executable (<code>chmod +x</code>), then open it.</p>
+  </div>
+
+  <div class="inst-foot">
+    <a href="#install" data-close-installer>Installation help</a>
+    <a href="/privacy.html">Privacy</a>
+    <a href="mailto:hello@mcpyoyo.com">Contact</a>
+  </div>
+</dialog>
 <footer>
   <div class="wrap">
     <img src="/assets/img/logo-web-on-clay.svg" alt="MCPyoyo" width="140" height="28">
@@ -275,7 +364,7 @@
       <a href="/privacy.html">Privacy</a>
       <a href="mailto:hello@mcpyoyo.com">Contact</a>
     </nav>
-    <p class="legal">© 2026 MCPyoyo. Not affiliated with Anthropic, Cursor or Microsoft. Claude, Cursor and Visual Studio Code are trademarks of their respective owners.</p>
+    <p class="legal">© 2026 MCPyoyo. Not affiliated with Anthropic, Google, OpenAI, GitHub, Microsoft or Cursor. All product names are trademarks of their respective owners.</p>
   </div>
 </footer>
 

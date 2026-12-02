@@ -14,8 +14,13 @@ pub fn is_test_mode() -> bool {
     test_env_root().is_some()
 }
 
-const TEST_ENV: [&str; 4] =
-    ["MCPSB_CLAUDE_DESKTOP_CONFIG", "MCPSB_CLAUDE_CODE_CONFIG", "MCPSB_CURSOR_CONFIG", "MCPSB_VSCODE_CONFIG"];
+const TEST_ENV: [&str; 5] = [
+    "MCPSB_CLAUDE_DESKTOP_CONFIG",
+    "MCPSB_CLAUDE_CODE_CONFIG",
+    "MCPSB_CURSOR_CONFIG",
+    "MCPSB_VSCODE_CONFIG",
+    "MCPSB_GEMINI_CONFIG",
+];
 
 /// In test mode, the folder holding the test copies (used for project files too).
 fn test_env_root() -> Option<PathBuf> {
@@ -32,6 +37,11 @@ fn env_path(key: &str) -> Option<PathBuf> {
 /// Cursor's global MCP file. `MCPSB_CURSOR_CONFIG` overrides it.
 pub fn cursor_config_path() -> PathBuf {
     env_path("MCPSB_CURSOR_CONFIG").unwrap_or_else(|| home().join(".cursor").join("mcp.json"))
+}
+
+/// Gemini CLI's user settings (MCP servers live under "mcpServers"). `MCPSB_GEMINI_CONFIG` overrides it.
+pub fn gemini_config_path() -> PathBuf {
+    env_path("MCPSB_GEMINI_CONFIG").unwrap_or_else(|| home().join(".gemini").join("settings.json"))
 }
 
 /// VS Code's user-profile MCP file. `MCPSB_VSCODE_CONFIG` overrides it.
@@ -203,10 +213,34 @@ pub fn restart_claude() -> Result<u64, String> {
         }
         Ok(since)
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(windows)]
+    {
+        // Ask Claude to close (no /F), wait, then start it again from its usual install folder.
+        if claude_running() {
+            let _ = Command::new("taskkill").args(["/IM", "Claude.exe"]).output();
+            let deadline = Instant::now() + Duration::from_secs(20);
+            while claude_running() {
+                if Instant::now() > deadline {
+                    return Err("Claude didn't close. Close it from the system tray, then open it again.".into());
+                }
+                std::thread::sleep(Duration::from_millis(300));
+            }
+            std::thread::sleep(Duration::from_millis(600));
+        }
+        let since = now_ms();
+        let exe = dirs::data_local_dir().map(|d| d.join("AnthropicClaude").join("claude.exe"));
+        match exe {
+            Some(p) if p.exists() => {
+                Command::new(p).spawn().map_err(|e| format!("Couldn't open Claude: {e}"))?;
+                Ok(since)
+            }
+            _ => Err("Claude was closed but couldn't be reopened automatically. Open it from the Start menu.".into()),
+        }
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
     {
         let _ = (Instant::now(), Duration::from_secs(0));
-        Err("Restarting Claude isn't supported on this OS yet. Please restart it manually.".into())
+        Err("Restarting Claude isn't supported on this system. Please restart it manually.".into())
     }
 }
 

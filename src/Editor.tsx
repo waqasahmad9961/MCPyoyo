@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, Entry, errText, isSecretKey, ProbeResult, summary } from "./api";
-import { normalizeFor, parsePasted, TEMPLATES } from "./templates";
+import { fromApp, normalizeFor, parsePasted, TEMPLATES } from "./templates";
 import { applyInputs, findInputs, hostsOf, Input, inputComplete } from "./inputs";
 import { TestResult } from "./TestResult";
 
@@ -72,12 +72,13 @@ type ReviewItem = { name: string; entry: Entry; inputs: Input[] };
 const toRows = (env?: Record<string, string>): EnvRow[] =>
   Object.entries(env ?? {}).map(([key, value]) => ({ key, value, show: false }));
 
-export function Editor({ client, app, original, existingNames, initialJson, onClose, onSaved }: Props) {
+export function Editor({ client, app, original: rawOriginal, existingNames, initialJson, onClose, onSaved }: Props) {
+  const original = rawOriginal && { ...rawOriginal, entry: fromApp(app, rawOriginal.entry) };
   const editing = !!original;
   /** Claude Code connects to remote servers itself; Claude Desktop needs mcp-remote. */
   const supportsRemote = app !== "claude-desktop";
   /** The entry exactly as it will be written for this app. */
-  const appName = ({ "claude-code": "Claude Code", cursor: "Cursor", vscode: "VS Code" } as Record<string, string>)[app] ?? "Claude";
+  const appName = ({ "claude-code": "Claude Code", cursor: "Cursor", vscode: "VS Code", gemini: "Gemini CLI" } as Record<string, string>)[app] ?? "Claude";
   const finalEntry = (i: ReviewItem) => normalizeFor(app, applyInputs(i.entry, i.inputs));
   const templates = TEMPLATES.filter((t) => !t.apps || t.apps.includes(app));
   const [tab, setTab] = useState<"form" | "json">(initialJson ? "json" : "form");
@@ -341,7 +342,7 @@ export function Editor({ client, app, original, existingNames, initialJson, onCl
                 </div>
               ))}
               <div className="consent">
-                <strong>Allow MCPyoyo to add {review.length > 1 ? "these servers" : "this server"} to {({ "claude-code": "Claude Code", cursor: "Cursor", vscode: "VS Code" } as Record<string, string>)[app] ?? "Claude Desktop"}?</strong>
+                <strong>Allow MCPyoyo to add {review.length > 1 ? "these servers" : "this server"} to {({ "claude-code": "Claude Code", cursor: "Cursor", vscode: "VS Code", gemini: "Gemini CLI" } as Record<string, string>)[app] ?? "Claude Desktop"}?</strong>
                 <ul>
                   <li>
                     {review.some((i) => finalEntry(i).command)

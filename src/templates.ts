@@ -24,7 +24,7 @@ export const TEMPLATES: Template[] = [
     hint: "Connects to a hosted MCP server directly. For a token, set the Authorization header below.",
     name: "",
     entry: { type: "http", url: "https://example.com/mcp", headers: { Authorization: "Bearer YOUR_TOKEN" } },
-    apps: ["claude-code", "cursor", "vscode"],
+    apps: ["claude-code", "cursor", "vscode", "gemini"],
   },
   {
     id: "remote",
@@ -200,6 +200,17 @@ function parseClaudeCommand(text: string): { servers?: Record<string, Entry>; er
  */
 export function normalizeFor(app: string, entry: Entry): Entry {
   const e: Entry = { ...entry };
+  // Gemini CLI: Streamable HTTP is "httpUrl", SSE is "url"; no "type" field.
+  if (app === "gemini") {
+    if (e.url && !e.command) {
+      if (e.type !== "sse") {
+        e.httpUrl = e.url;
+        delete e.url;
+      }
+    }
+    delete e.type;
+    return e;
+  }
   const remote = !!e.url && !e.command;
   if (app === "claude-desktop" && remote) {
     const args = ["-y", "mcp-remote", e.url!];
@@ -216,6 +227,20 @@ export function normalizeFor(app: string, entry: Entry): Entry {
     }
   } else if (e.command && (app === "cursor" || app === "vscode") && !e.type) {
     e.type = "stdio";
+  }
+  return e;
+}
+
+/** Reads an entry as written by an app into the common shape the UI works with. */
+export function fromApp(app: string, entry: Entry): Entry {
+  if (app !== "gemini") return entry;
+  const e: Entry = { ...entry };
+  if (typeof e.httpUrl === "string" && !e.url) {
+    e.url = e.httpUrl as string;
+    e.type = "http";
+    delete e.httpUrl;
+  } else if (e.url && !e.command && !e.type) {
+    e.type = "sse";
   }
   return e;
 }

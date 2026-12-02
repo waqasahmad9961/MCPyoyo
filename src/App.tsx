@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readText } from "@tauri-apps/plugin-clipboard-manager";
-import { parsePasted } from "./templates";
+import { fromApp, parsePasted } from "./templates";
 import { api, inApp, AppProject, ClientStatus, CodeScopes, Entry, errText, kindOf, ProbeResult, ServerInfo, summary } from "./api";
 import { Editor } from "./Editor";
 import { BackupsPanel, DeleteDialog, LogsDrawer } from "./Panels";
@@ -12,8 +12,12 @@ const CLIENTS = [
   { id: "claude-desktop", label: "Claude Desktop", ready: true },
   { id: "claude-code", label: "Claude Code", ready: true },
   { id: "cursor", label: "Cursor", ready: true },
-  { id: "vscode", label: "VS Code", ready: true },
+  { id: "vscode", label: "VS Code · Copilot", ready: true },
+  { id: "gemini", label: "Gemini CLI", ready: true },
 ];
+
+/** Shown greyed out: coming in MCPyoyo Pro. */
+const PRO_SOON = ["Codex (OpenAI)", "Windsurf", "Antigravity", "Copilot CLI", "Zed", "Cline", "Roo Code", "Kiro", "Amp", "OpenCode", "Continue"];
 
 type View = "servers" | "backups";
 type Pending = { on: string[]; off: string[]; any: boolean };
@@ -25,6 +29,7 @@ const APPLY_HINT: Record<string, string> = {
   "claude-code": "Start a new Claude Code session and it's there. In a session that's already open, type /mcp to reconnect.",
   cursor: "Cursor reloads its MCP servers when the file changes. If one doesn't appear, open Cursor Settings → MCP and check it's switched on.",
   vscode: "VS Code picks up the change. Start the server from the tools menu in Chat, or run “MCP: List Servers” from the Command Palette.",
+  gemini: "Gemini CLI loads MCP servers when it starts. Start a new gemini session, then run /mcp to see it.",
 };
 
 export default function App() {
@@ -79,7 +84,7 @@ function Main() {
   const openFlow = (check: boolean, extraOn: { name: string; entry: Entry }[] = []) => {
     const on = (servers ?? []).filter((s) => s.enabled && pending.on.includes(s.name) && !extraOn.some((x) => x.name === s.name));
     const off = pending.off.filter((n) => !servers?.some((s) => s.name === n && s.enabled) && !extraOn.some((x) => x.name === n));
-    setFlow({ check, on: [...on, ...extraOn], off });
+    setFlow({ check, on: [...on, ...extraOn].map((x) => ({ ...x, entry: fromApp(appId, x.entry) })), off });
   };
   const pendingRestart = pending.any;
   const [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null);
@@ -98,7 +103,7 @@ function Main() {
       setServers(list);
       setLoadError(null);
       if (client.startsWith("claude-code")) api.codeScopes().then(setScopes, () => {});
-      if (client.startsWith("cursor") || client.startsWith("vscode")) {
+      if (client.startsWith("cursor") || client.startsWith("vscode") || client.startsWith("gemini")) {
         api.appProjects(client.split(":")[0]).then(setProjects, () => {});
       }
       detectClipboard(list);
@@ -171,7 +176,7 @@ function Main() {
   const test = async (s: ServerInfo) => {
     setTests((t) => ({ ...t, [s.name]: "running" }));
     try {
-      const r = await api.test(s.entry);
+      const r = await api.test(fromApp(appId, s.entry));
       setTests((t) => ({ ...t, [s.name]: r }));
     } catch (e) {
       setTests(({ [s.name]: _, ...rest }) => rest);
@@ -210,6 +215,15 @@ function Main() {
               {!c.ready && <span className="soon">Soon</span>}
             </button>
           ))}
+          <div className="nav-label">Coming in Pro</div>
+          <div className="pro-soon" aria-label="Coming soon in MCPyoyo Pro">
+            {PRO_SOON.map((p) => (
+              <span key={p} className="nav-item" aria-disabled="true">
+                {p}
+                <span className="soon">Pro</span>
+              </span>
+            ))}
+          </div>
           <div className="nav-label">Safety</div>
           <button className={`nav-item ${view === "backups" ? "active" : ""}`} onClick={() => setView("backups")}>
             Backups
@@ -306,7 +320,7 @@ function Main() {
                   {status?.config_path ?? "…"}
                 </button>
                 {isCode && <ScopePicker scopes={scopes} value={scope} onChange={setScope} />}
-                {(appId === "cursor" || appId === "vscode") && (
+                {(appId === "cursor" || appId === "vscode" || appId === "gemini") && (
                   <ProjectPicker
                     app={appId}
                     projects={projects}
@@ -498,6 +512,11 @@ const PROJECT_NOTES: Record<string, { user: string; project: string }> = {
     project:
       "Saved in the project's .cursor/mcp.json, so everyone who opens the project gets it (commit it to git). Don't put passwords here: use ${env:NAME}.",
   },
+  gemini: {
+    user: "Available in every Gemini CLI session. Saved in ~/.gemini/settings.json.",
+    project:
+      "Saved in the project's .gemini/settings.json, shared with everyone who opens it. Turning a server off uses Gemini's own “excluded” list.",
+  },
   vscode: {
     user: "Available in all your VS Code workspaces. Saved in your VS Code profile's mcp.json.",
     project:
@@ -560,15 +579,15 @@ function AccessGate({ app, configPath, onAllow }: { app: string; configPath: str
       <p className="muted">
         {code
           ? "MCPyoyo manages Claude Code's MCP servers for you, so you never have to run “claude mcp add” or edit JSON. It needs your permission to read and change:"
-          : app === "cursor" || app === "vscode"
+          : app === "cursor" || app === "vscode" || app === "gemini"
           ? `MCPyoyo manages ${appLabel(app)}'s MCP servers for you, so you never have to edit mcp.json by hand. It needs your permission to read and change:`
           : "MCPyoyo manages Claude's MCP servers for you, so you never have to open Settings → Developer or edit a JSON file. It needs your permission to read and change Claude's settings file:"}
       </p>
       <p className="mono muted" style={{ overflowWrap: "anywhere" }}>
         {configPath}
         {code && " and the .mcp.json file of a project, when you choose “shared with team”"}
-        {(app === "cursor" || app === "vscode") &&
-          ` and the ${app === "cursor" ? ".cursor/mcp.json" : ".vscode/mcp.json"} file of a project folder you choose`}
+        {(app === "cursor" || app === "vscode" || app === "gemini") &&
+          ` and the ${({ cursor: ".cursor/mcp.json", vscode: ".vscode/mcp.json", gemini: ".gemini/settings.json" } as Record<string, string>)[app]} file of a project folder you choose`}
       </p>
       <div className="gate-list">
         <div>

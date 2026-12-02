@@ -158,7 +158,8 @@ for (const [mode, c] of Object.entries(THEMES)) {
 }
 
 // ---------- icon: the "on" switch ----------
-function iconSvg({ tile, line, knob, size = 512, radius = 112, stroke = 40, label }) {
+/** `track`: optional fill inside the switch (the app icon uses a darker clay). */
+function iconSvg({ tile, line, knob, track = "none", size = 512, radius = 112, stroke = 40, label }) {
   const w = size * 0.7;
   const h = size * 0.4;
   const x = (size - w) / 2;
@@ -168,12 +169,15 @@ function iconSvg({ tile, line, knob, size = 512, radius = 112, stroke = 40, labe
   return svgDoc(
     size,
     size,
-    `${bgRect}<rect x="${x + stroke / 2}" y="${y + stroke / 2}" width="${w - stroke}" height="${h - stroke}" rx="${(h - stroke) / 2}" fill="none" stroke="${line}" stroke-width="${stroke}"/>` +
+    `${bgRect}<rect x="${x + stroke / 2}" y="${y + stroke / 2}" width="${w - stroke}" height="${h - stroke}" rx="${(h - stroke) / 2}" fill="${track}" stroke="${line}" stroke-width="${stroke}"/>` +
       `<circle cx="${x + w - h / 2}" cy="${size / 2}" r="${r}" fill="${knob}"/>`,
     label,
   );
 }
+// The app icon: clay tile, darker clay inside the switch, bone outline, acid "on" dot.
+const APP_ICON = { tile: "#C15334", track: "#9C3F25", line: "#F2E8DC", knob: "#B6FF2E" };
 const ICONS = {
+  "icon-app": APP_ICON,
   "icon-orange-tile": { tile: THEMES.light.brand, line: "#FFFFFF", knob: "#FFFFFF" },
   "icon-dark-tile": { tile: THEMES.dark.bg, line: THEMES.dark.brand, knob: THEMES.dark.brand },
   "icon-light-tile": { tile: THEMES.light.bg, line: THEMES.light.brand, knob: THEMES.light.brand },
@@ -188,7 +192,7 @@ for (const [name, opt] of Object.entries(ICONS)) {
 
 // ---------- macOS app icon: tile on Apple's 1024 grid (824 tile + transparent margin) ----------
 {
-  const inner = iconSvg({ ...ICONS["icon-orange-tile"], label: "MCPyoyo" })
+  const inner = iconSvg({ ...APP_ICON, label: "MCPyoyo" })
     .replace(/^<svg[^>]*>/, "")
     .replace(/<\/svg>\s*$/, "")
     .replace(/<title>.*?<\/title>/, "");
@@ -198,7 +202,7 @@ for (const [name, opt] of Object.entries(ICONS)) {
 }
 
 // ---------- favicon: heavier line so it survives 16px ----------
-const fav = iconSvg({ tile: THEMES.light.brand, line: "#FFFFFF", knob: "#FFFFFF", radius: 120, stroke: 56, label: "MCPyoyo" });
+const fav = iconSvg({ ...APP_ICON, radius: 120, stroke: 56, label: "MCPyoyo" });
 save("favicon.svg", fav);
 const icoSizes = [16, 32, 48];
 const icoPngs = icoSizes.map((s) => png(`favicon-${s}.png`, fav, s));
@@ -287,10 +291,10 @@ for (const [name, c] of Object.entries(WEB)) {
 }
 {
   // favicon in the web palette: acid switch on a clay tile
-  const fav = iconSvg({ tile: "#C15334", line: "#F2E8DC", knob: "#B6FF2E", radius: 120, stroke: 56, label: "MCPyoyo" });
+  const fav = iconSvg({ ...APP_ICON, radius: 120, stroke: 56, label: "MCPyoyo" });
   fs.writeFileSync(path.join(out, "web", "favicon.svg"), fav);
   png("web-favicon-32.png", fav, 32);
-  png("web-apple-touch-icon.png", iconSvg({ tile: "#C15334", line: "#F2E8DC", knob: "#B6FF2E", radius: 0, stroke: 40, label: "MCPyoyo" }), 180);
+  png("web-apple-touch-icon.png", iconSvg({ ...APP_ICON, radius: 0, stroke: 40, label: "MCPyoyo" }), 180);
 }
 
 // ---------- brand board (one page to review everything) ----------

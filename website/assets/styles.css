@@ -192,3 +192,55 @@ footer .legal { width: 100%; font: 400 12.5px/1.6 var(--mono); color: #FFFFFF; b
 .page ul { padding-left: 22px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .step code { font: 400 13px var(--mono); background: var(--bone); padding: 1px 5px; border-radius: 5px; }
+
+/* Platforms */
+.platforms { padding-top: 72px; }
+.plat-groups { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 20px; margin-top: 44px; }
+.plat-group { background: #FFFFFF; border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+.plat-group h3 { display: flex; align-items: center; gap: 10px; font-size: 18px; margin-bottom: 16px; }
+.plat-group.soon { background: transparent; border-style: dashed; border-color: var(--off); }
+.dot { width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid var(--off); flex: none; }
+.dot.on { background: var(--acid); border-color: var(--ink); }
+.plat-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); }
+.plat { border: 1.5px solid var(--ink); border-radius: 14px; padding: 12px 14px; position: relative; }
+.plat b { display: block; font: 700 14.5px var(--mono); }
+.plat small { color: var(--muted); font-size: 13px; }
+.soon .plat { border: 1.5px dashed var(--off); color: var(--muted); }
+.soon .plat b { color: #6E655B; }
+.plat .pro { position: absolute; top: 10px; right: 10px; font: 700 10.5px var(--mono); background: var(--bone-2); color: var(--ink); padding: 2px 8px; border-radius: 99px; }
+.plat-note { margin-top: 18px; color: var(--muted); font-size: 14.5px; }
+@media (max-width: 860px) { .plat-groups { grid-template-columns: 1fr; } }
+
+/* Installer chooser */
+button.btn { cursor: pointer; font-family: var(--mono); }
+.installer { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 0; border-radius: 26px; padding: 34px; background: var(--bone); color: var(--ink); box-shadow: 0 40px 90px -30px rgba(26, 24, 20, .55); }
+.installer::backdrop { background: rgba(26, 24, 20, .55); backdrop-filter: blur(3px); }
+.installer h2 { font-size: 34px; }
+.inst-close-form { position: absolute; top: 18px; right: 18px; margin: 0; }
+.inst-close { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #FFFFFF; cursor: pointer; display: grid; place-items: center; color: var(--ink); }
+.inst-close svg { width: 18px; height: 18px; }
+.inst-sub { color: var(--muted); margin-top: 6px; font-size: 15.5px; }
+.inst-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--bone-2); padding: 6px; border-radius: 16px; margin: 22px 0 26px; }
+.inst-tabs [role="tab"] { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 2px solid transparent; border-radius: 12px; background: transparent; font: 700 14.5px var(--mono); color: var(--muted); cursor: pointer; }
+.inst-tabs [role="tab"] svg { width: 18px; height: 18px; }
+.inst-tabs [role="tab"][aria-selected="true"] { background: #FFFFFF; color: var(--ink); border-color: var(--ink); }
+.inst-panel h3 { font-size: 22px; }
+.inst-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.inst-card { background: #FFFFFF; border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+.inst-card .arch { align-self: flex-start; font: 700 13px var(--mono); border: 1.5px solid var(--ink); border-radius: 8px; padding: 4px 8px; margin-bottom: 8px; }
+.inst-card b { font: 800 18px var(--display); }
+.inst-card small { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+.inst-card .btn { margin-top: auto; justify-content: center; }
+.inst-help { margin-top: 18px; border-bottom: 0; }
+.inst-help summary { justify-content: flex-start; font-family: var(--mono); }
+.inst-help summary { font: 700 14.5px var(--mono); padding: 10px 0; min-height: 44px; display: flex; align-items: center; gap: 10px; }
+.inst-help summary::after { display: none; }
+.inst-help summary::before { content: "+"; color: var(--clay-700); font-size: 20px; }
+.inst-help[open] summary::before { content: "−"; }
+.inst-help p { padding-bottom: 6px; color: var(--muted); font-size: 15px; }
+.inst-note { color: var(--muted); font-size: 14.5px; margin-top: 16px; }
+.inst-note code { font: 400 13px var(--mono); background: #FFFFFF; border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; }
+.inst-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; border-top: 1px solid var(--line); margin: 26px -34px -34px; padding: 16px 34px; font: 400 13.5px var(--mono); }
+.inst-foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
+@media (max-width: 600px) { .installer { padding: 24px 18px; } .inst-cards { grid-template-columns: 1fr; } .inst-foot { margin: 22px -18px -24px; padding: 12px 18px; } .installer h2 { font-size: 28px; padding-right: 48px; } .inst-tabs [role="tab"] { font-size: 13px; gap: 6px; } }
+.soon .plat { padding-right: 52px; }

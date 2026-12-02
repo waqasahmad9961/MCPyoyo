@@ -23,6 +23,7 @@ fn data_dir(app: &AppHandle) -> Res<std::path::PathBuf> {
 /// - "claude-code:project:<abs project path>" (shared `.mcp.json` in the project)
 /// - "cursor" (~/.cursor/mcp.json), "cursor:project:<path>" (<path>/.cursor/mcp.json)
 /// - "vscode" (user mcp.json, key "servers"), "vscode:project:<path>" (<path>/.vscode/mcp.json)
+/// - "gemini" (~/.gemini/settings.json), "gemini:project:<path>" (<path>/.gemini/settings.json)
 ///
 /// Permission is per app ("claude-code" covers all its scopes). Test mode keeps its own
 /// permission, store and backups, so test data never mixes with the real config and
@@ -59,6 +60,7 @@ fn project_rel(app: &str) -> Option<&'static str> {
         "claude-code" => Some(".mcp.json"),
         "cursor" => Some(".cursor/mcp.json"),
         "vscode" => Some(".vscode/mcp.json"),
+        "gemini" => Some(".gemini/settings.json"),
         _ => None,
     }
 }
@@ -122,6 +124,40 @@ fn manager_unchecked(app: &AppHandle, client: &str) -> Res<ConfigManager> {
                 backup_dir: data.join("backups").join(&slot),
                 servers_path: s(&[if vscode { "servers" } else { "mcpServers" }]),
                 disabled_list: None,
+                restore_mcp_only: false,
+            })
+        }
+        // Gemini keeps servers and its own "turned off" list (mcp.excluded) in the same
+        // settings file, so the switch uses Gemini's native list.
+        "gemini" => {
+            let file = system::gemini_config_path();
+            Ok(ConfigManager {
+                config_path: file.clone(),
+                store_path: data.join("disabled").join(format!("{slot}.json")),
+                backup_dir: data.join("backups").join(&slot),
+                servers_path: s(&["mcpServers"]),
+                disabled_list: Some(config::DisabledList {
+                    file,
+                    path: s(&["mcp", "excluded"]),
+                    backup_dir: data.join("backups").join(&slot),
+                }),
+                restore_mcp_only: false,
+            })
+        }
+        c if c.starts_with("gemini:") => {
+            let (scope, path) = code_scope(c)?;
+            if scope != "project" {
+                return Err(format!("Unknown scope \"{scope}\""));
+            }
+            let id = system::short_hash(path);
+            let file = system::project_file(path, ".gemini/settings.json");
+            let backups = data.join("backups").join(format!("{slot}-project-{id}"));
+            Ok(ConfigManager {
+                config_path: file.clone(),
+                store_path: data.join("disabled").join(format!("{slot}-project-{id}.json")),
+                backup_dir: backups.clone(),
+                servers_path: s(&["mcpServers"]),
+                disabled_list: Some(config::DisabledList { file, path: s(&["mcp", "excluded"]), backup_dir: backups }),
                 restore_mcp_only: false,
             })
         }

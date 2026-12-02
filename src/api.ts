@@ -74,6 +74,7 @@ export const isSecretKey = (k: string) => SECRET_RE.test(k);
 
 /** Short label for what kind of server this is. */
 export function kindOf(e: Entry): string {
+  if (e.httpUrl && !e.command) return "remote";
   if (e.url && !e.command) return e.type === "sse" ? "remote · sse" : "remote";
   const cmd = (e.command ?? "").split(/[\\/]/).pop() ?? "";
   if ((e.args ?? []).includes("mcp-remote")) return "remote";
@@ -85,6 +86,7 @@ export function kindOf(e: Entry): string {
 
 /** One-line command summary with likely secrets hidden. */
 export function summary(e: Entry): string {
+  if (e.httpUrl && !e.url && !e.command) e = { ...e, url: e.httpUrl as string };
   if (e.url && !e.command) {
     const h = Object.keys(e.headers ?? {});
     return h.length ? `${e.url}  (${h.map((k) => (isSecretKey(k) ? `${k}: ••••` : k)).join(", ")})` : e.url;

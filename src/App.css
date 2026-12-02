@@ -214,3 +214,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .brand img { display: block; height: auto; }
 .app-icon { display: block; margin-bottom: 16px; }
 .not-in-app .app-icon { margin: 0 auto 16px; }
+
+/* Coming in Pro */
+.pro-soon { display: flex; flex-direction: column; }
+.pro-soon .nav-item { color: var(--muted); cursor: default; opacity: .75; font-size: 13px; padding: 5px 8px; }

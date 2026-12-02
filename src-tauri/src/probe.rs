@@ -45,7 +45,8 @@ fn run(entry: &Value) -> Result<ProbeResult, Fail> {
         ));
     }
     if entry.get("command").is_none() {
-        if let Some(url) = entry.get("url").and_then(Value::as_str) {
+        // "httpUrl" is Gemini CLI's name for a Streamable HTTP endpoint.
+        if let Some(url) = entry.get("url").or_else(|| entry.get("httpUrl")).and_then(Value::as_str) {
             return probe_http(url, entry);
         }
     }
@@ -57,7 +58,7 @@ fn run(entry: &Value) -> Result<ProbeResult, Fail> {
         .map(|a| a.iter().filter_map(|v| v.as_str().map(expand_editor_vars)).collect())
         .unwrap_or_default();
 
-    let mut cmd = Command::new(&command);
+    let mut cmd = shell_command(&command);
     cmd.args(&args)
         .env("PATH", crate::system::augmented_path())
         .stdin(Stdio::piped())
@@ -297,6 +298,21 @@ fn expand_env(s: &str) -> String {
     }
     out.push_str(rest);
     out
+}
+
+/// On Windows, `npx`, `uvx` and friends are .cmd scripts that only `cmd` can start,
+/// which is also how Claude Desktop launches them there.
+fn shell_command(command: &str) -> Command {
+    #[cfg(windows)]
+    {
+        let has_ext = std::path::Path::new(command).extension().is_some();
+        if !has_ext {
+            let mut c = Command::new("cmd");
+            c.args(["/C", command]);
+            return c;
+        }
+    }
+    Command::new(command)
 }
 
 fn wait_for_id(rx: &mpsc::Receiver<Value>, id: i64, timeout: Duration) -> Result<Value, String> {

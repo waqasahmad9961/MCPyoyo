@@ -507,7 +507,10 @@ fn validate_name(name: &str) -> Res<&str> {
 fn validate_entry(entry: &Value) -> Res<()> {
     let obj = entry.as_object().ok_or("Server entry must be a JSON object")?;
     let has_command = obj.get("command").is_some_and(|c| c.as_str().is_some_and(|s| !s.trim().is_empty()));
-    let has_url = obj.get("url").is_some_and(|c| c.as_str().is_some_and(|s| !s.trim().is_empty()));
+    // "httpUrl" is Gemini CLI's name for a Streamable HTTP endpoint.
+    let has_url = ["url", "httpUrl", "serverUrl"]
+        .iter()
+        .any(|k| obj.get(*k).is_some_and(|c| c.as_str().is_some_and(|s| !s.trim().is_empty())));
     if !has_command && !has_url {
         return Err("Server entry needs a \"command\" (local server) or a \"url\" (remote server)".into());
     }
@@ -766,6 +769,36 @@ mod tests {
         m.set_enabled("github", false).unwrap();
         assert!(read(&m)["servers"].get("github").is_none());
         assert_eq!(read(&m)["inputs"].as_array().unwrap().len(), 2, "inputs kept");
+    }
+
+    #[test]
+    fn gemini_excluded_list_in_same_file() {
+        let d = tempfile::tempdir().unwrap();
+        let file = d.path().join("home/.gemini/settings.json");
+        let m = ConfigManager {
+            config_path: file.clone(),
+            store_path: d.path().join("app/disabled/gemini.json"),
+            backup_dir: d.path().join("app/backups/gemini"),
+            servers_path: vec!["mcpServers".into()],
+            disabled_list: Some(DisabledList {
+                file: file.clone(),
+                path: vec!["mcp".into(), "excluded".into()],
+                backup_dir: d.path().join("app/backups/gemini"),
+            }),
+            restore_mcp_only: false,
+        };
+        write(&m, json!({"theme": "Dracula", "mcp": {"allowed": ["wp"]}, "mcpServers": {}}));
+        m.save_server(None, "wp", json!({"httpUrl": "https://s.test/mcp", "headers": {"Authorization": "Basic x"}})).unwrap();
+        m.set_enabled("wp", false).unwrap();
+        let cfg = read(&m);
+        assert_eq!(cfg["mcp"]["excluded"], json!(["wp"]), "uses Gemini's own list");
+        assert_eq!(cfg["mcp"]["allowed"], json!(["wp"]), "other mcp settings kept");
+        assert_eq!(cfg["mcpServers"]["wp"]["httpUrl"], "https://s.test/mcp", "entry stays in place");
+        assert_eq!(cfg["theme"], "Dracula");
+        assert!(!m.list().unwrap()[0].enabled);
+        m.set_enabled("wp", true).unwrap();
+        assert_eq!(read(&m)["mcp"]["excluded"], json!([]));
+        assert!(m.list().unwrap()[0].enabled);
     }
 
     #[test]
