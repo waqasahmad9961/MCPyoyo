@@ -54,7 +54,7 @@ function yGlyph(x, base, c) {
     svg:
       `<path d="M${x} ${top} L${meet.x.toFixed(2)} ${meet.y} M${right.x} ${right.y} L${tail.x} ${tail.y}" ` +
       `fill="none" stroke="${c.ink}" stroke-width="${S}" stroke-linecap="round" stroke-linejoin="round"/>` +
-      `<circle cx="${tail.x}" cy="${tail.y}" r="${S * 0.95}" fill="${c.brand}"/>`,
+      `<circle cx="${tail.x}" cy="${tail.y}" r="${S * 0.95}" fill="${c.on ?? c.brand}"/>`,
   };
 }
 
@@ -63,7 +63,7 @@ function switchGlyph(x, base, on, c) {
   const w = 80;
   const h = XH - S;
   const y = base - XH + S / 2;
-  const color = on ? c.brand : c.off;
+  const color = on ? (c.on ?? c.brand) : c.off;
   const cx = on ? x + w - h / 2 : x + h / 2;
   const knob = on
     ? `<circle cx="${cx}" cy="${y + h / 2}" r="${KNOB}" fill="${color}"/>`
@@ -231,6 +231,31 @@ for (const [mode, c] of Object.entries(THEMES)) {
   const svg = svgDoc(W, H, `<rect width="${W}" height="${H}" fill="${c.bg}"/>${g}${sl.svg}`, "MCPyoyo: " + SLOGAN);
   save(`social-${mode}.svg`, svg);
   png(`social-${mode}-1200x630.png`, svg, 1200);
+}
+
+// ---------- website logos (Clay / Bone / Acid / Ink palette) ----------
+const WEB = {
+  // on Bone backgrounds: clay "MCP", ink lines, clay "on" switch
+  "logo-web-on-bone": { ink: "#1A1814", brand: "#C15334", on: "#C15334", off: "#B9AE9F" },
+  // on Clay or Ink backgrounds: bone lines, acid "on" switch
+  "logo-web-on-clay": { ink: "#F2E8DC", brand: "#F2E8DC", on: "#B6FF2E", off: "#E8A58E" },
+  "logo-web-on-ink": { ink: "#F2E8DC", brand: "#E2714A", on: "#B6FF2E", off: "#5F5A52" },
+};
+fs.mkdirSync(path.join(out, "web"), { recursive: true });
+for (const [name, c] of Object.entries(WEB)) {
+  const pad = 6;
+  const wm = wordmark(c);
+  const w = wm.x2 - wm.x1 + pad * 2;
+  const h = wm.y2 - wm.y1 + pad * 2;
+  const svg = svgDoc(w, h, `<g transform="translate(${(pad - wm.x1).toFixed(2)} ${(pad - wm.y1).toFixed(2)})">${wm.svg}</g>`, "MCPyoyo");
+  fs.writeFileSync(path.join(out, "web", `${name}.svg`), svg);
+}
+{
+  // favicon in the web palette: acid switch on a clay tile
+  const fav = iconSvg({ tile: "#C15334", line: "#F2E8DC", knob: "#B6FF2E", radius: 120, stroke: 56, label: "MCPyoyo" });
+  fs.writeFileSync(path.join(out, "web", "favicon.svg"), fav);
+  png("web-favicon-32.png", fav, 32);
+  png("web-apple-touch-icon.png", iconSvg({ tile: "#C15334", line: "#F2E8DC", knob: "#B6FF2E", radius: 0, stroke: 40, label: "MCPyoyo" }), 180);
 }
 
 // ---------- brand board (one page to review everything) ----------

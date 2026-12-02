@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCPyoyo: switch MCP servers on and off, no JSON required</title>
+  <meta name="description" content="MCPyoyo is a Mac app that turns MCP servers on and off for Claude Desktop, Claude Code, Cursor and VS Code. Paste a setup, allow it, done. No JSON editing.">
+  <link rel="canonical" href="https://mcpyoyo.com/">
+  <meta name="theme-color" content="#C15334">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MCPyoyo: switch MCP servers on and off">
+  <meta property="og:description" content="Turn MCP servers on and off for Claude Desktop, Claude Code, Cursor and VS Code. No JSON required.">
+  <meta property="og:url" content="https://mcpyoyo.com/">
+  <meta property="og:image" content="https://mcpyoyo.com/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/assets/fonts/archivo-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"MCPyoyo","operatingSystem":"macOS 11 or later","applicationCategory":"DeveloperApplication","description":"Switch MCP servers on and off for Claude Desktop, Claude Code, Cursor and VS Code without editing JSON.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://mcpyoyo.com/"}
+  </script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="MCPyoyo home"><img src="/assets/img/logo-web-on-bone.svg" alt="MCPyoyo" width="150" height="30"></a>
+    <ul>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a class="btn btn-ink" href="#download">Download</a>
+  </div>
+</header>
+
+<main id="main">
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero-card">
+        <div>
+          <h1 id="hero-title">Flip MCP<br>servers.<span class="acid">Skip the JSON.</span></h1>
+          <p class="sub">MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, Cursor and VS Code. Copy a setup, allow it, done. No config files, no terminal.</p>
+          <div class="ctas" id="download">
+            <a class="btn btn-acid" href="/downloads/MCPyoyo-mac-universal.dmg" download>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+              Download for Mac
+            </a>
+            <a class="btn btn-ghost" href="#how">See how it works</a>
+          </div>
+          <p class="meta">Free beta · v0.1 · macOS 11+ · Apple Silicon and Intel · <a href="#install">First-launch note</a></p>
+        </div>
+
+        <div class="demo" id="demo" aria-label="Interactive example: switch a server on and off">
+          <div class="demo-top">
+            <div>
+              <div class="demo-name">my-wordpress-site</div>
+              <div class="demo-kind">Remote · Elementor MCP</div>
+            </div>
+            <span class="switch-label" id="sw-label">On</span>
+            <button class="switch" id="sw" role="switch" aria-checked="true" aria-labelledby="sw-name sw-label"><span class="sr-only" id="sw-name" hidden>my-wordpress-site</span></button>
+          </div>
+<pre aria-hidden="true">{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"filesystem"</span>: { … },
+<span class="added">    <span class="k">"my-wordpress-site"</span>: {
+      <span class="k">"command"</span>: <span class="s">"npx"</span>,
+      <span class="k">"args"</span>: [<span class="s">"mcp-remote"</span>, <span class="s">"https://…"</span>]
+    }</span>
+  }
+}</pre>
+          <div class="demo-status" aria-live="polite">
+            <span class="badge on" id="badge">● connected</span>
+            <span id="status-text">87 tools ready in Claude</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Works with -->
+  <div class="works" aria-label="Works with">
+    <div class="wrap">
+      <span class="label">Works with</span>
+      <span class="chip">Claude Desktop</span>
+      <span class="chip">Claude Code</span>
+      <span class="chip">Cursor</span>
+      <span class="chip">VS Code</span>
+      <span class="chip wp">WordPress · Elementor · WPForms</span>
+    </div>
+  </div>
+
+  <!-- Before / after -->
+  <section aria-labelledby="ba-title">
+    <div class="wrap">
+      <p class="eyebrow">Before / after</p>
+      <h2 id="ba-title">From config file<br>to one switch.</h2>
+      <p class="lead">Connecting an AI app to your tools shouldn't mean hunting for hidden folders and hoping a comma is in the right place.</p>
+      <div class="compare">
+        <div class="panel before">
+          <h3>Before: edit JSON by hand</h3>
+<pre>~/Library/Application Support/Claude/
+  claude_desktop_config.json
+
+{
+  "mcpServers": {
+    "site": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote",
+        "https://…/wp-json/mcp/",
+        "--header",
+        "Authorization: Basic ???"]
+    }<span class="warn">,   ← one stray comma breaks it</span>
+  }
+}
+
+<span class="warn">Then: quit Claude, reopen, hope.</span></pre>
+        </div>
+        <div class="panel after">
+          <h3>After: MCPyoyo</h3>
+          <div class="row"><div><b>my-wordpress-site</b><small>remote · connected</small></div><span class="mini on" aria-label="on"></span></div>
+          <div class="row"><div><b>filesystem</b><small>node · on</small></div><span class="mini on" aria-label="on"></span></div>
+          <div class="row"><div><b>github</b><small>node · off, settings kept</small></div><span class="mini" aria-label="off"></span></div>
+          <div class="row"><div><b>old-test-server</b><small>python · off</small></div><span class="mini" aria-label="off"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how" aria-labelledby="how-title" style="padding-top:0">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-title">Three steps.<br>Zero JSON.</h2>
+      <div class="steps">
+        <div class="step"><h3>Copy the setup</h3><p>Click "Copy configuration" in your plugin or a README. Switch to MCPyoyo and it offers to add it. JSON and <code>claude mcp add</code> commands both work.</p></div>
+        <div class="step"><h3>Review and allow</h3><p>See exactly what will run and which site it connects to. Missing a password? Simple fields ask for it. WordPress logins are encoded for you.</p></div>
+        <div class="step"><h3>Restart and connected</h3><p>MCPyoyo checks the server works, restarts Claude for you and watches until it says <b>connected</b>.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features" id="features" aria-labelledby="feat-title">
+    <div class="wrap">
+      <p class="eyebrow">Features</p>
+      <h2 id="feat-title">Everything the config<br>file never told you.</h2>
+      <p class="lead">Built for people who want MCP to just work, and careful enough for people who know exactly what's in their config.</p>
+      <div class="grid">
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="2.5" fill="currentColor"/></svg></div><h3>On/off switches</h3><p>Turn a server off without losing its settings. Turn it back on any time.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg></div><h3>Add from clipboard</h3><p>Copy a setup anywhere. MCPyoyo notices and offers to add it, converted for each app.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Password fields</h3><p>Placeholders like YOUR_TOKEN become simple, hidden fields. No more editing keys into JSON.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div><h3>Test before you restart</h3><p>Starts the server, says hello and lists its tools, or shows the exact error.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div><h3>Backups, always</h3><p>A copy is saved before every change. Restore any version in one click.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div><h3>Restart and confirm</h3><p>Restarts Claude Desktop properly and watches its logs until your server is connected.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h12"/></svg></div><h3>Four apps, one place</h3><p>Claude Desktop, Claude Code (all three scopes), Cursor and VS Code, each in its own format.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div><h3>Safe delete</h3><p>Removing a server shows which keys and app passwords to revoke, so nothing is left exposed.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Logs in one click</h3><p>Read each server's Claude log without digging through hidden folders.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust -->
+  <section class="trust" aria-labelledby="trust-title">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Privacy and safety</p>
+        <h2 id="trust-title">Your keys<br>stay yours.</h2>
+        <p class="lead">MCPyoyo edits files that hold passwords and API keys, so it's built to be boringly careful.</p>
+      </div>
+      <ul class="checks">
+        <li><div><b>Everything stays on your Mac</b><span>No account, no analytics, no tracking. Nothing is uploaded.</span></div></li>
+        <li><div><b>Asks before it touches anything</b><span>Permission per app, and you review and allow every new server.</span></div></li>
+        <li><div><b>A backup before every change</b><span>Restore any earlier version in one click.</span></div></li>
+        <li><div><b>Only the MCP section is changed</b><span>Your other app settings are kept exactly as they are.</span></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="pricing" id="pricing" aria-labelledby="price-title">
+    <div class="wrap">
+      <p class="eyebrow">Pricing</p>
+      <h2 id="price-title">Free to start.</h2>
+      <div class="plans">
+        <div class="plan">
+          <h3>Free</h3>
+          <div class="price">$0</div>
+          <ul>
+            <li>Claude Desktop, Claude Code, Cursor and VS Code</li>
+            <li>On/off switches, add from clipboard</li>
+            <li>Password fields, test and logs</li>
+            <li>Backups and one-click restore</li>
+          </ul>
+          <a class="btn btn-ink" href="/downloads/MCPyoyo-mac-universal.dmg" download>Download for Mac</a>
+        </div>
+        <div class="plan pro">
+          <span class="tag">Coming soon</span>
+          <h3>Pro</h3>
+          <div class="price">Soon <small>one-time license</small></div>
+          <ul>
+            <li>Everything in Free</li>
+            <li>Profiles: switch whole sets of servers at once</li>
+            <li>Menu bar quick toggle</li>
+            <li>Copy servers between apps</li>
+          </ul>
+          <a class="btn btn-ghost" href="mailto:hello@mcpyoyo.com?subject=Tell%20me%20when%20MCPyoyo%20Pro%20launches">Get notified</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <p class="eyebrow">FAQ</p>
+      <h2 id="faq-title">Questions.</h2>
+      <div class="faq-list">
+        <details>
+          <summary>What is an MCP server?</summary>
+          <p>MCP (Model Context Protocol) lets AI apps like Claude use tools: your WordPress site, files, GitHub and more. Each tool runs as a "server" listed in a settings file. MCPyoyo manages that file for you.</p>
+        </details>
+        <details id="install">
+          <summary>macOS says "MCPyoyo Not Opened". What do I do?</summary>
+          <ol>
+            <li>Click <b>Done</b>.</li>
+            <li>Open <b>System Settings → Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b> next to MCPyoyo.</li>
+            <li>No button? Run this in Terminal, then open MCPyoyo again: <code>xattr -dr com.apple.quarantine /Applications/MCPyoyo.app</code></li>
+          </ol>
+          <p>This happens once, because the beta isn't notarized by Apple yet. The release version will open without any warning.</p>
+        </details>
+        <details>
+          <summary>Is it safe to let it edit my config?</summary>
+          <p>It asks permission first, shows you every server before adding it, changes only the MCP section, and saves a backup before every change. Nothing leaves your Mac.</p>
+        </details>
+        <details>
+          <summary>Do I need to restart Claude?</summary>
+          <p>Claude Desktop reads its settings at startup, so MCPyoyo restarts it for you and confirms the server connected. Claude Code, Cursor and VS Code pick changes up without a restart.</p>
+        </details>
+        <details>
+          <summary>Is there a Windows version?</summary>
+          <p>It's next on the roadmap. Use "Get notified" under Pricing and we'll tell you when it's ready.</p>
+        </details>
+        <details>
+          <summary>Is MCPyoyo made by Anthropic?</summary>
+          <p>No. MCPyoyo is an independent app and isn't affiliated with or endorsed by Anthropic, Cursor or Microsoft.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="final" aria-label="Download">
+    <div class="wrap">
+      <div class="final-card">
+        <h2>Stop editing JSON.<br><span>Start flipping switches.</span></h2>
+        <a class="btn btn-acid" href="/downloads/MCPyoyo-mac-universal.dmg" download>Download for Mac, free</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="/assets/img/logo-web-on-clay.svg" alt="MCPyoyo" width="140" height="28">
+    <nav aria-label="Footer">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="mailto:hello@mcpyoyo.com">Contact</a>
+    </nav>
+    <p class="legal">© 2026 MCPyoyo. Not affiliated with Anthropic, Cursor or Microsoft. Claude, Cursor and Visual Studio Code are trademarks of their respective owners.</p>
+  </div>
+</footer>
+
+<script src="/assets/main.js" defer></script>
+</body>
+</html>

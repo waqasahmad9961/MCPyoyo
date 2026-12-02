@@ -29,3 +29,6 @@ dist-ssr
 
 # Beta builds (send via Drive, not git)
 beta/*.dmg
+
+# Website download is copied in at deploy time
+website/downloads/*.dmg
