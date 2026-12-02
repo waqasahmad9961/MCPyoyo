@@ -210,10 +210,11 @@ table.ct { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 
 
 <section class="sheet">
   <div class="label">05 · Logo on surfaces</div><h2>One mark, three surfaces.</h2>
+  <p class="lead" style="margin:-8px 0 22px">The website header uses the <b>animated</b> logo: the two “o” eyes glance left, then right, and blink once every 7 seconds (still when the visitor turns on reduced motion). The favicon, app icon and social images stay static.</p>
   <div class="cols">
-    <div class="logo-tile" style="background:${C.bone};border:1px solid #d9cfc2"><img src="${logo("logo-web-on-bone.svg")}" alt="Logo on bone"></div>
-    <div class="logo-tile" style="background:${C.clay700}"><img src="${logo("logo-web-on-clay.svg")}" alt="Logo on clay"></div>
-    <div class="logo-tile" style="background:${C.ink}"><img src="${logo("logo-web-on-ink.svg")}" alt="Logo on ink"></div>
+    <div class="logo-tile" style="background:${C.bone};border:1px solid #d9cfc2"><img src="${logo("logo-web-on-bone-animated.svg")}" alt="Animated logo on bone"></div>
+    <div class="logo-tile" style="background:${C.clay700}"><img src="${logo("logo-web-on-clay-animated.svg")}" alt="Animated logo on clay"></div>
+    <div class="logo-tile" style="background:${C.ink}"><img src="${logo("logo-web-on-ink-animated.svg")}" alt="Animated logo on ink"></div>
     <div class="logo-tile" style="background:${C.bone};border:1px solid #d9cfc2"><img src="${logo("favicon.svg")}" alt="Favicon" style="height:64px"></div>
   </div>
 </section>

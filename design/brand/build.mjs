@@ -59,8 +59,12 @@ function yGlyph(x, base, c) {
 }
 
 /** A line switch sitting on the baseline, filling the x-height band. */
+const SWITCH_W = 80;
+/** How far a knob ("eye") travels from one end of its switch to the other. */
+const EYE_TRAVEL = SWITCH_W - (XH - S);
+
 function switchGlyph(x, base, on, c) {
-  const w = 80;
+  const w = SWITCH_W;
   const h = XH - S;
   const y = base - XH + S / 2;
   const color = on ? (c.on ?? c.brand) : c.off;
@@ -70,7 +74,8 @@ function switchGlyph(x, base, on, c) {
     : `<circle cx="${cx}" cy="${y + h / 2}" r="${KNOB - S / 2}" fill="none" stroke="${color}" stroke-width="${S * 0.75}"/>`;
   return {
     width: w,
-    svg: `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="none" stroke="${color}" stroke-width="${S}"/>${knob}`,
+    // The knob sits in two groups so the animated logo can move it (eye) and blink it (lid).
+    svg: `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="none" stroke="${color}" stroke-width="${S}"/><g class="eye eye-${on ? "a" : "b"}"><g class="lid">${knob}</g></g>`,
   };
 }
 
@@ -233,6 +238,35 @@ for (const [mode, c] of Object.entries(THEMES)) {
   png(`social-${mode}-1200x630.png`, svg, 1200);
 }
 
+// ---------- animated logo: the two "o" eyes glance left, then right, and blink ----------
+// Eye A (first switch) rests on the right and eye B (second switch) on the left, so at rest
+// both look at the middle "y", like a bird. Every 7s they glance left together, then right,
+// come back, and blink once. Calm on purpose: ~0.5s moves with long holds. Static when the
+// visitor asks for reduced motion. Use for the website header only; favicons stay static.
+const T = EYE_TRAVEL;
+const EASE = "cubic-bezier(.45,0,.25,1)";
+const ANIMATION_CSS = `<style>
+.eye{animation:7s ${EASE} infinite}
+.eye-a{animation-name:eyeA}
+.eye-b{animation-name:eyeB}
+.lid{transform-box:fill-box;transform-origin:center;animation:blink 7s linear infinite}
+@keyframes eyeA{0%,30%{transform:translateX(0)}37%,49%{transform:translateX(-${T}px)}56%,100%{transform:translateX(0)}}
+@keyframes eyeB{0%,49%{transform:translateX(0)}56%,67%{transform:translateX(${T}px)}74%,100%{transform:translateX(0)}}
+@keyframes blink{0%,85%,89%,100%{transform:scaleY(1)}87%{transform:scaleY(.12)}}
+@media (prefers-reduced-motion:reduce){.eye,.lid{animation:none}}
+</style>`;
+
+function animatedLogo(c, title) {
+  const pad = 6;
+  const wm = wordmark(c);
+  const w = wm.x2 - wm.x1 + pad * 2;
+  const h = wm.y2 - wm.y1 + pad * 2;
+  return svgDoc(w, h, `${ANIMATION_CSS}<g transform="translate(${(pad - wm.x1).toFixed(2)} ${(pad - wm.y1).toFixed(2)})">${wm.svg}</g>`, title);
+}
+for (const [mode, c] of Object.entries(THEMES)) {
+  save(`logo-${mode}-transparent-animated.svg`, animatedLogo(c, "MCPyoyo"));
+}
+
 // ---------- website logos (Clay / Bone / Acid / Ink palette) ----------
 const WEB = {
   // on Bone backgrounds: clay "MCP", ink lines, clay "on" switch
@@ -249,6 +283,7 @@ for (const [name, c] of Object.entries(WEB)) {
   const h = wm.y2 - wm.y1 + pad * 2;
   const svg = svgDoc(w, h, `<g transform="translate(${(pad - wm.x1).toFixed(2)} ${(pad - wm.y1).toFixed(2)})">${wm.svg}</g>`, "MCPyoyo");
   fs.writeFileSync(path.join(out, "web", `${name}.svg`), svg);
+  fs.writeFileSync(path.join(out, "web", `${name}-animated.svg`), animatedLogo(c, "MCPyoyo"));
 }
 {
   // favicon in the web palette: acid switch on a clay tile
