@@ -32,3 +32,4 @@ beta/*.dmg
 
 # Website download is copied in at deploy time
 website/downloads/*.dmg
+beta/**/*.dmg
