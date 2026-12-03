@@ -32,5 +32,12 @@ beta/*.dmg
 
 # Website download is copied in at deploy time
 website/downloads/*.dmg
+
+# Installers and build outputs: built by CI, never committed
 beta/**/*.dmg
+beta/**/*.exe
+beta/**/*.msi
+beta/**/*.deb
+beta/**/*.AppImage
+beta/**/ci/
 website/downloads/*
