@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCPyoyo · Coming soon</title>
+  <meta name="description" content="MCPyoyo switches MCP servers on and off for Claude, VS Code, Gemini and Cursor. Coming soon.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#AE4B2F">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <style>
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+    .soon-wrap { flex: 1; display: grid; place-items: center; padding: 32px 16px; }
+    .soon-card { width: min(760px, 100%); background: var(--clay-700); color: #FFFFFF; border-radius: 28px; padding: clamp(32px, 6vw, 64px); }
+    .soon-card .logo-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 40px; }
+    .soon-card .logo-row img { height: 34px; width: auto; }
+    .soon-badge { font: 700 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; background: var(--acid); color: var(--ink); padding: 6px 12px; border-radius: 99px; white-space: nowrap; }
+    .soon-card h1 { font-size: clamp(44px, 8vw, 84px); line-height: .92; letter-spacing: -0.035em; }
+    .soon-card h1 span { color: var(--acid); display: block; }
+    .soon-card p { font-size: 18px; line-height: 1.6; margin-top: 22px; max-width: 540px; }
+    .soon-switch { display: flex; align-items: center; gap: 14px; margin-top: 34px; font: 400 13px var(--mono); }
+    .soon-track { width: 64px; height: 36px; border-radius: 99px; border: 3px solid var(--acid); position: relative; flex: none; }
+    .soon-track::after { content: ""; position: absolute; top: 5px; left: 5px; width: 20px; height: 20px; border-radius: 50%; background: var(--acid); animation: flip 4s cubic-bezier(.45, 0, .25, 1) infinite; }
+    @keyframes flip { 0%, 35% { transform: translateX(0); } 50%, 85% { transform: translateX(28px); } 100% { transform: translateX(0); } }
+    @media (prefers-reduced-motion: reduce) { .soon-track::after { animation: none; transform: translateX(28px); } }
+    .soon-card .btn { margin-top: 30px; }
+    .soon-foot { text-align: center; padding: 0 16px 28px; font: 400 12.5px/1.6 var(--mono); color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main class="soon-wrap">
+    <section class="soon-card" aria-labelledby="soon-title">
+      <div class="logo-row">
+        <img src="/assets/img/logo-web-on-clay-animated.svg" alt="MCPyoyo" width="170" height="34">
+        <span class="soon-badge">Coming soon</span>
+      </div>
+      <h1 id="soon-title">We're flipping<br>the last switches.<span>Almost ready.</span></h1>
+      <p>MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI and Cursor. No JSON, no terminal. We're putting on the finishing touches and opening the doors very soon.</p>
+      <div class="soon-switch" aria-hidden="true"><span class="soon-track"></span><span>Launch status: warming up</span></div>
+      <a class="btn btn-acid" href="mailto:hello@mcpyoyo.com?subject=Tell%20me%20when%20MCPyoyo%20launches">Tell me when it launches</a>
+    </section>
+  </main>
+  <p class="soon-foot">© 2026 MCPyoyo · <a href="mailto:hello@mcpyoyo.com">hello@mcpyoyo.com</a> · Not affiliated with Anthropic, Google, OpenAI, GitHub, Microsoft or Cursor.</p>
+</body>
+</html>

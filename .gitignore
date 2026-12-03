@@ -43,3 +43,4 @@ beta/**/ci/
 website/downloads/*
 website/deploy/
 website/node_modules/
+website/.preview-key

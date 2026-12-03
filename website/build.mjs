@@ -271,3 +271,25 @@ fs.writeFileSync(path.join(root, "design", "website-artboard.html"), board);
 
 const kb = (p) => (fs.statSync(p).size / 1024).toFixed(0) + " KB";
 console.log("site:", kb(path.join(site, "dist", "mcpyoyo-site.html")), "| artboard:", kb(path.join(root, "design", "website-artboard.html")));
+
+// ---------- 3. deploy folder for Cloudflare (website/deploy) ----------
+// Installers over Cloudflare's 25 MB per-file limit (the Linux AppImage) are left out.
+{
+  const out = path.join(site, "deploy");
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.mkdirSync(path.join(out, "downloads"), { recursive: true });
+  for (const f of ["index.html", "privacy.html", "coming-soon.html"]) fs.copyFileSync(path.join(site, f), path.join(out, f));
+  fs.cpSync(path.join(site, "assets"), path.join(out, "assets"), { recursive: true });
+  fs.writeFileSync(
+    path.join(out, "404.html"),
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Not found · MCPyoyo</title><link rel="stylesheet" href="/assets/styles.css"></head>
+<body><main class="page"><p class="eyebrow">404</p><h1>This page is switched off.</h1><p>The page you're looking for doesn't exist. <a href="/">Go to the MCPyoyo home page</a>.</p></main></body></html>\n`,
+  );
+  const dl = path.join(site, "downloads");
+  const skipped = [];
+  for (const f of fs.existsSync(dl) ? fs.readdirSync(dl) : []) {
+    if (fs.statSync(path.join(dl, f)).size > 25 * 1024 * 1024) skipped.push(f);
+    else fs.copyFileSync(path.join(dl, f), path.join(out, "downloads", f));
+  }
+  console.log("deploy folder ready" + (skipped.length ? ` (left out, over 25 MB: ${skipped.join(", ")})` : ""));
+}

@@ -12,7 +12,8 @@
     "test": "cd src-tauri && cargo test --lib",
     "dev:real": "PATH=\"$HOME/.cargo/bin:$PATH\" tauri dev",
     "brand": "node design/brand/build.mjs",
-    "site": "node website/build.mjs"
+    "site": "node website/build.mjs",
+    "site:deploy": "node website/build.mjs && cd website && npx wrangler deploy"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",

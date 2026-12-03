@@ -3,10 +3,16 @@
 {
   "name": "mcpyoyo-site",
   "compatibility_date": "2026-11-01",
+  "main": "src/worker.js",
   "assets": {
     "directory": "./deploy",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
   },
+  // Pre-launch: everyone sees coming-soon.html; testers use the preview link
+  // (key in the PREVIEW_KEY secret). Set to "true" to launch publicly.
+  "vars": { "LAUNCHED": "false" },
   "routes": [
     { "pattern": "mcpyoyo.com", "custom_domain": true },
     { "pattern": "www.mcpyoyo.com", "custom_domain": true }
