@@ -41,3 +41,5 @@ beta/**/*.deb
 beta/**/*.AppImage
 beta/**/ci/
 website/downloads/*
+website/deploy/
+website/node_modules/

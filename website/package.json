@@ -1,0 +1,8 @@
+{
+  "name": "mcpyoyo-site",
+  "private": true,
+  "description": "MCPyoyo website, deployed to Cloudflare with `cf deploy` (config: wrangler.jsonc)",
+  "devDependencies": {
+    "wrangler": "^4.170.0"
+  }
+}
