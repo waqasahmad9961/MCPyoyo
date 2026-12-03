@@ -7,10 +7,9 @@
     "directory": "./deploy",
     "not_found_handling": "404-page"
   },
-  // mcpyoyo.com and www are attached after the old Hostinger parked records are removed:
-  // "routes": [
-  //   { "pattern": "mcpyoyo.com", "custom_domain": true },
-  //   { "pattern": "www.mcpyoyo.com", "custom_domain": true }
-  // ],
+  "routes": [
+    { "pattern": "mcpyoyo.com", "custom_domain": true },
+    { "pattern": "www.mcpyoyo.com", "custom_domain": true }
+  ],
   "workers_dev": true
 }
