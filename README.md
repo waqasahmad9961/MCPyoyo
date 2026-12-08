@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="[docs/images/watch-it-work.gif](https://mcpyoyo.com/assets/img/logo-web-on-bone-animated.svg)" width="860" alt="One server switched on in every AI app, reviewed and saved">
+  <img src="website/assets/img/logo-web-on-bone-animated.svg" width="420" alt="MCPyoyo">
 </p>
 
 ---
