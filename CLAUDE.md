@@ -23,7 +23,7 @@ without hand-editing JSON. macOS first, Windows second. Free core + paid Pro.
    Every new server goes through "Review and allow".
 7. Secrets: never log them; mask in UI; no network calls except opt-in update checks.
 8. Develop with `npm run dev:safe` (edits `.sandbox/` copies via `MCPSB_CLAUDE_DESKTOP_CONFIG` and
-   `MCPSB_CLAUDE_CODE_CONFIG`, `MCPSB_CURSOR_CONFIG`, `MCPSB_VSCODE_CONFIG`; project files go under .sandbox/projects).
+   `MCPSB_CLAUDE_CODE_CONFIG`, `MCPSB_CURSOR_CONFIG`, `MCPSB_VSCODE_CONFIG`, `MCPSB_GEMINI_CONFIG`, `MCPSB_CODEX_CONFIG`; project files go under .sandbox/projects).
    Never point tests at the real config.
 9. `~/.claude.json` is Claude Code's own state file: writes must stay byte-identical outside MCP keys
    (`fidelity_on_real_file_copy` test: `MCPSB_FIDELITY_FILE=<copy> npm test`), and restores only touch MCP keys.
@@ -41,6 +41,8 @@ without hand-editing JSON. macOS first, Windows second. Free core + paid Pro.
 - M4 ✅ Cursor (`~/.cursor/mcp.json`, `<project>/.cursor/mcp.json`) and VS Code (profile `mcp.json` + `<project>/.vscode/mcp.json`,
   key `servers`, `inputs` kept). Per-app format via `normalizeFor` (templates.ts); remote → mcp-remote for Claude Desktop.
   Project folders: chosen via dialog (settings `<app>-projects`) + Claude Code projects that already have the file.
+- ✅ All apps grid (src/Grid.tsx); Codex (`~/.codex/config.toml`, TOML via toml_edit, only `mcp_servers` tables rewritten);
+  restart for any desktop app (`system::restart_app`: Claude, Cursor, VS Code, Codex).
 - M5 Pro: license (Lemon Squeezy), profiles, menu-bar quick toggle, copy servers between apps.
 - M6 Signing + notarization, updater, legal pages, real app icon.
 - Phase 2: Windows build (NSIS/MSI, code signing), then marketing.

@@ -21,6 +21,14 @@ const servers: Srv[] = [
   { name: "my-wordpress-site", enabled: true, entry: { command: "npx", args: ["-y", "mcp-remote", "https://glitz.example/wp-json/mcp/v1", "--header", "Authorization: Basic xxxx"] } },
 ];
 let polls = 0;
+const MOCK_PATHS: Record<string, string> = {
+  "claude-desktop": "/Users/you/Library/Application Support/Claude/claude_desktop_config.json",
+  "claude-code": "/Users/you/.claude.json",
+  cursor: "/Users/you/.cursor/mcp.json",
+  vscode: "/Users/you/Library/Application Support/Code/User/mcp.json",
+  gemini: "/Users/you/.gemini/settings.json",
+  codex: "/Users/you/.codex/config.toml",
+};
 const mockProjects = ["/Users/you/Sites/glitz"];
 const wait = () => new Promise((r) => setTimeout(r, 150));
 (window as any).__TAURI_INTERNALS__ = {
@@ -29,7 +37,7 @@ const wait = () => new Promise((r) => setTimeout(r, 150));
     await wait();
     switch (cmd) {
       case "client_status":
-        return { config_path: "/Users/you/Library/Application Support/Claude/claude_desktop_config.json", config_exists: true, claude_running: true, can_restart: ["claude-desktop", "cursor", "vscode", "codex"].includes(a.client.split(":")[0]), is_override: false, access_granted: access };
+        return { config_path: MOCK_PATHS[a.client.split(":")[0]] ?? MOCK_PATHS["claude-desktop"], config_exists: true, claude_running: true, can_restart: ["claude-desktop", "cursor", "vscode", "codex"].includes(a.client.split(":")[0]), is_override: false, access_granted: access };
       case "set_access": access = a.allowed; return null;
       case "list_servers": if (!access) throw "ACCESS_NOT_GRANTED"; return listFor(a.client).map((s) => ({ ...s }));
       case "set_enabled": listFor(a.client).find((s) => s.name === a.name)!.enabled = a.enabled; return null;

@@ -59,3 +59,35 @@ jobs:
             src-tauri/target/${{ matrix.target }}/release/bundle/msi/*.msi
             src-tauri/target/${{ matrix.target }}/release/bundle/appimage/*.AppImage
             src-tauri/target/${{ matrix.target }}/release/bundle/deb/*.deb
+
+  # On a version tag (v0.1.0-beta4…): collect every installer under a friendly name, add
+  # SHA-256 checksums and publish them as a GitHub Release (a pre-release for beta tags).
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+      - name: Name the files
+        run: |
+          mkdir out
+          cp art/MCPyoyo-mac-apple-silicon/dmg/*.dmg           out/MCPyoyo-mac-apple-silicon.dmg
+          cp art/MCPyoyo-mac-intel/dmg/*.dmg                out/MCPyoyo-mac-intel.dmg
+          cp art/MCPyoyo-windows-x64/nsis/*.exe             out/MCPyoyo-windows-x64-setup.exe
+          cp art/MCPyoyo-windows-x64/msi/*.msi              out/MCPyoyo-windows-x64.msi
+          cp art/MCPyoyo-windows-x86/nsis/*.exe             out/MCPyoyo-windows-x86-setup.exe
+          cp art/MCPyoyo-windows-x86/msi/*.msi              out/MCPyoyo-windows-x86.msi
+          cp art/MCPyoyo-linux-x86_64/appimage/*.AppImage   out/MCPyoyo-linux-x86_64.AppImage
+          cp art/MCPyoyo-linux-x86_64/deb/*.deb             out/MCPyoyo-linux-amd64.deb
+          cd out && sha256sum * > SHA256SUMS.txt && ls -la
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pre=""; case "$GITHUB_REF_NAME" in *beta*|*alpha*|*rc*) pre="--prerelease";; esac
+          gh release create "$GITHUB_REF_NAME" out/* $pre --title "MCPyoyo $GITHUB_REF_NAME" --notes-file docs/RELEASE_NOTES.md
