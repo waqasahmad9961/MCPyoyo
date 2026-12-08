@@ -28,7 +28,7 @@ serde_json = { version = "1", features = ["preserve_order"] }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 dirs = "6"
 tauri-plugin-clipboard-manager = "2"
-ureq = "2"
+ureq = "3"
 tauri-plugin-dialog = "2"
 toml = "0.8"
 toml_edit = "0.22"
