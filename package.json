@@ -2,6 +2,17 @@
   "name": "mcpyoyo",
   "private": true,
   "version": "0.1.0",
+  "description": "Switch MCP servers on and off for Claude Desktop, Claude Code, VS Code Copilot, Gemini CLI, Codex and Cursor, without editing JSON.",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "author": "MCPyoyo <hello@mcpyoyo.com>",
+  "homepage": "https://mcpyoyo.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/waqasahmad9961/MCPyoyo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/waqasahmad9961/MCPyoyo/issues"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

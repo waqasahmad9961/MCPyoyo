@@ -1,8 +1,11 @@
 [package]
 name = "mcpyoyo"
 version = "0.1.0"
-description = "Manage MCP servers for Claude and other AI apps"
-authors = ["MCPyoyo"]
+description = "Switch MCP servers on and off for AI apps without editing JSON"
+authors = ["MCPyoyo <hello@mcpyoyo.com>"]
+license-file = "../LICENSE.md"
+homepage = "https://mcpyoyo.com"
+repository = "https://github.com/waqasahmad9961/MCPyoyo"
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

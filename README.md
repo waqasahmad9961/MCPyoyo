@@ -19,10 +19,24 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/waqasahmad9961/MCPyoyo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/waqasahmad9961/MCPyoyo?label=release&color=C15334"></a>
+  <a href="https://github.com/waqasahmad9961/MCPyoyo/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/waqasahmad9961/MCPyoyo/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE.md"><img alt="License: FSL-1.1-ALv2" src="https://img.shields.io/badge/license-FSL--1.1--ALv2-1A1814"></a>
+  <img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-6b6359">
+  <img alt="Built with Tauri" src="https://img.shields.io/badge/built%20with-Tauri%202-24C8DB">
+</p>
+
+<p align="center">
   <img src="design/brand/out/svg/logo-web-on-bone-animated.svg" width="420" alt="MCPyoyo">
 </p>
 
 ---
+
+## See it in action
+
+<p align="center">
+  <img src="docs/images/watch-it-work.gif" width="820" alt="One server switched on in every AI app, reviewed and saved">
+</p>
 
 ## Why MCPyoyo
 
@@ -135,7 +149,31 @@ npx tsc --noEmit   # type-check the interface
 
 Open `http://localhost:1420/?mock=granted` in a browser to see the interface with sample data. Installers for every
 platform are built by GitHub Actions ([build.yml](.github/workflows/build.yml)). Push a tag such as `v0.1.0-beta4` and
-a release with all installers is published.
+a release with all installers is published. Every push and pull request runs the tests in
+[CI](.github/workflows/ci.yml).
+
+---
+
+## Security
+
+Settings files often hold passwords and API keys, so MCPyoyo asks before it reads any app's settings, backs up before
+every change, masks secrets and never uploads them. Found a vulnerability? Please report it privately. See
+[SECURITY.md](SECURITY.md).
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and our
+[code of conduct](CODE_OF_CONDUCT.md). What changed in each version is in the [changelog](CHANGELOG.md).
+
+## License
+
+MCPyoyo is source-available under the [Functional Source License 1.1, Apache 2.0 future license](LICENSE.md)
+(FSL-1.1-ALv2). You can use, study and modify it for any purpose except offering a competing product or service. Two
+years after each release, that version becomes available under the Apache License 2.0.
+
+## Contact
+
+Questions, partnerships or press: [hello@mcpyoyo.com](mailto:hello@mcpyoyo.com) · [mcpyoyo.com](https://mcpyoyo.com)
 
 ---
 
