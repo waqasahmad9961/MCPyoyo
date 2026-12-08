@@ -24,6 +24,7 @@ fn data_dir(app: &AppHandle) -> Res<std::path::PathBuf> {
 /// - "cursor" (~/.cursor/mcp.json), "cursor:project:<path>" (<path>/.cursor/mcp.json)
 /// - "vscode" (user mcp.json, key "servers"), "vscode:project:<path>" (<path>/.vscode/mcp.json)
 /// - "gemini" (~/.gemini/settings.json), "gemini:project:<path>" (<path>/.gemini/settings.json)
+/// - "codex" (~/.codex/config.toml, TOML, table "mcp_servers"; shared by the Codex app, CLI and IDE extension)
 ///
 /// Permission is per app ("claude-code" covers all its scopes). Test mode keeps its own
 /// permission, store and backups, so test data never mixes with the real config and
@@ -127,6 +128,14 @@ fn manager_unchecked(app: &AppHandle, client: &str) -> Res<ConfigManager> {
                 restore_mcp_only: false,
             })
         }
+        "codex" => Ok(ConfigManager {
+            config_path: system::codex_config_path(),
+            store_path: data.join("disabled").join(format!("{slot}.json")),
+            backup_dir: data.join("backups").join(&slot),
+            servers_path: s(&["mcp_servers"]),
+            disabled_list: None,
+            restore_mcp_only: false,
+        }),
         // Gemini keeps servers and its own "turned off" list (mcp.excluded) in the same
         // settings file, so the switch uses Gemini's native list.
         "gemini" => {
@@ -333,7 +342,10 @@ async fn blocking<T: Send + 'static>(f: impl FnOnce() -> Res<T> + Send + 'static
 struct ClientStatus {
     config_path: String,
     config_exists: bool,
+    /// Whether the app's window is open (for apps MCPyoyo can restart).
     claude_running: bool,
+    /// MCPyoyo can quit and reopen this app (it has a window and is installed).
+    can_restart: bool,
     is_override: bool,
     access_granted: bool,
 }
@@ -348,7 +360,8 @@ async fn client_status(app: AppHandle, client: String) -> Res<ClientStatus> {
             access_granted,
             config_exists: m.config_path.exists(),
             config_path: m.config_path.display().to_string(),
-            claude_running: client_id == "claude-desktop" && system::claude_running(),
+            claude_running: system::desktop_app(&client_id).is_some_and(|a| system::app_running(&a)),
+            can_restart: system::desktop_app(&client_id).is_some_and(|a| system::can_restart(&a)),
             is_override: system::is_test_mode(),
         })
     })
@@ -424,6 +437,12 @@ async fn restart_claude() -> Res<u64> {
     blocking(system::restart_claude).await
 }
 
+/// Quit and reopen any desktop AI app (Claude, Cursor, VS Code, Codex).
+#[tauri::command]
+async fn restart_app(app: String) -> Res<u64> {
+    blocking(move || system::restart_app(&app)).await
+}
+
 #[tauri::command]
 async fn claude_connection_status(names: Vec<String>, since_ms: u64) -> Res<Vec<system::Connection>> {
     blocking(move || Ok(system::connection_status(&names, since_ms))).await
@@ -497,6 +516,7 @@ pub fn run() {
             test_server,
             read_server_log,
             restart_claude,
+            restart_app,
             claude_code_scopes,
             app_projects,
             add_project,

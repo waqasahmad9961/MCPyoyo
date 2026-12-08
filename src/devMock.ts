@@ -3,10 +3,22 @@
 type Srv = { name: string; enabled: boolean; entry: Record<string, unknown> };
 let access = new URLSearchParams(location.search).get("mock") === "granted";
 const byClient: Record<string, Srv[]> = {};
-const listFor = (client: string) => (byClient[client] ??= client === "claude-desktop" ? servers : []);
+const seed: Record<string, Srv[]> = {
+  "claude-code": [
+    { name: "github", enabled: true, entry: { type: "http", url: "https://api.githubcopilot.com/mcp/", headers: { Authorization: "Bearer ghp_x" } } },
+  ],
+  cursor: [
+    { name: "github", enabled: true, entry: { url: "https://api.githubcopilot.com/mcp/", headers: { Authorization: "Bearer ghp_x" } } },
+    { name: "playwright", enabled: false, entry: { command: "npx", args: ["@playwright/mcp@latest"] } },
+  ],
+  codex: [{ name: "context7", enabled: true, entry: { command: "npx", args: ["-y", "@upstash/context7-mcp"] } }],
+  vscode: [{ name: "playwright", enabled: true, entry: { type: "stdio", command: "npx", args: ["@playwright/mcp@latest"] } }],
+};
+const listFor = (client: string) => (byClient[client] ??= client === "claude-desktop" ? servers : (seed[client] ?? []));
 const servers: Srv[] = [
   { name: "filesystem", enabled: true, entry: { command: "npx", args: ["-y", "@modelcontextprotocol/server-filesystem", "/Users/you/Documents"] } },
   { name: "github", enabled: false, entry: { command: "npx", args: ["-y", "@modelcontextprotocol/server-github"], env: { GITHUB_TOKEN: "ghp_x" } } },
+  { name: "my-wordpress-site", enabled: true, entry: { command: "npx", args: ["-y", "mcp-remote", "https://glitz.example/wp-json/mcp/v1", "--header", "Authorization: Basic xxxx"] } },
 ];
 let polls = 0;
 const mockProjects = ["/Users/you/Sites/glitz"];
@@ -17,7 +29,7 @@ const wait = () => new Promise((r) => setTimeout(r, 150));
     await wait();
     switch (cmd) {
       case "client_status":
-        return { config_path: "/Users/you/Library/Application Support/Claude/claude_desktop_config.json", config_exists: true, claude_running: true, is_override: false, access_granted: access };
+        return { config_path: "/Users/you/Library/Application Support/Claude/claude_desktop_config.json", config_exists: true, claude_running: true, can_restart: ["claude-desktop", "cursor", "vscode", "codex"].includes(a.client.split(":")[0]), is_override: false, access_granted: access };
       case "set_access": access = a.allowed; return null;
       case "list_servers": if (!access) throw "ACCESS_NOT_GRANTED"; return listFor(a.client).map((s) => ({ ...s }));
       case "set_enabled": listFor(a.client).find((s) => s.name === a.name)!.enabled = a.enabled; return null;
@@ -54,7 +66,7 @@ const wait = () => new Promise((r) => setTimeout(r, 150));
         return Object.entries(a.servers).map(([name, entry]) => (listFor(a.client).push({ name, enabled: true, entry: entry as any }), { name, ok: true, error: null }));
       case "delete_server": { const servers = listFor(a.client); servers.splice(servers.findIndex((s) => s.name === a.name), 1); return null; }
       case "list_backups": return [];
-      case "restart_claude": await new Promise((r) => setTimeout(r, 1500)); return Date.now();
+      case "restart_claude": case "restart_app": await new Promise((r) => setTimeout(r, 1500)); return Date.now();
       case "claude_connection_status": {
         polls++;
         return a.names.map((name: string) => ({ name, state: polls < 2 ? "starting" : "connected", detail: null }));

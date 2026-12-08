@@ -115,10 +115,13 @@ section { padding: 104px 0; }
 .row:last-child { border-bottom: 0; }
 .row b { font: 700 15px var(--mono); }
 .row small { display: block; font: 400 12px var(--mono); color: var(--muted); }
-.mini { margin-left: auto; width: 50px; height: 28px; border-radius: 99px; border: 2.5px solid var(--off); position: relative; flex: none; }
-.mini::after { content: ""; position: absolute; top: 4px; left: 4px; width: 15px; height: 15px; border-radius: 50%; border: 2.5px solid var(--off); }
+.mini { margin-left: auto; width: 52px; height: 30px; border-radius: 99px; border: 2.5px solid var(--off); background: transparent; position: relative; flex: none; padding: 0; cursor: pointer; transition: border-color .2s; }
+.mini::after { content: ""; position: absolute; top: 50%; left: 2px; width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid var(--off); transform: translate(0, -50%); transition: transform .25s cubic-bezier(.2, .9, .3, 1.2), background .2s, border-color .2s; }
 .mini.on { border-color: var(--clay); }
-.mini.on::after { left: 25px; background: var(--clay); border-color: var(--clay); }
+.mini.on::after { transform: translate(22px, -50%); background: var(--clay); border-color: var(--clay); }
+.mini:hover { border-color: var(--clay); }
+.row small { transition: color .2s; }
+.try-it { font: 400 12px var(--mono); color: var(--muted); margin-top: 14px; }
 @media (max-width: 820px) { .compare { grid-template-columns: 1fr; } }
 
 /* Steps */
@@ -249,6 +252,55 @@ button.btn { cursor: pointer; font-family: var(--mono); }
 @media (max-width: 600px) { .installer { padding: 24px 18px; } .inst-cards { grid-template-columns: 1fr; } .inst-foot { margin: 22px -18px -24px; padding: 12px 18px; } .installer h2 { font-size: 28px; padding-right: 48px; } .inst-tabs [role="tab"] { font-size: 13px; gap: 6px; } }
 .soon .plat { padding-right: 52px; }
 
+/* Watch it work: looping guide */
+.guide { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 28px; margin-top: 48px; align-items: center; }
+.guide-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: g; }
+.guide-steps li { counter-increment: g; display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 12px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: #FFFFFF; transition: background .3s, border-color .3s, transform .3s; }
+.guide-steps li::before { content: counter(g); grid-row: span 2; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--mono); background: var(--bone-2); color: var(--ink); transition: background .3s, color .3s; }
+.guide-steps b { font: 800 17px/1.2 var(--display); }
+.guide-steps span { font: 400 12.5px/1.4 var(--mono); color: var(--muted); }
+.guide-steps li.now { background: var(--ink); border-color: var(--ink); color: var(--bone); transform: translateX(6px); }
+.guide-steps li.now::before { background: var(--acid); color: var(--ink); }
+.guide-steps li.now span { color: #CFC4B7; }
+.app-win { position: relative; background: #FFFFFF; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.win-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: var(--bone-2); font: 700 12px var(--mono); }
+.win-bar i { width: 10px; height: 10px; border-radius: 50%; background: #D3C4B1; }
+.win-bar span { margin-left: 8px; }
+.win-body { padding: 8px 16px 16px; }
+.g-grid { display: grid; grid-template-columns: minmax(110px, 1.6fr) repeat(6, minmax(0, 1fr)) 58px; align-items: center; justify-items: center; }
+.g-grid > * { padding: 10px 2px; }
+.g-h { font: 400 11px/1.25 var(--mono); color: var(--muted); text-align: center; }
+.g-name { justify-self: start; text-align: left; border-radius: 10px; transition: background .3s; padding-left: 8px; padding-right: 8px; }
+.g-name b { font: 700 14px var(--mono); display: block; }
+.g-name small { font: 400 11px/1.3 var(--mono); color: var(--muted); display: block; }
+.g-name.pick { background: var(--bone); }
+.gsw { width: 40px; height: 24px; border-radius: 99px; border: 2px solid var(--off); position: relative; transition: border-color .2s, box-shadow .2s; padding: 0; box-sizing: border-box; }
+.gsw::after { content: ""; position: absolute; top: 50%; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--off); transform: translate(0, -50%); transition: transform .25s cubic-bezier(.2, .9, .3, 1.2), background .2s; }
+.gsw.on { border-color: var(--clay); }
+.gsw.on::after { transform: translate(16px, -50%); background: var(--clay); }
+.gsw.pend { box-shadow: 0 0 0 3px rgba(182, 255, 46, .6); }
+.g-all { font: 700 10.5px var(--mono); border: 1.5px solid var(--line); border-radius: 99px; padding: 4px 8px !important; white-space: nowrap; transition: background .2s; }
+.g-all.press { background: var(--acid); border-color: var(--acid); }
+.g-bar { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--bone); opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s, background .3s; }
+.g-bar.show { opacity: 1; transform: none; }
+.g-bar.done { background: var(--ink); color: var(--bone); }
+.g-pill { font: 700 11px var(--mono); background: var(--acid); color: var(--ink); padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+.g-text { flex: 1; font: 400 12.5px/1.4 var(--mono); min-width: 0; }
+.g-btn { font: 700 12px var(--mono); background: var(--ink); color: var(--bone); padding: 8px 12px; border-radius: 99px; white-space: nowrap; transition: transform .15s; }
+.g-bar.done .g-btn { background: var(--acid); color: var(--ink); }
+.g-btn.press { transform: scale(.94); }
+.g-cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; pointer-events: none; transition: transform .7s cubic-bezier(.45, 0, .25, 1); z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 9-7 1.5L8.5 20z' fill='%231A1814' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain; }
+.g-cursor.click::before { content: ""; position: absolute; left: -9px; top: -9px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--clay); animation: ping .45s ease-out forwards; }
+@keyframes ping { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+@media (max-width: 900px) { .guide { grid-template-columns: minmax(0, 1fr); } .guide-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .guide-steps li.now { transform: none; } }
+@media (max-width: 600px) { .guide-steps { grid-template-columns: 1fr; } .g-grid { grid-template-columns: minmax(72px, 1.1fr) repeat(6, minmax(0, 1fr)); } .g-grid .g-all, .g-grid .g-allh { display: none; } .g-name small { font-size: 10px; } .gsw { width: 28px; height: 18px; } .gsw::after { width: 10px; height: 10px; left: 2px; } .gsw.on::after { transform: translate(10px, -50%); } .g-h { font-size: 9.5px; } .g-name b { font-size: 12px; } .g-bar { flex-wrap: wrap; } .win-body { padding: 4px 8px 12px; } }
+
+/* Gentle reveal on scroll */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
+
 /* ---- board chrome ---- */
 body { background: #E4DACC; }
 .board { max-width: 1480px; margin: 0 auto; padding: 48px 28px 96px; }
@@ -300,7 +352,7 @@ table.ct { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 
 
 <header class="board-head">
   <div>
-    <p>MCPyoyo · website · design board v1 · 2026-12-03</p>
+    <p>MCPyoyo · website · design board v1 · 2026-12-08</p>
     <h1>Website design board</h1>
   </div>
   <p>Direction from UI UX Pro Max: <b>Product Demo + Features</b> landing pattern,<br>bold/brutalist style, spacious density. Brand palette and type are fixed by MCPyoyo.</p>
@@ -382,7 +434,7 @@ table.ct { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 
     <div class="logo-tile" style="background:#F2E8DC;border:1px solid #d9cfc2"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OTcuMiAxMjIuMCIgd2lkdGg9IjQ5NyIgaGVpZ2h0PSIxMjIiPjx0aXRsZT5NQ1B5b3lvPC90aXRsZT48c3R5bGU+Ci5leWV7YW5pbWF0aW9uOjdzIGN1YmljLWJlemllciguNDUsMCwuMjUsMSkgaW5maW5pdGV9Ci5leWUtYXthbmltYXRpb24tbmFtZTpleWVBfQouZXllLWJ7YW5pbWF0aW9uLW5hbWU6ZXllQn0KLmxpZHt0cmFuc2Zvcm0tYm94OmZpbGwtYm94O3RyYW5zZm9ybS1vcmlnaW46Y2VudGVyO2FuaW1hdGlvbjpibGluayA3cyBsaW5lYXIgaW5maW5pdGV9CkBrZXlmcmFtZXMgZXllQXswJSwzMCV7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoMCl9MzclLDQ5JXt0cmFuc2Zvcm06dHJhbnNsYXRlWCgtMzRweCl9NTYlLDEwMCV7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoMCl9fQpAa2V5ZnJhbWVzIGV5ZUJ7MCUsNDkle3RyYW5zZm9ybTp0cmFuc2xhdGVYKDApfTU2JSw2NyV7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoMzRweCl9NzQlLDEwMCV7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoMCl9fQpAa2V5ZnJhbWVzIGJsaW5rezAlLDg1JSw4OSUsMTAwJXt0cmFuc2Zvcm06c2NhbGVZKDEpfTg3JXt0cmFuc2Zvcm06c2NhbGVZKC4xMil9fQpAbWVkaWEgKHByZWZlcnMtcmVkdWNlZC1tb3Rpb246cmVkdWNlKXsuZXllLC5saWR7YW5pbWF0aW9uOm5vbmV9fQo8L3N0eWxlPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMuNzQgMi4wMCkiPjxwYXRoIGQ9Ik0xNC42MSA3NkwyLjI2IDc2TDIuMjYgNC4wMEwyNi4xMyA0LjAwTDMwLjI0IDU4LjEwTDMwLjI0IDY4LjU5TDMyLjcxIDY4LjU5TDMyLjcxIDU4LjEwTDM2LjgyIDQuMDBMNjAuNjkgNC4wMEw2MC42OSA3Nkw0OC4zNCA3Nkw0OC4zNCAyNy44Nkw0OS41OCAxMS40MUw0Ny4xMSAxMS40MUw0MS43NiA3NkwyMS4zOSA3NkwxNS44NCAxMS40MUwxMy4zNyAxMS40MUwxNC42MSAyNy44NkwxNC42MSA3NlpNOTQuNjMgNzcuNDRMOTQuNjMgNzcuNDRRODIuMjkgNzcuNDQgNzUuMDkgNjkuODhRNjcuODkgNjIuMzIgNjcuODkgNDguMDJMNjcuODkgNDguMDJMNjcuODkgMzEuOThRNjcuODkgMTguMDkgNzUuMDkgMTAuMzNRODIuMjkgMi41NiA5NC42MyAyLjU2TDk0LjYzIDIuNTZRMTA3LjQ5IDIuNTYgMTE0LjIyIDkuNzZRMTIwLjk2IDE2Ljk2IDEyMC45NiAyOS4zMEwxMjAuOTYgMjkuMzBMMTIwLjk2IDMxLjE1TDEwNy4zOCAzMS4xNUwxMDcuMzggMjkuMzBRMTA3LjM4IDI1LjkxIDEwNi4yNSAyMi41N1ExMDUuMTIgMTkuMjIgMTAyLjM0IDE3LjA2UTk5LjU3IDE0LjkwIDk0LjYzIDE0LjkwTDk0LjYzIDE0LjkwUTkwLjEwIDE0LjkwIDg3LjE3IDE3LjExUTg0LjI0IDE5LjMzIDgyLjg1IDIyLjk4UTgxLjQ2IDI2LjYzIDgxLjQ2IDMwLjk1TDgxLjQ2IDMwLjk1TDgxLjQ2IDQ5LjA1UTgxLjQ2IDU2LjA1IDg0LjQ1IDYwLjU3UTg3LjQzIDY1LjEwIDk0LjYzIDY1LjEwTDk0LjYzIDY1LjEwUTk5Ljg3IDY1LjEwIDEwMi42NSA2My4wNFExMDUuNDMgNjAuOTggMTA2LjQxIDU3LjY5UTEwNy4zOCA1NC40MCAxMDcuMzggNTAuNzBMMTA3LjM4IDUwLjcwTDEwNy4zOCA0OC44NUwxMjAuOTYgNDguODVMMTIwLjk2IDUwLjcwUTEyMC45NiA2My40NSAxMTQuMjIgNzAuNDVRMTA3LjQ5IDc3LjQ0IDk0LjYzIDc3LjQ0Wk0xNDYuODggNzZMMTMzLjMwIDc2TDEzMy4zMCA0LjAwTDE2MS40OSA0LjAwUTE2OC44OSA0LjAwIDE3My43OCA3LjAzUTE3OC42NiAxMC4wNyAxODEuMDggMTQuODVRMTgzLjUwIDE5LjYzIDE4My41MCAyNC44OEwxODMuNTAgMjQuODhMMTgzLjUwIDI3LjM1UTE4My41MCAzMi43MCAxODEuMDggMzcuNjNRMTc4LjY2IDQyLjU3IDE3My43OCA0NS43MVExNjguODkgNDguODUgMTYxLjQ5IDQ4Ljg1TDE2MS40OSA0OC44NUwxNDYuODggNDguODVMMTQ2Ljg4IDc2Wk0xNDYuODggMTYuOTZMMTQ2Ljg4IDM1Ljg5TDE2MC4xNSAzNS44OVExNjQuNjcgMzUuODkgMTY3LjMwIDMzLjQyUTE2OS45MiAzMC45NSAxNjkuOTIgMjcuMDRMMTY5LjkyIDI3LjA0TDE2OS45MiAyNS44MVExNjkuOTIgMjEuOTAgMTY3LjMwIDE5LjQzUTE2NC42NyAxNi45NiAxNjAuMTUgMTYuOTZMMTYwLjE1IDE2Ljk2TDE0Ni44OCAxNi45NloiIGZpbGw9IiNDMTUzMzQiLz48cGF0aCBkPSJNMjA1LjQ5NzE0Mjg1NzE0Mjg4IDI1IEwyMjkuOTUgNzEgTTI1MS40OTcxNDI4NTcxNDI4OCAyNSBMMjE0LjQ5NzE0Mjg1NzE0Mjg4IDEwNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUExODE0IiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIyMTQuNDk3MTQyODU3MTQyODgiIGN5PSIxMDQiIHI9IjkuNSIgZmlsbD0iI0MxNTMzNCIvPjxyZWN0IHg9IjI2MC40OTcxNDI4NTcxNDI5IiB5PSIyNSIgd2lkdGg9IjgwIiBoZWlnaHQ9IjQ2IiByeD0iMjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0MxNTMzNCIgc3Ryb2tlLXdpZHRoPSIxMCIvPjxnIGNsYXNzPSJleWUgZXllLWEiPjxnIGNsYXNzPSJsaWQiPjxjaXJjbGUgY3g9IjMxNy40OTcxNDI4NTcxNDI5IiBjeT0iNDgiIHI9IjE0IiBmaWxsPSIjQzE1MzM0Ii8+PC9nPjwvZz48cGF0aCBkPSJNMzUyLjQ5NzE0Mjg1NzE0MjkgMjUgTDM3Ni45NSA3MSBNMzk4LjQ5NzE0Mjg1NzE0MjkgMjUgTDM2MS40OTcxNDI4NTcxNDI5IDEwNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUExODE0IiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIzNjEuNDk3MTQyODU3MTQyOSIgY3k9IjEwNCIgcj0iOS41IiBmaWxsPSIjQzE1MzM0Ii8+PHJlY3QgeD0iNDA3LjQ5NzE0Mjg1NzE0MjkiIHk9IjI1IiB3aWR0aD0iODAiIGhlaWdodD0iNDYiIHJ4PSIyMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQjlBRTlGIiBzdHJva2Utd2lkdGg9IjEwIi8+PGcgY2xhc3M9ImV5ZSBleWUtYiI+PGcgY2xhc3M9ImxpZCI+PGNpcmNsZSBjeD0iNDMwLjQ5NzE0Mjg1NzE0MjkiIGN5PSI0OCIgcj0iOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQjlBRTlGIiBzdHJva2Utd2lkdGg9IjcuNSIvPjwvZz48L2c+PC9nPjwvc3ZnPgo=" alt="Animated logo on bone"></div>
     <div class="logo-tile" style="background:#AE4B2F"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OTcuMiAxMjIuMCIgd2lkdGg9IjQ5NyIgaGVpZ2h0PSIxMjIiPjx0aXRsZT5NQ1B5b3lvPC90aXRsZT48c3R5bGU+Ci5leWV7YW5pbWF0aW9uOjdzIGN1YmljLWJlemllciguNDUsMCwuMjUsMSkgaW5maW5pdGV9Ci5leWUtYXthbmltYXRpb24tbmFtZTpleWVBfQouZXllLWJ7YW5pbWF0aW9uLW5hbWU6ZXllQn0KLmxpZHt0cmFuc2Zvcm0tYm94OmZpbGwtYm94O3RyYW5zZm9ybS1vcmlnaW46Y2VudGVyO2FuaW1hdGlvbjpibGluayA3cyBsaW5lYXIgaW5maW5pdGV9CkBrZXlmcmFtZXMgZXllQXswJSwzMCV7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoMCl9MzclLDQ5JXt0cmFuc2Zvcm06dHJhbnNsYXRlWCgtMzRweCl9NTYlLDEwMCV7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoMCl9fQpAa2V5ZnJhbWVzIGV5ZUJ7MCUsNDkle3RyYW5zZm9ybTp0cmFuc2xhdGVYKDApfTU2JSw2NyV7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoMzRweCl9NzQlLDEwMCV7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoMCl9fQpAa2V5ZnJhbWVzIGJsaW5rezAlLDg1JSw4OSUsMTAwJXt0cmFuc2Zvcm06c2NhbGVZKDEpfTg3JXt0cmFuc2Zvcm06c2NhbGVZKC4xMil9fQpAbWVkaWEgKHByZWZlcnMtcmVkdWNlZC1tb3Rpb246cmVkdWNlKXsuZXllLC5saWR7YW5pbWF0aW9uOm5vbmV9fQo8L3N0eWxlPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMuNzQgMi4wMCkiPjxwYXRoIGQ9Ik0xNC42MSA3NkwyLjI2IDc2TDIuMjYgNC4wMEwyNi4xMyA0LjAwTDMwLjI0IDU4LjEwTDMwLjI0IDY4LjU5TDMyLjcxIDY4LjU5TDMyLjcxIDU4LjEwTDM2LjgyIDQuMDBMNjAuNjkgNC4wMEw2MC42OSA3Nkw0OC4zNCA3Nkw0OC4zNCAyNy44Nkw0OS41OCAxMS40MUw0Ny4xMSAxMS40MUw0MS43NiA3NkwyMS4zOSA3NkwxNS44NCAxMS40MUwxMy4zNyAxMS40MUwxNC42MSAyNy44NkwxNC42MSA3NlpNOTQuNjMgNzcuNDRMOTQuNjMgNzcuNDRRODIuMjkgNzcuNDQgNzUuMDkgNjkuODhRNjcuODkgNjIuMzIgNjcuODkgNDguMDJMNjcuODkgNDguMDJMNjcuODkgMzEuOThRNjcuODkgMTguMDkgNzUuMDkgMTAuMzNRODIuMjkgMi41NiA5NC42MyAyLjU2TDk0LjYzIDIuNTZRMTA3LjQ5IDIuNTYgMTE0LjIyIDkuNzZRMTIwLjk2IDE2Ljk2IDEyMC45NiAyOS4zMEwxMjAuOTYgMjkuMzBMMTIwLjk2IDMxLjE1TDEwNy4zOCAzMS4xNUwxMDcuMzggMjkuMzBRMTA3LjM4IDI1LjkxIDEwNi4yNSAyMi41N1ExMDUuMTIgMTkuMjIgMTAyLjM0IDE3LjA2UTk5LjU3IDE0LjkwIDk0LjYzIDE0LjkwTDk0LjYzIDE0LjkwUTkwLjEwIDE0LjkwIDg3LjE3IDE3LjExUTg0LjI0IDE5LjMzIDgyLjg1IDIyLjk4UTgxLjQ2IDI2LjYzIDgxLjQ2IDMwLjk1TDgxLjQ2IDMwLjk1TDgxLjQ2IDQ5LjA1UTgxLjQ2IDU2LjA1IDg0LjQ1IDYwLjU3UTg3LjQzIDY1LjEwIDk0LjYzIDY1LjEwTDk0LjYzIDY1LjEwUTk5Ljg3IDY1LjEwIDEwMi42NSA2My4wNFExMDUuNDMgNjAuOTggMTA2LjQxIDU3LjY5UTEwNy4zOCA1NC40MCAxMDcuMzggNTAuNzBMMTA3LjM4IDUwLjcwTDEwNy4zOCA0OC44NUwxMjAuOTYgNDguODVMMTIwLjk2IDUwLjcwUTEyMC45NiA2My40NSAxMTQuMjIgNzAuNDVRMTA3LjQ5IDc3LjQ0IDk0LjYzIDc3LjQ0Wk0xNDYuODggNzZMMTMzLjMwIDc2TDEzMy4zMCA0LjAwTDE2MS40OSA0LjAwUTE2OC44OSA0LjAwIDE3My43OCA3LjAzUTE3OC42NiAxMC4wNyAxODEuMDggMTQuODVRMTgzLjUwIDE5LjYzIDE4My41MCAyNC44OEwxODMuNTAgMjQuODhMMTgzLjUwIDI3LjM1UTE4My41MCAzMi43MCAxODEuMDggMzcuNjNRMTc4LjY2IDQyLjU3IDE3My43OCA0NS43MVExNjguODkgNDguODUgMTYxLjQ5IDQ4Ljg1TDE2MS40OSA0OC44NUwxNDYuODggNDguODVMMTQ2Ljg4IDc2Wk0xNDYuODggMTYuOTZMMTQ2Ljg4IDM1Ljg5TDE2MC4xNSAzNS44OVExNjQuNjcgMzUuODkgMTY3LjMwIDMzLjQyUTE2OS45MiAzMC45NSAxNjkuOTIgMjcuMDRMMTY5LjkyIDI3LjA0TDE2OS45MiAyNS44MVExNjkuOTIgMjEuOTAgMTY3LjMwIDE5LjQzUTE2NC42NyAxNi45NiAxNjAuMTUgMTYuOTZMMTYwLjE1IDE2Ljk2TDE0Ni44OCAxNi45NloiIGZpbGw9IiNGMkU4REMiLz48cGF0aCBkPSJNMjA1LjQ5NzE0Mjg1NzE0Mjg4IDI1IEwyMjkuOTUgNzEgTTI1MS40OTcxNDI4NTcxNDI4OCAyNSBMMjE0LjQ5NzE0Mjg1NzE0Mjg4IDEwNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjJFOERDIiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIyMTQuNDk3MTQyODU3MTQyODgiIGN5PSIxMDQiIHI9IjkuNSIgZmlsbD0iI0I2RkYyRSIvPjxyZWN0IHg9IjI2MC40OTcxNDI4NTcxNDI5IiB5PSIyNSIgd2lkdGg9IjgwIiBoZWlnaHQ9IjQ2IiByeD0iMjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0I2RkYyRSIgc3Ryb2tlLXdpZHRoPSIxMCIvPjxnIGNsYXNzPSJleWUgZXllLWEiPjxnIGNsYXNzPSJsaWQiPjxjaXJjbGUgY3g9IjMxNy40OTcxNDI4NTcxNDI5IiBjeT0iNDgiIHI9IjE0IiBmaWxsPSIjQjZGRjJFIi8+PC9nPjwvZz48cGF0aCBkPSJNMzUyLjQ5NzE0Mjg1NzE0MjkgMjUgTDM3Ni45NSA3MSBNMzk4LjQ5NzE0Mjg1NzE0MjkgMjUgTDM2MS40OTcxNDI4NTcxNDI5IDEwNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjJFOERDIiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIzNjEuNDk3MTQyODU3MTQyOSIgY3k9IjEwNCIgcj0iOS41IiBmaWxsPSIjQjZGRjJFIi8+PHJlY3QgeD0iNDA3LjQ5NzE0Mjg1NzE0MjkiIHk9IjI1IiB3aWR0aD0iODAiIGhlaWdodD0iNDYiIHJ4PSIyMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRThBNThFIiBzdHJva2Utd2lkdGg9IjEwIi8+PGcgY2xhc3M9ImV5ZSBleWUtYiI+PGcgY2xhc3M9ImxpZCI+PGNpcmNsZSBjeD0iNDMwLjQ5NzE0Mjg1NzE0MjkiIGN5PSI0OCIgcj0iOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRThBNThFIiBzdHJva2Utd2lkdGg9IjcuNSIvPjwvZz48L2c+PC9nPjwvc3ZnPgo=" alt="Animated logo on clay"></div>
     <div class="logo-tile" style="background:#1A1814"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OTcuMiAxMjIuMCIgd2lkdGg9IjQ5NyIgaGVpZ2h0PSIxMjIiPjx0aXRsZT5NQ1B5b3lvPC90aXRsZT48c3R5bGU+Ci5leWV7YW5pbWF0aW9uOjdzIGN1YmljLWJlemllciguNDUsMCwuMjUsMSkgaW5maW5pdGV9Ci5leWUtYXthbmltYXRpb24tbmFtZTpleWVBfQouZXllLWJ7YW5pbWF0aW9uLW5hbWU6ZXllQn0KLmxpZHt0cmFuc2Zvcm0tYm94OmZpbGwtYm94O3RyYW5zZm9ybS1vcmlnaW46Y2VudGVyO2FuaW1hdGlvbjpibGluayA3cyBsaW5lYXIgaW5maW5pdGV9CkBrZXlmcmFtZXMgZXllQXswJSwzMCV7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoMCl9MzclLDQ5JXt0cmFuc2Zvcm06dHJhbnNsYXRlWCgtMzRweCl9NTYlLDEwMCV7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoMCl9fQpAa2V5ZnJhbWVzIGV5ZUJ7MCUsNDkle3RyYW5zZm9ybTp0cmFuc2xhdGVYKDApfTU2JSw2NyV7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoMzRweCl9NzQlLDEwMCV7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoMCl9fQpAa2V5ZnJhbWVzIGJsaW5rezAlLDg1JSw4OSUsMTAwJXt0cmFuc2Zvcm06c2NhbGVZKDEpfTg3JXt0cmFuc2Zvcm06c2NhbGVZKC4xMil9fQpAbWVkaWEgKHByZWZlcnMtcmVkdWNlZC1tb3Rpb246cmVkdWNlKXsuZXllLC5saWR7YW5pbWF0aW9uOm5vbmV9fQo8L3N0eWxlPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMuNzQgMi4wMCkiPjxwYXRoIGQ9Ik0xNC42MSA3NkwyLjI2IDc2TDIuMjYgNC4wMEwyNi4xMyA0LjAwTDMwLjI0IDU4LjEwTDMwLjI0IDY4LjU5TDMyLjcxIDY4LjU5TDMyLjcxIDU4LjEwTDM2LjgyIDQuMDBMNjAuNjkgNC4wMEw2MC42OSA3Nkw0OC4zNCA3Nkw0OC4zNCAyNy44Nkw0OS41OCAxMS40MUw0Ny4xMSAxMS40MUw0MS43NiA3NkwyMS4zOSA3NkwxNS44NCAxMS40MUwxMy4zNyAxMS40MUwxNC42MSAyNy44NkwxNC42MSA3NlpNOTQuNjMgNzcuNDRMOTQuNjMgNzcuNDRRODIuMjkgNzcuNDQgNzUuMDkgNjkuODhRNjcuODkgNjIuMzIgNjcuODkgNDguMDJMNjcuODkgNDguMDJMNjcuODkgMzEuOThRNjcuODkgMTguMDkgNzUuMDkgMTAuMzNRODIuMjkgMi41NiA5NC42MyAyLjU2TDk0LjYzIDIuNTZRMTA3LjQ5IDIuNTYgMTE0LjIyIDkuNzZRMTIwLjk2IDE2Ljk2IDEyMC45NiAyOS4zMEwxMjAuOTYgMjkuMzBMMTIwLjk2IDMxLjE1TDEwNy4zOCAzMS4xNUwxMDcuMzggMjkuMzBRMTA3LjM4IDI1LjkxIDEwNi4yNSAyMi41N1ExMDUuMTIgMTkuMjIgMTAyLjM0IDE3LjA2UTk5LjU3IDE0LjkwIDk0LjYzIDE0LjkwTDk0LjYzIDE0LjkwUTkwLjEwIDE0LjkwIDg3LjE3IDE3LjExUTg0LjI0IDE5LjMzIDgyLjg1IDIyLjk4UTgxLjQ2IDI2LjYzIDgxLjQ2IDMwLjk1TDgxLjQ2IDMwLjk1TDgxLjQ2IDQ5LjA1UTgxLjQ2IDU2LjA1IDg0LjQ1IDYwLjU3UTg3LjQzIDY1LjEwIDk0LjYzIDY1LjEwTDk0LjYzIDY1LjEwUTk5Ljg3IDY1LjEwIDEwMi42NSA2My4wNFExMDUuNDMgNjAuOTggMTA2LjQxIDU3LjY5UTEwNy4zOCA1NC40MCAxMDcuMzggNTAuNzBMMTA3LjM4IDUwLjcwTDEwNy4zOCA0OC44NUwxMjAuOTYgNDguODVMMTIwLjk2IDUwLjcwUTEyMC45NiA2My40NSAxMTQuMjIgNzAuNDVRMTA3LjQ5IDc3LjQ0IDk0LjYzIDc3LjQ0Wk0xNDYuODggNzZMMTMzLjMwIDc2TDEzMy4zMCA0LjAwTDE2MS40OSA0LjAwUTE2OC44OSA0LjAwIDE3My43OCA3LjAzUTE3OC42NiAxMC4wNyAxODEuMDggMTQuODVRMTgzLjUwIDE5LjYzIDE4My41MCAyNC44OEwxODMuNTAgMjQuODhMMTgzLjUwIDI3LjM1UTE4My41MCAzMi43MCAxODEuMDggMzcuNjNRMTc4LjY2IDQyLjU3IDE3My43OCA0NS43MVExNjguODkgNDguODUgMTYxLjQ5IDQ4Ljg1TDE2MS40OSA0OC44NUwxNDYuODggNDguODVMMTQ2Ljg4IDc2Wk0xNDYuODggMTYuOTZMMTQ2Ljg4IDM1Ljg5TDE2MC4xNSAzNS44OVExNjQuNjcgMzUuODkgMTY3LjMwIDMzLjQyUTE2OS45MiAzMC45NSAxNjkuOTIgMjcuMDRMMTY5LjkyIDI3LjA0TDE2OS45MiAyNS44MVExNjkuOTIgMjEuOTAgMTY3LjMwIDE5LjQzUTE2NC42NyAxNi45NiAxNjAuMTUgMTYuOTZMMTYwLjE1IDE2Ljk2TDE0Ni44OCAxNi45NloiIGZpbGw9IiNFMjcxNEEiLz48cGF0aCBkPSJNMjA1LjQ5NzE0Mjg1NzE0Mjg4IDI1IEwyMjkuOTUgNzEgTTI1MS40OTcxNDI4NTcxNDI4OCAyNSBMMjE0LjQ5NzE0Mjg1NzE0Mjg4IDEwNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjJFOERDIiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIyMTQuNDk3MTQyODU3MTQyODgiIGN5PSIxMDQiIHI9IjkuNSIgZmlsbD0iI0I2RkYyRSIvPjxyZWN0IHg9IjI2MC40OTcxNDI4NTcxNDI5IiB5PSIyNSIgd2lkdGg9IjgwIiBoZWlnaHQ9IjQ2IiByeD0iMjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0I2RkYyRSIgc3Ryb2tlLXdpZHRoPSIxMCIvPjxnIGNsYXNzPSJleWUgZXllLWEiPjxnIGNsYXNzPSJsaWQiPjxjaXJjbGUgY3g9IjMxNy40OTcxNDI4NTcxNDI5IiBjeT0iNDgiIHI9IjE0IiBmaWxsPSIjQjZGRjJFIi8+PC9nPjwvZz48cGF0aCBkPSJNMzUyLjQ5NzE0Mjg1NzE0MjkgMjUgTDM3Ni45NSA3MSBNMzk4LjQ5NzE0Mjg1NzE0MjkgMjUgTDM2MS40OTcxNDI4NTcxNDI5IDEwNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjJFOERDIiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIzNjEuNDk3MTQyODU3MTQyOSIgY3k9IjEwNCIgcj0iOS41IiBmaWxsPSIjQjZGRjJFIi8+PHJlY3QgeD0iNDA3LjQ5NzE0Mjg1NzE0MjkiIHk9IjI1IiB3aWR0aD0iODAiIGhlaWdodD0iNDYiIHJ4PSIyMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNUY1QTUyIiBzdHJva2Utd2lkdGg9IjEwIi8+PGcgY2xhc3M9ImV5ZSBleWUtYiI+PGcgY2xhc3M9ImxpZCI+PGNpcmNsZSBjeD0iNDMwLjQ5NzE0Mjg1NzE0MjkiIGN5PSI0OCIgcj0iOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNUY1QTUyIiBzdHJva2Utd2lkdGg9IjcuNSIvPjwvZz48L2c+PC9nPjwvc3ZnPgo=" alt="Animated logo on ink"></div>
-    <div class="logo-tile" style="background:#F2E8DC;border:1px solid #d9cfc2"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIuMCA1MTIuMCIgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiPjx0aXRsZT5NQ1B5b3lvPC90aXRsZT48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iI0MxNTMzNCIvPjxyZWN0IHg9IjEwNC44MDAwMDAwMDAwMDAwMSIgeT0iMTgxLjYiIHdpZHRoPSIzMDIuNCIgaGVpZ2h0PSIxNDguOCIgcng9Ijc0LjQiIGZpbGw9IiM5QzNGMjUiIHN0cm9rZT0iI0YyRThEQyIgc3Ryb2tlLXdpZHRoPSI1NiIvPjxjaXJjbGUgY3g9IjMzMi43OTk5OTk5OTk5OTk5NSIgY3k9IjI1NiIgcj0iMzEuMDQwMDAwMDAwMDAwMDA2IiBmaWxsPSIjQjZGRjJFIi8+PC9zdmc+Cg==" alt="Favicon" style="height:64px"></div>
+    <div class="logo-tile" style="background:#F2E8DC;border:1px solid #d9cfc2"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIuMCA1MTIuMCIgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiPjx0aXRsZT5NQ1B5b3lvPC90aXRsZT48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iI0MxNTMzNCIvPjxyZWN0IHg9IjEyMi40IiB5PSIxMTkuODM5OTk5OTk5OTk5OTciIHdpZHRoPSIyNjcuMiIgaGVpZ2h0PSI5OC4yNDAwMDAwMDAwMDAwMSIgcng9IjQ5LjEyMDAwMDAwMDAwMDAwNSIgZmlsbD0iIzlDM0YyNSIgc3Ryb2tlPSIjRjJFOERDIiBzdHJva2Utd2lkdGg9IjQwIi8+PGNpcmNsZSBjeD0iMzQwLjQ4IiBjeT0iMTY4Ljk1OTk5OTk5OTk5OTk4IiByPSIxNy44NTYwMDAwMDAwMDAwMDUiIGZpbGw9IiNCNkZGMkUiLz48cmVjdCB4PSIxMjIuNCIgeT0iMjkzLjkxOTk5OTk5OTk5OTk2IiB3aWR0aD0iMjY3LjIiIGhlaWdodD0iOTguMjQwMDAwMDAwMDAwMDEiIHJ4PSI0OS4xMjAwMDAwMDAwMDAwMDUiIGZpbGw9IiM5QzNGMjUiIHN0cm9rZT0iI0YyRThEQyIgc3Ryb2tlLXdpZHRoPSI0MCIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTcxLjUyIiBjeT0iMzQzLjAzOTk5OTk5OTk5OTk2IiByPSIxNy44NTYwMDAwMDAwMDAwMDUiIGZpbGw9IiNGMkU4REMiLz48L3N2Zz4K" alt="Favicon" style="height:64px"></div>
   </div>
 </section>
 
@@ -397,12 +449,12 @@ table.ct { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 
   <meta charset=&quot;utf-8&quot;>
   <meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;>
   <title>MCPyoyo: switch MCP servers on and off, no JSON required</title>
-  <meta name=&quot;description&quot; content=&quot;MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI and Cursor. For macOS, Windows and Linux. No JSON editing.&quot;>
+  <meta name=&quot;description&quot; content=&quot;MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor. For macOS, Windows and Linux. No JSON editing.&quot;>
   <link rel=&quot;canonical&quot; href=&quot;https://mcpyoyo.com/&quot;>
   <meta name=&quot;theme-color&quot; content=&quot;#C15334&quot;>
-  <link rel=&quot;icon&quot; href=&quot;data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIuMCA1MTIuMCIgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiPjx0aXRsZT5NQ1B5b3lvPC90aXRsZT48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iI0MxNTMzNCIvPjxyZWN0IHg9IjEwNC44MDAwMDAwMDAwMDAwMSIgeT0iMTgxLjYiIHdpZHRoPSIzMDIuNCIgaGVpZ2h0PSIxNDguOCIgcng9Ijc0LjQiIGZpbGw9IiM5QzNGMjUiIHN0cm9rZT0iI0YyRThEQyIgc3Ryb2tlLXdpZHRoPSI1NiIvPjxjaXJjbGUgY3g9IjMzMi43OTk5OTk5OTk5OTk5NSIgY3k9IjI1NiIgcj0iMzEuMDQwMDAwMDAwMDAwMDA2IiBmaWxsPSIjQjZGRjJFIi8+PC9zdmc+Cg==&quot; type=&quot;image/svg+xml&quot;>
-  <link rel=&quot;icon&quot; href=&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAC6UlEQVR4nNWXT0iTYRzHv49ORU0miB4i1EsdNtRJTuxQ89AhumRNoYOh5cE82EGKTlnYpejPISO7lEUGQQrrFhS0BZG4QzrZDhWk0iEUYcN/pNOn7/O+bLg/udncRh949/6+73N4vr/f89v7PK9AFC57Y4fEVgsHmgGU8toL/BJwCuQ4bGMTz6nDCF4an9qslqDEMKS0UKYPISbzDbmnj7wanwHRDGiTb8kPDEt5ZQJ/fp6hXpnQDLharV/Snnk0rIRt1F0vXK0NNyBxnY8yjsgR54XLbv0ByGpkA4E3NNAgGWYLf7YN4P8wkFtYjMIDVdh30ESVmOVvPqz9nMXm2grVzuxoIL+sHJXtPSg5lNzE0Sx99WFuZAjriwtU8fmrAWOdlZNfhKGomOrfCa6u0MRjBKbcVLHENaBKbhp4kPLkIZQJX/+luEsS10DluR6UNdkY6XhHX2Le58GC10OVmHJzLcyt7agw1VDpLI67MPdiiFEkcQ3U3HkSzn7G9R4Tj+4xSkzRCQNKOg0I/pLw31rH0e7bYROqCtNXuhhFEmNANZ55YJCRzsTQfcw43zFKzH5nIX91Vt9uosJzEpaObiodb39vTEOm1UDpuA2NPX1UOp7LXTF9EGNAUXv3KRuxiBEwz3V3DlxllJjQEmx8lwg8XMfhM32oth3nCDjxKg1cYBRJXAPRTahMeEdHsOCbpkpMOde9wsRGbGun0tlVE6q/ofnmIO96FVJFZe+91st7ZPkVcQ0o1IuoipVI1YSafJaZ7+pFFEI1pFqOkiT3gGiWuCeoskd3/nZ2NBBCLYm2GSW5JyxzD9iTzSgTZN+A097g59HYyDjjMPOAOhU7GJ2izjzqUPqxzdopt+QwZcbRjuW8w2m3TgrIOoYZQ0JMNY+5LZqBz2ebqn9vBCcpjJRpRwKBgjyDJfxpptBNbDrSXQmVeUFebouaHCRsIITWE1K2SIlmDhr5KGVUxkLw81wIx7HX7mfYxh8TpzjmryhotAAAAABJRU5ErkJggg==&quot; sizes=&quot;32x32&quot; type=&quot;image/png&quot;>
-  <link rel=&quot;apple-touch-icon&quot; href=&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAKo0lEQVR4nO3df2yV1R3H8QOlQAsMBivibGxx1SVtQEyo08QMmoxllv2xxZqYqMDUyJgwyWCW/UGNZYngYMGBc5rpcGJiYpf9BVtkSemyH05MppA22+ygmG4CHayM/pD+gH0/t16o13tp7/M8Pec83+fzSmrP7b++c/J9znlaJrXcs/SyIVKCQZMqDJpUYdCkCoMmVRg0qcKgSRUGTaowaFKFQZMqDJpUYdCkCoMmVRg0qcKgSRUGTaowaFKFQZMqDJpUYdCkCoMmVRg0qcKgSRUGTaowaFKFQZMqDJpUYdCkCoMmVRg0qcKgSRUGTaowaFKFQZMqDJpUYdCkCoMmVRg0qcKgSRUGTaowaFKFQZMqDJpUYdCkCoMmVRg0qcKgSRUGTaowaFKFQZMqDJpUYdCkCoMmVRg0qaI66Jk3V5qi0jJTUDRDPo18hoLiYlNcWm406+vsMMN9fbIypuf9NvmvMcP9vaa/8+SVzxqpChrhzl681My8pTL1fUrxSMj0SUN9veb80XdMzz/aUt8RuhaxDxoRz73jyxJwtZklIVP+LqTCPmLOvfX72Mcd66AX1NaZkpq7uRNHBDt3V/NvzKmDTfIpnmIZ9NwvLTMLVtaZafNK5BNF7eLZLnPqQJM595cW+RQvsQoaD3U3PriOIVuCsD949flYPUTGJmiEPO+OZbIi286+1ZIKOw68DxoPfQsf3cQHPsfw4HjixV3ePzR6HXSRnBXf+OC31Z8ZxwXOtj949Wdylt1hfOVt0JiXsTPzBMMvOAnBTu3rXO1l0HNlVi6TmZn8dVJm6nMyW/vGu6CxM9+8sUFW5Lv3dzd6t1N7FTRm5orHt3LMiAmMH+3PbvNqpvYmaJxmVGzcygfAmMGDYvvubd6cfngTdMXjDRN2NNd98rj515E/m96u06kv6O44bgZ7e2SlT+GMmWZO+U2yMmZGyXWprxuq7zRzykZ+FjUc6bU/2ygr97wIeiIuTc60HTMdLYdMV+vRKxEnHcIuqVpsypetMPMrF8lPouPL5YvzoKN+CETIrU37UyFTbgi7qu6BSMP24SHRedCVjXtMFO9mYBd+95UXZbT4k3yi8SpfvsLctnqtKYzgQRzvfrQ1bJCVO06Djuq8GTNy81P1amfiiYaZu+bJHZHM2K7Pp50GHcXu3NHyO/P2T3fJKrkKFkySr8mmsGKSmTxzkvzEmEs9l81g+2UzfOqSfI39vxhRY6cuX/YV+RSc613aWdB4n/n62jpZBdfa9JppfWO/rJKnsGKyKfpagSm6q0BiHok4FwTd/4dh0//bYYn8kvwkt6p7H5DZ+n5ZBffhwSaD96ldcBI0zpwrG38S6gIlqTsz4p21ptAUS8xB9EnUF/YNpiLP5fbvbAq1U+PCpa3hu07Opp0EXVJTa0rrVskqGMzMbz7xmKySBSHPWjNFVuFd2DckX4Oy+jSMH2Fn6s6mX5qu5oOysstJ0F/8wfbAN4I4zXizfn2iHgAxF8/ZMtVMv2uyfIoOduv/7R1MzduZEPXX9+4LfPpxQY7v2uUYzzbrQWPcWLzzJVkF88ed2xJ1NIeY5+2eJjPztefkoPDgeHbjxaxR40jv9nXfk1UwRzc/bH3ssB50mKM6XJocfuoJWSXH3B9Oi3xnzoSdunv7gKw+bfmTzwS+fHFxhGc96DDX3M2N9SZJN4BRzsxjyTVT40axpmGHrPLn4jrcetCLfvRSoNONpO3OOM247vXpsrLn9H0fZT39CLpL47Tj2PcflpU9VoMO897G28//2HQcPiSrZMBDYNCjuaByjR5hZmnb73dYDTrMcd2B9WtSJxxJgEuTkp9Pk5V9XY9clAfFS7K6Cm/prZQTjyBsH99ZDTro7WDSzp1nry80M+rszM6ZepuGzHk5ysv01WeeC3QubfvW0GrQN9StNvNr7pZVfpJ2xY3ZGTO0C5ihMUtnCnolrjroCpmfZ8kcna8kzc8IGUG7hKAR9mhB52jbFyyxCDpJx3VTlxSYz+2eKit3/rNxwAy8Oyyrq4Ie36kOOujrokkKGrMzZmiXurcPyonHkKyuCho0fon2709vkZUdVoO+7bnX5b/5+/VD9ybm3Q2blym5ZLtkwbsd33z5DVnl76+P3Sf/tYNBe4ZBh2M16Kpte8zUuRw5rkXbyIF/pOhvT9fLyg6rQfOhcGx8KAwnFkHz2M4uHtuNEy9WxgdBI2wX8H501yMfyeqTeLGSRdCr7/92/NMcql8vq2TADI1Z2oVcV98rduw1ny3/gqzyw6Bz4MtJdvDlpDzw9dHx4+ujwVgNGhbvfNkUFBXLKj9n5JTjsJx2JAVmaMzSNmV7GITlcroxX0458jXc32eObn5IVvZYD5q/gjV+Ni9Zsl2mQNDjOkjEr2CF+iVZiTlJuzTYGD1yjRoQdHeGRPySbNg/Y5C0WZp/xiA/1oOGoBcsMNDbYw5s+FZi3u0ARP0ZOcqLeqfGznytPzSzcs8vzFT5HoTtC5U0J0GH+d1CSNq5dFqUM3WumRkQ8/KG7YHOndNsH9elOQkaYwdeVApy2pF2QsaOIzJ+JA1OPxB20N0auzJCznaakVYtY8ZCGTeCwulG69YN8t3uuAFOgoYwlyxpuA7HtXgS4fIFUU8fx5/TxZyMl40Qc+alSaYlq9eaW2q/IavgbN8OjuYsaMAuHeR10tGSulOPhqDxB8+npL6PxI0deEi+8vmD50tWPRpqZ4aBc12p3dkVp0GHOcIbDTP14cYtiXpQjBJiDjszp7k4qhvNadAQxS4NvWdOy/ixP/WH0Gn88IfNMWYEPc0YzfbL/Nk4DzrM+x3Z4PKl9VevmSTdKAaBG8Cqe+4PfGmSje33NrJxHjSEuQ7PBWGn/uHNtmOJeUtvLHhrrqRykezKKyINGVxcc2fjRdAQ5rJlLJix/535TyOfPKF25sZMPKdsoaxGIsbX56vvjGRGzsbVJUo23gSNs2mMHkWlZfKJ4gJzM0YNF2fO2XgTNBSVlqeiDnPhQvbgAgUx93d2GF94FTRE/ZBIEwcxu34IzORd0BDV+TRNHNfnzbl4GTRgp75p7WaOH57BmHH8hZ3e7cxp3gYNmKmxU/NB0Q94AMTO7NPMnMnroAGnHwvXbpqwIz0aHxzNnXhhl+zQfpxm5OJ90GkTcflC4+PLpcl4xCZowFxdtmpdJO9+0NgwYnQ2veLtvJxNrIJOwynI9SvrGPYEwSugHx5o8vIUYyyxDDoNvyQwv6ZW5uxi+URh4QTjTPNB4+rl/CjEOmjAQyN27Nm3LuWDY0B44Dv/3jupHdn3h76xxD7o0RA3wsasPefWavlcLD+lTNiJu987kpqNEXLcIx5NVdCZEDbOsguKR8LGZ5gi4Ws/28YD3dDHoSJcGO7rk593XPmskeqgKXkYNKnCoEkVBk2qMGhShUGTKgyaVGHQpAqDJlUYNKnCoEkVBk2qMGhShUGTKgyaVGHQpAqDJlUYNKnCoEkVBk2qMGhShUGTKgyaVGHQpAqDJlUYNKnCoEkVBk2qMGhShUGTKgyaVGHQpAqDJlUYNKnCoEkVBk2qMGhShUGTKgyaVGHQpAqDJlUYNKnCoEkVBk2qMGhShUGTKgyaVGHQpAqDJlUYNKnCoEkVBk2qMGhShUGTKv8HmiTq7Psho9EAAAAASUVORK5CYII=&quot;>
+  <link rel=&quot;icon&quot; href=&quot;data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIuMCA1MTIuMCIgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiPjx0aXRsZT5NQ1B5b3lvPC90aXRsZT48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iI0MxNTMzNCIvPjxyZWN0IHg9IjEyMi40IiB5PSIxMTkuODM5OTk5OTk5OTk5OTciIHdpZHRoPSIyNjcuMiIgaGVpZ2h0PSI5OC4yNDAwMDAwMDAwMDAwMSIgcng9IjQ5LjEyMDAwMDAwMDAwMDAwNSIgZmlsbD0iIzlDM0YyNSIgc3Ryb2tlPSIjRjJFOERDIiBzdHJva2Utd2lkdGg9IjQwIi8+PGNpcmNsZSBjeD0iMzQwLjQ4IiBjeT0iMTY4Ljk1OTk5OTk5OTk5OTk4IiByPSIxNy44NTYwMDAwMDAwMDAwMDUiIGZpbGw9IiNCNkZGMkUiLz48cmVjdCB4PSIxMjIuNCIgeT0iMjkzLjkxOTk5OTk5OTk5OTk2IiB3aWR0aD0iMjY3LjIiIGhlaWdodD0iOTguMjQwMDAwMDAwMDAwMDEiIHJ4PSI0OS4xMjAwMDAwMDAwMDAwMDUiIGZpbGw9IiM5QzNGMjUiIHN0cm9rZT0iI0YyRThEQyIgc3Ryb2tlLXdpZHRoPSI0MCIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTcxLjUyIiBjeT0iMzQzLjAzOTk5OTk5OTk5OTk2IiByPSIxNy44NTYwMDAwMDAwMDAwMDUiIGZpbGw9IiNGMkU4REMiLz48L3N2Zz4K&quot; type=&quot;image/svg+xml&quot;>
+  <link rel=&quot;icon&quot; href=&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADs0lEQVR4nM2XfWyTRRzHv7e+jG6GdasjzG2uqIu6xKzoHmVi7IREA/NlZiX6h4r+hxGNiTGLAYWgizEmxhiM+8Nk4ktitCTTMExMcKtmMuiADcKALMAGGyOUbS1hK4xtx/c6aBbaa8tLC5/krt/fPWnue3e/3+V5BK7BV//4aomZOj6oAWBnuxUEJdAukNXi3rp7C+Mogi1CxyrDNSXRDCldDNOHEN1Ws+nl6l87+0EiBiKTz8g2SjtbJghaLebFykTEgM9j7Ev7yq+FO+H2+hcLn6dqIyQ2cCjjiCzxlvDVG8cB6cTtQOAPGqiSlFqsjkIUPOHGXeUVjFLnfF8vRnf5MDkSYKQlmNBAXqWBe19bA3NOLqPrZ2piHCd+bkKox88oPloDJlsuKjZ9E508OHAMk+PjVKmxoOIR9rMmej95D9Ph+P/VGih8ZiVKPG9QAW2bGhA4uJ8qOZYHsmB1ZcF+5jEsfWcjFAM/fYfRTh9VLFoDC2s9KFrpoQJ+e2UF+9RwfJ2NbBoYXT+JF9/dxhFgeLsXp1u9VLFoDczdgb8b1iLYf5QqOfOeMkUa/izBsxu+5Qgw6P0RgbbtVLFoDajsf+ijL5gLOYyAIf//NHGMKjl2530oNp6kAs9+Aoc/b9BWg9aAomCJG2Wvv0114yQ6f0VCAwpbiZPHsQI5/LWVlHEkOeHBAUwM9nPb/6LuRyKSGkg3d74B2z2lKFxWC0t+AWxFpRxJTnj4JC6NjSLwTyvCp05yRE9CA/mPVqP4SineKEMswbG9O6niozVgzXfg/rXrWIY2RsDp7j0IDQ1QJSevuAx3P/gwzCzh6XAYRzc3YnJshE9i0RpwLF2OIt6Gio6vGrFo2XM41dWJ4S79auYyv9QJ97pGKt6EvAVHOnZQxaI1sGD582y1VEDX95tR/cHHCPQewH+fNnAkNV5o+oU9cGZHK9s2qli0BubuwN7mJtgKHAgc2o9QirfhQpcBY837VInzQGtAnV/5h5/BNG82B84eOcQ+dVQOKKYvhNH35XpM8UqOh9aAYn5FJatgddTE9aImH/JuwbneHkbxEe31VUHBxKWOi6oGO8sxd1E5o9QZP96HILddl/0Krjyk3opbqF5inHnUS+m/q4w35YxsZphxIq/l/EV7vdEtICspM4aE6KnZ6ndFDOx8dYnz4qWpbgZ5DNOOBELZFrMr+mmmmDUx3ZLunVArz7aY6tTkIFEDV4nkhJR1UqKGD/M4dNOoFQvBz3MhWp7+3f8D5nAZIMli5kNjv5AAAAAASUVORK5CYII=&quot; sizes=&quot;32x32&quot; type=&quot;image/png&quot;>
+  <link rel=&quot;apple-touch-icon&quot; href=&quot;data:image/png;base64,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&quot;>
   <meta property=&quot;og:type&quot; content=&quot;website&quot;>
   <meta property=&quot;og:title&quot; content=&quot;MCPyoyo: switch MCP servers on and off&quot;>
   <meta property=&quot;og:description&quot; content=&quot;Turn MCP servers on and off for Claude Desktop, Claude Code, Cursor and VS Code. No JSON required.&quot;>
@@ -523,10 +575,13 @@ section { padding: 104px 0; }
 .row:last-child { border-bottom: 0; }
 .row b { font: 700 15px var(--mono); }
 .row small { display: block; font: 400 12px var(--mono); color: var(--muted); }
-.mini { margin-left: auto; width: 50px; height: 28px; border-radius: 99px; border: 2.5px solid var(--off); position: relative; flex: none; }
-.mini::after { content: &quot;&quot;; position: absolute; top: 4px; left: 4px; width: 15px; height: 15px; border-radius: 50%; border: 2.5px solid var(--off); }
+.mini { margin-left: auto; width: 52px; height: 30px; border-radius: 99px; border: 2.5px solid var(--off); background: transparent; position: relative; flex: none; padding: 0; cursor: pointer; transition: border-color .2s; }
+.mini::after { content: &quot;&quot;; position: absolute; top: 50%; left: 2px; width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid var(--off); transform: translate(0, -50%); transition: transform .25s cubic-bezier(.2, .9, .3, 1.2), background .2s, border-color .2s; }
 .mini.on { border-color: var(--clay); }
-.mini.on::after { left: 25px; background: var(--clay); border-color: var(--clay); }
+.mini.on::after { transform: translate(22px, -50%); background: var(--clay); border-color: var(--clay); }
+.mini:hover { border-color: var(--clay); }
+.row small { transition: color .2s; }
+.try-it { font: 400 12px var(--mono); color: var(--muted); margin-top: 14px; }
 @media (max-width: 820px) { .compare { grid-template-columns: 1fr; } }
 
 /* Steps */
@@ -657,6 +712,55 @@ button.btn { cursor: pointer; font-family: var(--mono); }
 @media (max-width: 600px) { .installer { padding: 24px 18px; } .inst-cards { grid-template-columns: 1fr; } .inst-foot { margin: 22px -18px -24px; padding: 12px 18px; } .installer h2 { font-size: 28px; padding-right: 48px; } .inst-tabs [role=&quot;tab&quot;] { font-size: 13px; gap: 6px; } }
 .soon .plat { padding-right: 52px; }
 
+/* Watch it work: looping guide */
+.guide { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 28px; margin-top: 48px; align-items: center; }
+.guide-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: g; }
+.guide-steps li { counter-increment: g; display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 12px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: #FFFFFF; transition: background .3s, border-color .3s, transform .3s; }
+.guide-steps li::before { content: counter(g); grid-row: span 2; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--mono); background: var(--bone-2); color: var(--ink); transition: background .3s, color .3s; }
+.guide-steps b { font: 800 17px/1.2 var(--display); }
+.guide-steps span { font: 400 12.5px/1.4 var(--mono); color: var(--muted); }
+.guide-steps li.now { background: var(--ink); border-color: var(--ink); color: var(--bone); transform: translateX(6px); }
+.guide-steps li.now::before { background: var(--acid); color: var(--ink); }
+.guide-steps li.now span { color: #CFC4B7; }
+.app-win { position: relative; background: #FFFFFF; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.win-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: var(--bone-2); font: 700 12px var(--mono); }
+.win-bar i { width: 10px; height: 10px; border-radius: 50%; background: #D3C4B1; }
+.win-bar span { margin-left: 8px; }
+.win-body { padding: 8px 16px 16px; }
+.g-grid { display: grid; grid-template-columns: minmax(110px, 1.6fr) repeat(6, minmax(0, 1fr)) 58px; align-items: center; justify-items: center; }
+.g-grid > * { padding: 10px 2px; }
+.g-h { font: 400 11px/1.25 var(--mono); color: var(--muted); text-align: center; }
+.g-name { justify-self: start; text-align: left; border-radius: 10px; transition: background .3s; padding-left: 8px; padding-right: 8px; }
+.g-name b { font: 700 14px var(--mono); display: block; }
+.g-name small { font: 400 11px/1.3 var(--mono); color: var(--muted); display: block; }
+.g-name.pick { background: var(--bone); }
+.gsw { width: 40px; height: 24px; border-radius: 99px; border: 2px solid var(--off); position: relative; transition: border-color .2s, box-shadow .2s; padding: 0; box-sizing: border-box; }
+.gsw::after { content: &quot;&quot;; position: absolute; top: 50%; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--off); transform: translate(0, -50%); transition: transform .25s cubic-bezier(.2, .9, .3, 1.2), background .2s; }
+.gsw.on { border-color: var(--clay); }
+.gsw.on::after { transform: translate(16px, -50%); background: var(--clay); }
+.gsw.pend { box-shadow: 0 0 0 3px rgba(182, 255, 46, .6); }
+.g-all { font: 700 10.5px var(--mono); border: 1.5px solid var(--line); border-radius: 99px; padding: 4px 8px !important; white-space: nowrap; transition: background .2s; }
+.g-all.press { background: var(--acid); border-color: var(--acid); }
+.g-bar { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--bone); opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s, background .3s; }
+.g-bar.show { opacity: 1; transform: none; }
+.g-bar.done { background: var(--ink); color: var(--bone); }
+.g-pill { font: 700 11px var(--mono); background: var(--acid); color: var(--ink); padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+.g-text { flex: 1; font: 400 12.5px/1.4 var(--mono); min-width: 0; }
+.g-btn { font: 700 12px var(--mono); background: var(--ink); color: var(--bone); padding: 8px 12px; border-radius: 99px; white-space: nowrap; transition: transform .15s; }
+.g-bar.done .g-btn { background: var(--acid); color: var(--ink); }
+.g-btn.press { transform: scale(.94); }
+.g-cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; pointer-events: none; transition: transform .7s cubic-bezier(.45, 0, .25, 1); z-index: 2;
+  background: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 9-7 1.5L8.5 20z' fill='%231A1814' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E&quot;) no-repeat center / contain; }
+.g-cursor.click::before { content: &quot;&quot;; position: absolute; left: -9px; top: -9px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--clay); animation: ping .45s ease-out forwards; }
+@keyframes ping { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+@media (max-width: 900px) { .guide { grid-template-columns: minmax(0, 1fr); } .guide-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .guide-steps li.now { transform: none; } }
+@media (max-width: 600px) { .guide-steps { grid-template-columns: 1fr; } .g-grid { grid-template-columns: minmax(72px, 1.1fr) repeat(6, minmax(0, 1fr)); } .g-grid .g-all, .g-grid .g-allh { display: none; } .g-name small { font-size: 10px; } .gsw { width: 28px; height: 18px; } .gsw::after { width: 10px; height: 10px; left: 2px; } .gsw.on::after { transform: translate(10px, -50%); } .g-h { font-size: 9.5px; } .g-name b { font-size: 12px; } .g-bar { flex-wrap: wrap; } .win-body { padding: 4px 8px 12px; } }
+
+/* Gentle reveal on scroll */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
+
 </style>
   <script type=&quot;application/ld+json&quot;>
   {&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;SoftwareApplication&quot;,&quot;name&quot;:&quot;MCPyoyo&quot;,&quot;operatingSystem&quot;:&quot;macOS 11+, Windows 10/11, Linux&quot;,&quot;applicationCategory&quot;:&quot;DeveloperApplication&quot;,&quot;description&quot;:&quot;Switch MCP servers on and off for Claude Desktop, Claude Code, Cursor and VS Code without editing JSON.&quot;,&quot;offers&quot;:{&quot;@type&quot;:&quot;Offer&quot;,&quot;price&quot;:&quot;0&quot;,&quot;priceCurrency&quot;:&quot;USD&quot;},&quot;url&quot;:&quot;https://mcpyoyo.com/&quot;}
@@ -685,7 +789,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       <div class=&quot;hero-card&quot;>
         <div>
           <h1 id=&quot;hero-title&quot;>Flip MCP<br>servers.<span class=&quot;acid&quot;>Skip the JSON.</span></h1>
-          <p class=&quot;sub&quot;>MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI and Cursor. Copy a setup, allow it, done. No config files, no terminal.</p>
+          <p class=&quot;sub&quot;>MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor. Copy a setup, allow it, done. No config files, no terminal.</p>
           <div class=&quot;ctas&quot; id=&quot;download&quot;>
             <button class=&quot;btn btn-acid&quot; type=&quot;button&quot; data-open-installer>
               <svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M12 4v11M7 10l5 5 5-5M5 20h14&quot;/></svg>
@@ -737,13 +841,13 @@ button.btn { cursor: pointer; font-family: var(--mono); }
             <li class=&quot;plat&quot;><b>Claude Code</b><small>Anthropic · all 3 scopes</small></li>
             <li class=&quot;plat&quot;><b>VS Code · Copilot</b><small>GitHub Copilot Chat</small></li>
             <li class=&quot;plat&quot;><b>Gemini CLI</b><small>Google</small></li>
+            <li class=&quot;plat&quot;><b>Codex · app + CLI</b><small>OpenAI · IDE extension too</small></li>
             <li class=&quot;plat&quot;><b>Cursor</b><small>Anysphere</small></li>
           </ul>
         </div>
         <div class=&quot;plat-group soon&quot;>
           <h3><span class=&quot;dot&quot; aria-hidden=&quot;true&quot;></span>Coming soon in Pro</h3>
           <ul class=&quot;plat-list&quot;>
-            <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Codex</b><small>OpenAI</small><span class=&quot;pro&quot;>Pro</span></li>
             <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Windsurf</b><small>Devin Desktop</small><span class=&quot;pro&quot;>Pro</span></li>
             <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Antigravity</b><small>Google</small><span class=&quot;pro&quot;>Pro</span></li>
             <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Copilot CLI</b><small>GitHub</small><span class=&quot;pro&quot;>Pro</span></li>
@@ -786,10 +890,48 @@ button.btn { cursor: pointer; font-family: var(--mono); }
         </div>
         <div class=&quot;panel after&quot;>
           <h3>After: MCPyoyo</h3>
-          <div class=&quot;row&quot;><div><b>my-wordpress-site</b><small>remote · connected</small></div><span class=&quot;mini on&quot; aria-label=&quot;on&quot;></span></div>
-          <div class=&quot;row&quot;><div><b>filesystem</b><small>node · on</small></div><span class=&quot;mini on&quot; aria-label=&quot;on&quot;></span></div>
-          <div class=&quot;row&quot;><div><b>github</b><small>node · off, settings kept</small></div><span class=&quot;mini&quot; aria-label=&quot;off&quot;></span></div>
-          <div class=&quot;row&quot;><div><b>old-test-server</b><small>python · off</small></div><span class=&quot;mini&quot; aria-label=&quot;off&quot;></span></div>
+          <div class=&quot;row&quot;><div><b>my-wordpress-site</b><small data-on=&quot;remote · connected&quot; data-off=&quot;remote · off, settings kept&quot;>remote · connected</small></div><button class=&quot;mini on&quot; role=&quot;switch&quot; aria-checked=&quot;true&quot; aria-label=&quot;my-wordpress-site&quot;></button></div>
+          <div class=&quot;row&quot;><div><b>filesystem</b><small data-on=&quot;node · connected&quot; data-off=&quot;node · off, settings kept&quot;>node · connected</small></div><button class=&quot;mini on&quot; role=&quot;switch&quot; aria-checked=&quot;true&quot; aria-label=&quot;filesystem&quot;></button></div>
+          <div class=&quot;row&quot;><div><b>github</b><small data-on=&quot;remote · connected&quot; data-off=&quot;remote · off, settings kept&quot;>remote · off, settings kept</small></div><button class=&quot;mini&quot; role=&quot;switch&quot; aria-checked=&quot;false&quot; aria-label=&quot;github&quot;></button></div>
+          <div class=&quot;row&quot;><div><b>old-test-server</b><small data-on=&quot;python · connected&quot; data-off=&quot;python · off, settings kept&quot;>python · off, settings kept</small></div><button class=&quot;mini&quot; role=&quot;switch&quot; aria-checked=&quot;false&quot; aria-label=&quot;old-test-server&quot;></button></div>
+          <p class=&quot;try-it&quot;>Go on, flip them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Watch it work (looping guide) -->
+  <section class=&quot;guide-sec&quot; id=&quot;watch&quot; aria-labelledby=&quot;watch-title&quot;>
+    <div class=&quot;wrap&quot;>
+      <p class=&quot;eyebrow&quot;>Watch it work</p>
+      <h2 id=&quot;watch-title&quot;>One server.<br>Every AI app.</h2>
+      <p class=&quot;lead&quot;>Set up your WordPress or GitHub server once, then switch it on for Claude, VS Code, Gemini, Codex and Cursor in one go. Nothing is saved until you review it.</p>
+      <div class=&quot;guide&quot;>
+        <ol class=&quot;guide-steps&quot; id=&quot;guide-steps&quot;>
+          <li data-step=&quot;0&quot;><b>Pick a server</b><span>Elementor, set up once</span></li>
+          <li data-step=&quot;1&quot;><b>Switch on every app</b><span>Click &quot;All on&quot;, or one at a time</span></li>
+          <li data-step=&quot;2&quot;><b>Review and save</b><span>Plain-English summary, backup first</span></li>
+          <li data-step=&quot;3&quot;><b>Connected everywhere</b><span>MCPyoyo restarts and checks</span></li>
+        </ol>
+        <div class=&quot;app-win&quot; id=&quot;guide&quot; aria-hidden=&quot;true&quot;>
+          <div class=&quot;win-bar&quot;><i></i><i></i><i></i><span>MCPyoyo</span></div>
+          <div class=&quot;win-body&quot;>
+            <div class=&quot;g-grid&quot;>
+              <div class=&quot;g-h g-name&quot;>Server</div><div class=&quot;g-h&quot;>Claude Desktop</div><div class=&quot;g-h&quot;>Claude Code</div><div class=&quot;g-h&quot;>VS Code</div><div class=&quot;g-h&quot;>Gemini CLI</div><div class=&quot;g-h&quot;>Codex</div><div class=&quot;g-h&quot;>Cursor</div><div class=&quot;g-h g-allh&quot;></div>
+              <div class=&quot;g-name&quot; data-row=&quot;elementor&quot;><b>Elementor</b><small>my-wordpress-site</small></div>
+              <span class=&quot;gsw on&quot; data-c=&quot;e0&quot;></span><span class=&quot;gsw&quot; data-c=&quot;e1&quot;></span><span class=&quot;gsw&quot; data-c=&quot;e2&quot;></span><span class=&quot;gsw&quot; data-c=&quot;e3&quot;></span><span class=&quot;gsw&quot; data-c=&quot;e4&quot;></span><span class=&quot;gsw&quot; data-c=&quot;e5&quot;></span><span class=&quot;g-all&quot; data-c=&quot;eall&quot;>All on</span>
+              <div class=&quot;g-name&quot;><b>GitHub</b><small>remote</small></div>
+              <span class=&quot;gsw&quot; data-c=&quot;g0&quot;></span><span class=&quot;gsw on&quot;></span><span class=&quot;gsw on&quot;></span><span class=&quot;gsw&quot;></span><span class=&quot;gsw on&quot;></span><span class=&quot;gsw on&quot;></span><span class=&quot;g-all&quot;>All on</span>
+              <div class=&quot;g-name&quot;><b>Filesystem</b><small>~/Projects</small></div>
+              <span class=&quot;gsw on&quot;></span><span class=&quot;gsw on&quot;></span><span class=&quot;gsw&quot;></span><span class=&quot;gsw on&quot;></span><span class=&quot;gsw&quot;></span><span class=&quot;gsw&quot;></span><span class=&quot;g-all&quot;>All on</span>
+            </div>
+            <div class=&quot;g-bar&quot; id=&quot;g-bar&quot;>
+              <span class=&quot;g-pill&quot; id=&quot;g-pill&quot;>5 changes not saved</span>
+              <span class=&quot;g-text&quot; id=&quot;g-text&quot;>Turn on Elementor in Claude Code, VS Code, Gemini CLI, Codex and Cursor</span>
+              <span class=&quot;g-btn&quot; data-c=&quot;save&quot; id=&quot;g-btn&quot;>Review and save</span>
+            </div>
+          </div>
+          <span class=&quot;g-cursor&quot; id=&quot;g-cursor&quot;></span>
         </div>
       </div>
     </div>
@@ -821,7 +963,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
         <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M5 12l5 5L20 7&quot;/></svg></div><h3>Test before you restart</h3><p>Starts the server, says hello and lists its tools, or shows the exact error.</p></div>
         <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M3 12a9 9 0 1 0 3-6.7L3 8&quot;/><path d=&quot;M3 3v5h5&quot;/></svg></div><h3>Backups, always</h3><p>A copy is saved before every change. Restore any version in one click.</p></div>
         <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M21 12a9 9 0 1 1-3-6.7&quot;/><path d=&quot;M21 4v5h-5&quot;/></svg></div><h3>Restart and confirm</h3><p>Restarts Claude Desktop properly and watches its logs until your server is connected.</p></div>
-        <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M3 7h18M3 12h18M3 17h12&quot;/></svg></div><h3>Five AI tools, one place</h3><p>Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI and Cursor, each in its own format.</p></div>
+        <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M3 7h18M3 12h18M3 17h12&quot;/></svg></div><h3>Six AI tools, one place</h3><p>Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor, each in its own format.</p></div>
         <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14&quot;/></svg></div><h3>Safe delete</h3><p>Removing a server shows which keys and app passwords to revoke, so nothing is left exposed.</p></div>
         <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;><circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;9&quot;/><path d=&quot;M12 7v5l3 2&quot;/></svg></div><h3>Logs in one click</h3><p>Read each server's Claude log without digging through hidden folders.</p></div>
       </div>
@@ -855,7 +997,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
           <h3>Free</h3>
           <div class=&quot;price&quot;>$0</div>
           <ul>
-            <li>Claude Desktop, Claude Code, VS Code · Copilot, Gemini CLI and Cursor</li>
+            <li>Claude Desktop, Claude Code, VS Code · Copilot, Gemini CLI, Codex and Cursor</li>
             <li>On/off switches, add from clipboard</li>
             <li>Password fields, test and logs</li>
             <li>Backups and one-click restore</li>
@@ -871,7 +1013,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
             <li>Profiles: switch whole sets of servers at once</li>
             <li>Menu bar quick toggle</li>
             <li>Copy servers between apps</li>
-            <li>More AI tools: Codex, Windsurf, Antigravity, Zed, Cline and more</li>
+            <li>More AI tools: Windsurf, Antigravity, Zed, Cline and more</li>
           </ul>
           <a class=&quot;btn btn-ghost&quot; href=&quot;mailto:hello@mcpyoyo.com?subject=Tell%20me%20when%20MCPyoyo%20Pro%20launches&quot;>Get notified</a>
         </div>
@@ -908,7 +1050,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
         </details>
         <details>
           <summary>Is there a Windows or Linux version?</summary>
-          <p>Yes, both are in beta: Windows 10/11 (64-bit and 32-bit) and Linux (AppImage and .deb). Claude Desktop isn't available for Linux, so there MCPyoyo manages Claude Code, VS Code, Gemini CLI and Cursor.</p>
+          <p>Yes, both are in beta: Windows 10/11 (64-bit and 32-bit) and Linux (AppImage and .deb). Claude Desktop isn't available for Linux, so there MCPyoyo manages Claude Code, VS Code, Gemini CLI, Codex and Cursor.</p>
         </details>
         <details>
           <summary>Is MCPyoyo made by Anthropic?</summary>
@@ -985,7 +1127,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       <div class=&quot;inst-card&quot;><span class=&quot;arch&quot;>.deb</span><b>Debian · Ubuntu</b><small>Installs with your package manager</small>
         <a class=&quot;btn btn-acid&quot; href=&quot;downloads/MCPyoyo-linux-amd64.deb&quot; download><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M12 4v11M7 10l5 5 5-5M5 20h14&quot;/></svg> Download .deb</a></div>
     </div>
-    <p class=&quot;inst-note&quot;>Claude Desktop isn't available for Linux; MCPyoyo manages Claude Code, VS Code, Gemini CLI and Cursor there.</p>
+    <p class=&quot;inst-note&quot;>Claude Desktop isn't available for Linux; MCPyoyo manages Claude Code, VS Code, Gemini CLI, Codex and Cursor there.</p>
   </div>
 
   <div class=&quot;inst-foot&quot;>
@@ -1070,6 +1212,111 @@ button.btn { cursor: pointer; font-family: var(--mono); }
   );
   dialog.querySelectorAll(&quot;[data-close-installer]&quot;).forEach((a) => a.addEventListener(&quot;click&quot;, () => dialog.close()));
   dialog.addEventListener(&quot;click&quot;, (e) => { if (e.target === dialog) dialog.close(); }); // click outside
+})();
+
+// Before/after: the &quot;After&quot; switches really flip.
+document.querySelectorAll(&quot;.panel.after .mini&quot;).forEach((b) =>
+  b.addEventListener(&quot;click&quot;, () => {
+    const on = !b.classList.contains(&quot;on&quot;);
+    b.classList.toggle(&quot;on&quot;, on);
+    b.setAttribute(&quot;aria-checked&quot;, String(on));
+    const small = b.parentElement.querySelector(&quot;small&quot;);
+    small.textContent = on ? small.dataset.on : small.dataset.off;
+  }),
+);
+
+// Gentle reveal of sections as they scroll in.
+(() => {
+  const els = document.querySelectorAll(&quot;main section:not(.hero) .wrap > *&quot;);
+  if (!(&quot;IntersectionObserver&quot; in window)) return;
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add(&quot;in&quot;); io.unobserve(e.target); }
+  }), { rootMargin: &quot;0px 0px -8% 0px&quot; });
+  els.forEach((el) => { el.classList.add(&quot;reveal&quot;); io.observe(el); });
+})();
+
+// &quot;Watch it work&quot;: a looping guide. A cursor picks Elementor, switches it on for every app,
+// reviews and saves, then shows &quot;connected everywhere&quot;. Pauses when off screen.
+(() => {
+  const win = document.getElementById(&quot;guide&quot;);
+  if (!win) return;
+  const q = (c) => win.querySelector(`[data-c=&quot;${c}&quot;]`);
+  const cursor = document.getElementById(&quot;g-cursor&quot;);
+  const bar = document.getElementById(&quot;g-bar&quot;);
+  const pill = document.getElementById(&quot;g-pill&quot;);
+  const text = document.getElementById(&quot;g-text&quot;);
+  const btn = document.getElementById(&quot;g-btn&quot;);
+  const row = win.querySelector('[data-row=&quot;elementor&quot;]');
+  const steps = [...document.querySelectorAll(&quot;#guide-steps li&quot;)];
+  const cells = [1, 2, 3, 4, 5].map((i) => q(&quot;e&quot; + i));
+  const reduced = matchMedia(&quot;(prefers-reduced-motion: reduce)&quot;).matches;
+  let visible = false;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.3 }).observe(win);
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const waitVisible = async () => { while (!visible) await sleep(300); };
+  const step = (n) => steps.forEach((li, i) => li.classList.toggle(&quot;now&quot;, i === n));
+  const moveTo = async (el, dx = 0.5, dy = 0.55) => {
+    const w = win.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    cursor.style.transform = `translate(${r.left - w.left + r.width * dx}px, ${r.top - w.top + r.height * dy}px)`;
+    await sleep(750);
+  };
+  const click = async () => {
+    cursor.classList.remove(&quot;click&quot;); void cursor.offsetWidth; cursor.classList.add(&quot;click&quot;);
+    await sleep(260);
+  };
+  const reset = () => {
+    cells.forEach((c) => c.classList.remove(&quot;on&quot;, &quot;pend&quot;));
+    row.classList.remove(&quot;pick&quot;);
+    bar.classList.remove(&quot;show&quot;, &quot;done&quot;);
+    pill.textContent = &quot;5 changes not saved&quot;;
+    text.textContent = &quot;Turn on Elementor in Claude Code, VS Code, Gemini CLI, Codex and Cursor&quot;;
+    btn.textContent = &quot;Review and save&quot;;
+  };
+  const finalState = () => {
+    cells.forEach((c) => c.classList.add(&quot;on&quot;));
+    bar.classList.add(&quot;show&quot;, &quot;done&quot;);
+    pill.textContent = &quot;Saved&quot;;
+    text.textContent = &quot;Connected in all 6 apps. Backup kept.&quot;;
+    btn.textContent = &quot;Undo&quot;;
+    steps.forEach((li) => li.classList.add(&quot;now&quot;));
+    cursor.style.display = &quot;none&quot;;
+  };
+  if (reduced) { finalState(); return; }
+
+  (async function loop() {
+    for (;;) {
+      await waitVisible();
+      reset();
+      step(0);
+      await moveTo(row, 0.3, 0.5); await click(); row.classList.add(&quot;pick&quot;); await sleep(900);
+
+      step(1);
+      const all = q(&quot;eall&quot;);
+      if (all.offsetParent) {
+        await moveTo(all); await click(); all.classList.add(&quot;press&quot;);
+        for (const c of cells) { c.classList.add(&quot;on&quot;, &quot;pend&quot;); await sleep(140); }
+        all.classList.remove(&quot;press&quot;);
+      } else {
+        for (const c of cells) { await moveTo(c); await click(); c.classList.add(&quot;on&quot;, &quot;pend&quot;); }
+      }
+      bar.classList.add(&quot;show&quot;);
+      await sleep(1300);
+
+      step(2);
+      await moveTo(btn); await click(); btn.classList.add(&quot;press&quot;); await sleep(150); btn.classList.remove(&quot;press&quot;);
+      cells.forEach((c) => c.classList.remove(&quot;pend&quot;));
+      pill.textContent = &quot;Saving…&quot;; text.textContent = &quot;Backup made. Restarting Claude Desktop…&quot;; btn.textContent = &quot;Working&quot;;
+      await sleep(1400);
+
+      step(3);
+      bar.classList.add(&quot;done&quot;);
+      pill.textContent = &quot;Saved&quot;; text.textContent = &quot;Connected in all 6 apps. Backup kept.&quot;; btn.textContent = &quot;Undo&quot;;
+      await moveTo(win.querySelector(&quot;.win-bar&quot;), 0.92, 0.5);
+      await sleep(2800);
+    }
+  })();
 })();
 
 </script>
@@ -1083,12 +1330,12 @@ button.btn { cursor: pointer; font-family: var(--mono); }
   <meta charset=&quot;utf-8&quot;>
   <meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;>
   <title>MCPyoyo: switch MCP servers on and off, no JSON required</title>
-  <meta name=&quot;description&quot; content=&quot;MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI and Cursor. For macOS, Windows and Linux. No JSON editing.&quot;>
+  <meta name=&quot;description&quot; content=&quot;MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor. For macOS, Windows and Linux. No JSON editing.&quot;>
   <link rel=&quot;canonical&quot; href=&quot;https://mcpyoyo.com/&quot;>
   <meta name=&quot;theme-color&quot; content=&quot;#C15334&quot;>
-  <link rel=&quot;icon&quot; href=&quot;data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIuMCA1MTIuMCIgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiPjx0aXRsZT5NQ1B5b3lvPC90aXRsZT48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iI0MxNTMzNCIvPjxyZWN0IHg9IjEwNC44MDAwMDAwMDAwMDAwMSIgeT0iMTgxLjYiIHdpZHRoPSIzMDIuNCIgaGVpZ2h0PSIxNDguOCIgcng9Ijc0LjQiIGZpbGw9IiM5QzNGMjUiIHN0cm9rZT0iI0YyRThEQyIgc3Ryb2tlLXdpZHRoPSI1NiIvPjxjaXJjbGUgY3g9IjMzMi43OTk5OTk5OTk5OTk5NSIgY3k9IjI1NiIgcj0iMzEuMDQwMDAwMDAwMDAwMDA2IiBmaWxsPSIjQjZGRjJFIi8+PC9zdmc+Cg==&quot; type=&quot;image/svg+xml&quot;>
-  <link rel=&quot;icon&quot; href=&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAC6UlEQVR4nNWXT0iTYRzHv49ORU0miB4i1EsdNtRJTuxQ89AhumRNoYOh5cE82EGKTlnYpejPISO7lEUGQQrrFhS0BZG4QzrZDhWk0iEUYcN/pNOn7/O+bLg/udncRh949/6+73N4vr/f89v7PK9AFC57Y4fEVgsHmgGU8toL/BJwCuQ4bGMTz6nDCF4an9qslqDEMKS0UKYPISbzDbmnj7wanwHRDGiTb8kPDEt5ZQJ/fp6hXpnQDLharV/Snnk0rIRt1F0vXK0NNyBxnY8yjsgR54XLbv0ByGpkA4E3NNAgGWYLf7YN4P8wkFtYjMIDVdh30ESVmOVvPqz9nMXm2grVzuxoIL+sHJXtPSg5lNzE0Sx99WFuZAjriwtU8fmrAWOdlZNfhKGomOrfCa6u0MRjBKbcVLHENaBKbhp4kPLkIZQJX/+luEsS10DluR6UNdkY6XhHX2Le58GC10OVmHJzLcyt7agw1VDpLI67MPdiiFEkcQ3U3HkSzn7G9R4Tj+4xSkzRCQNKOg0I/pLw31rH0e7bYROqCtNXuhhFEmNANZ55YJCRzsTQfcw43zFKzH5nIX91Vt9uosJzEpaObiodb39vTEOm1UDpuA2NPX1UOp7LXTF9EGNAUXv3KRuxiBEwz3V3DlxllJjQEmx8lwg8XMfhM32oth3nCDjxKg1cYBRJXAPRTahMeEdHsOCbpkpMOde9wsRGbGun0tlVE6q/ofnmIO96FVJFZe+91st7ZPkVcQ0o1IuoipVI1YSafJaZ7+pFFEI1pFqOkiT3gGiWuCeoskd3/nZ2NBBCLYm2GSW5JyxzD9iTzSgTZN+A097g59HYyDjjMPOAOhU7GJ2izjzqUPqxzdopt+QwZcbRjuW8w2m3TgrIOoYZQ0JMNY+5LZqBz2ebqn9vBCcpjJRpRwKBgjyDJfxpptBNbDrSXQmVeUFebouaHCRsIITWE1K2SIlmDhr5KGVUxkLw81wIx7HX7mfYxh8TpzjmryhotAAAAABJRU5ErkJggg==&quot; sizes=&quot;32x32&quot; type=&quot;image/png&quot;>
-  <link rel=&quot;apple-touch-icon&quot; href=&quot;data:image/png;base64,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&quot;>
+  <link rel=&quot;icon&quot; href=&quot;data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIuMCA1MTIuMCIgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiPjx0aXRsZT5NQ1B5b3lvPC90aXRsZT48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iI0MxNTMzNCIvPjxyZWN0IHg9IjEyMi40IiB5PSIxMTkuODM5OTk5OTk5OTk5OTciIHdpZHRoPSIyNjcuMiIgaGVpZ2h0PSI5OC4yNDAwMDAwMDAwMDAwMSIgcng9IjQ5LjEyMDAwMDAwMDAwMDAwNSIgZmlsbD0iIzlDM0YyNSIgc3Ryb2tlPSIjRjJFOERDIiBzdHJva2Utd2lkdGg9IjQwIi8+PGNpcmNsZSBjeD0iMzQwLjQ4IiBjeT0iMTY4Ljk1OTk5OTk5OTk5OTk4IiByPSIxNy44NTYwMDAwMDAwMDAwMDUiIGZpbGw9IiNCNkZGMkUiLz48cmVjdCB4PSIxMjIuNCIgeT0iMjkzLjkxOTk5OTk5OTk5OTk2IiB3aWR0aD0iMjY3LjIiIGhlaWdodD0iOTguMjQwMDAwMDAwMDAwMDEiIHJ4PSI0OS4xMjAwMDAwMDAwMDAwMDUiIGZpbGw9IiM5QzNGMjUiIHN0cm9rZT0iI0YyRThEQyIgc3Ryb2tlLXdpZHRoPSI0MCIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTcxLjUyIiBjeT0iMzQzLjAzOTk5OTk5OTk5OTk2IiByPSIxNy44NTYwMDAwMDAwMDAwMDUiIGZpbGw9IiNGMkU4REMiLz48L3N2Zz4K&quot; type=&quot;image/svg+xml&quot;>
+  <link rel=&quot;icon&quot; href=&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADs0lEQVR4nM2XfWyTRRzHv7e+jG6GdasjzG2uqIu6xKzoHmVi7IREA/NlZiX6h4r+hxGNiTGLAYWgizEmxhiM+8Nk4ktitCTTMExMcKtmMuiADcKALMAGGyOUbS1hK4xtx/c6aBbaa8tLC5/krt/fPWnue3e/3+V5BK7BV//4aomZOj6oAWBnuxUEJdAukNXi3rp7C+Mogi1CxyrDNSXRDCldDNOHEN1Ws+nl6l87+0EiBiKTz8g2SjtbJghaLebFykTEgM9j7Ev7yq+FO+H2+hcLn6dqIyQ2cCjjiCzxlvDVG8cB6cTtQOAPGqiSlFqsjkIUPOHGXeUVjFLnfF8vRnf5MDkSYKQlmNBAXqWBe19bA3NOLqPrZ2piHCd+bkKox88oPloDJlsuKjZ9E508OHAMk+PjVKmxoOIR9rMmej95D9Ph+P/VGih8ZiVKPG9QAW2bGhA4uJ8qOZYHsmB1ZcF+5jEsfWcjFAM/fYfRTh9VLFoDC2s9KFrpoQJ+e2UF+9RwfJ2NbBoYXT+JF9/dxhFgeLsXp1u9VLFoDczdgb8b1iLYf5QqOfOeMkUa/izBsxu+5Qgw6P0RgbbtVLFoDajsf+ijL5gLOYyAIf//NHGMKjl2530oNp6kAs9+Aoc/b9BWg9aAomCJG2Wvv0114yQ6f0VCAwpbiZPHsQI5/LWVlHEkOeHBAUwM9nPb/6LuRyKSGkg3d74B2z2lKFxWC0t+AWxFpRxJTnj4JC6NjSLwTyvCp05yRE9CA/mPVqP4SineKEMswbG9O6niozVgzXfg/rXrWIY2RsDp7j0IDQ1QJSevuAx3P/gwzCzh6XAYRzc3YnJshE9i0RpwLF2OIt6Gio6vGrFo2XM41dWJ4S79auYyv9QJ97pGKt6EvAVHOnZQxaI1sGD582y1VEDX95tR/cHHCPQewH+fNnAkNV5o+oU9cGZHK9s2qli0BubuwN7mJtgKHAgc2o9QirfhQpcBY837VInzQGtAnV/5h5/BNG82B84eOcQ+dVQOKKYvhNH35XpM8UqOh9aAYn5FJatgddTE9aImH/JuwbneHkbxEe31VUHBxKWOi6oGO8sxd1E5o9QZP96HILddl/0Krjyk3opbqF5inHnUS+m/q4w35YxsZphxIq/l/EV7vdEtICspM4aE6KnZ6ndFDOx8dYnz4qWpbgZ5DNOOBELZFrMr+mmmmDUx3ZLunVArz7aY6tTkIFEDV4nkhJR1UqKGD/M4dNOoFQvBz3MhWp7+3f8D5nAZIMli5kNjv5AAAAAASUVORK5CYII=&quot; sizes=&quot;32x32&quot; type=&quot;image/png&quot;>
+  <link rel=&quot;apple-touch-icon&quot; href=&quot;data:image/png;base64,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&quot;>
   <meta property=&quot;og:type&quot; content=&quot;website&quot;>
   <meta property=&quot;og:title&quot; content=&quot;MCPyoyo: switch MCP servers on and off&quot;>
   <meta property=&quot;og:description&quot; content=&quot;Turn MCP servers on and off for Claude Desktop, Claude Code, Cursor and VS Code. No JSON required.&quot;>
@@ -1209,10 +1456,13 @@ section { padding: 104px 0; }
 .row:last-child { border-bottom: 0; }
 .row b { font: 700 15px var(--mono); }
 .row small { display: block; font: 400 12px var(--mono); color: var(--muted); }
-.mini { margin-left: auto; width: 50px; height: 28px; border-radius: 99px; border: 2.5px solid var(--off); position: relative; flex: none; }
-.mini::after { content: &quot;&quot;; position: absolute; top: 4px; left: 4px; width: 15px; height: 15px; border-radius: 50%; border: 2.5px solid var(--off); }
+.mini { margin-left: auto; width: 52px; height: 30px; border-radius: 99px; border: 2.5px solid var(--off); background: transparent; position: relative; flex: none; padding: 0; cursor: pointer; transition: border-color .2s; }
+.mini::after { content: &quot;&quot;; position: absolute; top: 50%; left: 2px; width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid var(--off); transform: translate(0, -50%); transition: transform .25s cubic-bezier(.2, .9, .3, 1.2), background .2s, border-color .2s; }
 .mini.on { border-color: var(--clay); }
-.mini.on::after { left: 25px; background: var(--clay); border-color: var(--clay); }
+.mini.on::after { transform: translate(22px, -50%); background: var(--clay); border-color: var(--clay); }
+.mini:hover { border-color: var(--clay); }
+.row small { transition: color .2s; }
+.try-it { font: 400 12px var(--mono); color: var(--muted); margin-top: 14px; }
 @media (max-width: 820px) { .compare { grid-template-columns: 1fr; } }
 
 /* Steps */
@@ -1343,6 +1593,55 @@ button.btn { cursor: pointer; font-family: var(--mono); }
 @media (max-width: 600px) { .installer { padding: 24px 18px; } .inst-cards { grid-template-columns: 1fr; } .inst-foot { margin: 22px -18px -24px; padding: 12px 18px; } .installer h2 { font-size: 28px; padding-right: 48px; } .inst-tabs [role=&quot;tab&quot;] { font-size: 13px; gap: 6px; } }
 .soon .plat { padding-right: 52px; }
 
+/* Watch it work: looping guide */
+.guide { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 28px; margin-top: 48px; align-items: center; }
+.guide-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: g; }
+.guide-steps li { counter-increment: g; display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 12px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: #FFFFFF; transition: background .3s, border-color .3s, transform .3s; }
+.guide-steps li::before { content: counter(g); grid-row: span 2; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--mono); background: var(--bone-2); color: var(--ink); transition: background .3s, color .3s; }
+.guide-steps b { font: 800 17px/1.2 var(--display); }
+.guide-steps span { font: 400 12.5px/1.4 var(--mono); color: var(--muted); }
+.guide-steps li.now { background: var(--ink); border-color: var(--ink); color: var(--bone); transform: translateX(6px); }
+.guide-steps li.now::before { background: var(--acid); color: var(--ink); }
+.guide-steps li.now span { color: #CFC4B7; }
+.app-win { position: relative; background: #FFFFFF; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.win-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: var(--bone-2); font: 700 12px var(--mono); }
+.win-bar i { width: 10px; height: 10px; border-radius: 50%; background: #D3C4B1; }
+.win-bar span { margin-left: 8px; }
+.win-body { padding: 8px 16px 16px; }
+.g-grid { display: grid; grid-template-columns: minmax(110px, 1.6fr) repeat(6, minmax(0, 1fr)) 58px; align-items: center; justify-items: center; }
+.g-grid > * { padding: 10px 2px; }
+.g-h { font: 400 11px/1.25 var(--mono); color: var(--muted); text-align: center; }
+.g-name { justify-self: start; text-align: left; border-radius: 10px; transition: background .3s; padding-left: 8px; padding-right: 8px; }
+.g-name b { font: 700 14px var(--mono); display: block; }
+.g-name small { font: 400 11px/1.3 var(--mono); color: var(--muted); display: block; }
+.g-name.pick { background: var(--bone); }
+.gsw { width: 40px; height: 24px; border-radius: 99px; border: 2px solid var(--off); position: relative; transition: border-color .2s, box-shadow .2s; padding: 0; box-sizing: border-box; }
+.gsw::after { content: &quot;&quot;; position: absolute; top: 50%; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--off); transform: translate(0, -50%); transition: transform .25s cubic-bezier(.2, .9, .3, 1.2), background .2s; }
+.gsw.on { border-color: var(--clay); }
+.gsw.on::after { transform: translate(16px, -50%); background: var(--clay); }
+.gsw.pend { box-shadow: 0 0 0 3px rgba(182, 255, 46, .6); }
+.g-all { font: 700 10.5px var(--mono); border: 1.5px solid var(--line); border-radius: 99px; padding: 4px 8px !important; white-space: nowrap; transition: background .2s; }
+.g-all.press { background: var(--acid); border-color: var(--acid); }
+.g-bar { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--bone); opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s, background .3s; }
+.g-bar.show { opacity: 1; transform: none; }
+.g-bar.done { background: var(--ink); color: var(--bone); }
+.g-pill { font: 700 11px var(--mono); background: var(--acid); color: var(--ink); padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+.g-text { flex: 1; font: 400 12.5px/1.4 var(--mono); min-width: 0; }
+.g-btn { font: 700 12px var(--mono); background: var(--ink); color: var(--bone); padding: 8px 12px; border-radius: 99px; white-space: nowrap; transition: transform .15s; }
+.g-bar.done .g-btn { background: var(--acid); color: var(--ink); }
+.g-btn.press { transform: scale(.94); }
+.g-cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; pointer-events: none; transition: transform .7s cubic-bezier(.45, 0, .25, 1); z-index: 2;
+  background: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 9-7 1.5L8.5 20z' fill='%231A1814' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E&quot;) no-repeat center / contain; }
+.g-cursor.click::before { content: &quot;&quot;; position: absolute; left: -9px; top: -9px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--clay); animation: ping .45s ease-out forwards; }
+@keyframes ping { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+@media (max-width: 900px) { .guide { grid-template-columns: minmax(0, 1fr); } .guide-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .guide-steps li.now { transform: none; } }
+@media (max-width: 600px) { .guide-steps { grid-template-columns: 1fr; } .g-grid { grid-template-columns: minmax(72px, 1.1fr) repeat(6, minmax(0, 1fr)); } .g-grid .g-all, .g-grid .g-allh { display: none; } .g-name small { font-size: 10px; } .gsw { width: 28px; height: 18px; } .gsw::after { width: 10px; height: 10px; left: 2px; } .gsw.on::after { transform: translate(10px, -50%); } .g-h { font-size: 9.5px; } .g-name b { font-size: 12px; } .g-bar { flex-wrap: wrap; } .win-body { padding: 4px 8px 12px; } }
+
+/* Gentle reveal on scroll */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
+
 </style>
   <script type=&quot;application/ld+json&quot;>
   {&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;SoftwareApplication&quot;,&quot;name&quot;:&quot;MCPyoyo&quot;,&quot;operatingSystem&quot;:&quot;macOS 11+, Windows 10/11, Linux&quot;,&quot;applicationCategory&quot;:&quot;DeveloperApplication&quot;,&quot;description&quot;:&quot;Switch MCP servers on and off for Claude Desktop, Claude Code, Cursor and VS Code without editing JSON.&quot;,&quot;offers&quot;:{&quot;@type&quot;:&quot;Offer&quot;,&quot;price&quot;:&quot;0&quot;,&quot;priceCurrency&quot;:&quot;USD&quot;},&quot;url&quot;:&quot;https://mcpyoyo.com/&quot;}
@@ -1371,7 +1670,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       <div class=&quot;hero-card&quot;>
         <div>
           <h1 id=&quot;hero-title&quot;>Flip MCP<br>servers.<span class=&quot;acid&quot;>Skip the JSON.</span></h1>
-          <p class=&quot;sub&quot;>MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI and Cursor. Copy a setup, allow it, done. No config files, no terminal.</p>
+          <p class=&quot;sub&quot;>MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor. Copy a setup, allow it, done. No config files, no terminal.</p>
           <div class=&quot;ctas&quot; id=&quot;download&quot;>
             <button class=&quot;btn btn-acid&quot; type=&quot;button&quot; data-open-installer>
               <svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M12 4v11M7 10l5 5 5-5M5 20h14&quot;/></svg>
@@ -1423,13 +1722,13 @@ button.btn { cursor: pointer; font-family: var(--mono); }
             <li class=&quot;plat&quot;><b>Claude Code</b><small>Anthropic · all 3 scopes</small></li>
             <li class=&quot;plat&quot;><b>VS Code · Copilot</b><small>GitHub Copilot Chat</small></li>
             <li class=&quot;plat&quot;><b>Gemini CLI</b><small>Google</small></li>
+            <li class=&quot;plat&quot;><b>Codex · app + CLI</b><small>OpenAI · IDE extension too</small></li>
             <li class=&quot;plat&quot;><b>Cursor</b><small>Anysphere</small></li>
           </ul>
         </div>
         <div class=&quot;plat-group soon&quot;>
           <h3><span class=&quot;dot&quot; aria-hidden=&quot;true&quot;></span>Coming soon in Pro</h3>
           <ul class=&quot;plat-list&quot;>
-            <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Codex</b><small>OpenAI</small><span class=&quot;pro&quot;>Pro</span></li>
             <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Windsurf</b><small>Devin Desktop</small><span class=&quot;pro&quot;>Pro</span></li>
             <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Antigravity</b><small>Google</small><span class=&quot;pro&quot;>Pro</span></li>
             <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Copilot CLI</b><small>GitHub</small><span class=&quot;pro&quot;>Pro</span></li>
@@ -1472,10 +1771,48 @@ button.btn { cursor: pointer; font-family: var(--mono); }
         </div>
         <div class=&quot;panel after&quot;>
           <h3>After: MCPyoyo</h3>
-          <div class=&quot;row&quot;><div><b>my-wordpress-site</b><small>remote · connected</small></div><span class=&quot;mini on&quot; aria-label=&quot;on&quot;></span></div>
-          <div class=&quot;row&quot;><div><b>filesystem</b><small>node · on</small></div><span class=&quot;mini on&quot; aria-label=&quot;on&quot;></span></div>
-          <div class=&quot;row&quot;><div><b>github</b><small>node · off, settings kept</small></div><span class=&quot;mini&quot; aria-label=&quot;off&quot;></span></div>
-          <div class=&quot;row&quot;><div><b>old-test-server</b><small>python · off</small></div><span class=&quot;mini&quot; aria-label=&quot;off&quot;></span></div>
+          <div class=&quot;row&quot;><div><b>my-wordpress-site</b><small data-on=&quot;remote · connected&quot; data-off=&quot;remote · off, settings kept&quot;>remote · connected</small></div><button class=&quot;mini on&quot; role=&quot;switch&quot; aria-checked=&quot;true&quot; aria-label=&quot;my-wordpress-site&quot;></button></div>
+          <div class=&quot;row&quot;><div><b>filesystem</b><small data-on=&quot;node · connected&quot; data-off=&quot;node · off, settings kept&quot;>node · connected</small></div><button class=&quot;mini on&quot; role=&quot;switch&quot; aria-checked=&quot;true&quot; aria-label=&quot;filesystem&quot;></button></div>
+          <div class=&quot;row&quot;><div><b>github</b><small data-on=&quot;remote · connected&quot; data-off=&quot;remote · off, settings kept&quot;>remote · off, settings kept</small></div><button class=&quot;mini&quot; role=&quot;switch&quot; aria-checked=&quot;false&quot; aria-label=&quot;github&quot;></button></div>
+          <div class=&quot;row&quot;><div><b>old-test-server</b><small data-on=&quot;python · connected&quot; data-off=&quot;python · off, settings kept&quot;>python · off, settings kept</small></div><button class=&quot;mini&quot; role=&quot;switch&quot; aria-checked=&quot;false&quot; aria-label=&quot;old-test-server&quot;></button></div>
+          <p class=&quot;try-it&quot;>Go on, flip them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Watch it work (looping guide) -->
+  <section class=&quot;guide-sec&quot; id=&quot;watch&quot; aria-labelledby=&quot;watch-title&quot;>
+    <div class=&quot;wrap&quot;>
+      <p class=&quot;eyebrow&quot;>Watch it work</p>
+      <h2 id=&quot;watch-title&quot;>One server.<br>Every AI app.</h2>
+      <p class=&quot;lead&quot;>Set up your WordPress or GitHub server once, then switch it on for Claude, VS Code, Gemini, Codex and Cursor in one go. Nothing is saved until you review it.</p>
+      <div class=&quot;guide&quot;>
+        <ol class=&quot;guide-steps&quot; id=&quot;guide-steps&quot;>
+          <li data-step=&quot;0&quot;><b>Pick a server</b><span>Elementor, set up once</span></li>
+          <li data-step=&quot;1&quot;><b>Switch on every app</b><span>Click &quot;All on&quot;, or one at a time</span></li>
+          <li data-step=&quot;2&quot;><b>Review and save</b><span>Plain-English summary, backup first</span></li>
+          <li data-step=&quot;3&quot;><b>Connected everywhere</b><span>MCPyoyo restarts and checks</span></li>
+        </ol>
+        <div class=&quot;app-win&quot; id=&quot;guide&quot; aria-hidden=&quot;true&quot;>
+          <div class=&quot;win-bar&quot;><i></i><i></i><i></i><span>MCPyoyo</span></div>
+          <div class=&quot;win-body&quot;>
+            <div class=&quot;g-grid&quot;>
+              <div class=&quot;g-h g-name&quot;>Server</div><div class=&quot;g-h&quot;>Claude Desktop</div><div class=&quot;g-h&quot;>Claude Code</div><div class=&quot;g-h&quot;>VS Code</div><div class=&quot;g-h&quot;>Gemini CLI</div><div class=&quot;g-h&quot;>Codex</div><div class=&quot;g-h&quot;>Cursor</div><div class=&quot;g-h g-allh&quot;></div>
+              <div class=&quot;g-name&quot; data-row=&quot;elementor&quot;><b>Elementor</b><small>my-wordpress-site</small></div>
+              <span class=&quot;gsw on&quot; data-c=&quot;e0&quot;></span><span class=&quot;gsw&quot; data-c=&quot;e1&quot;></span><span class=&quot;gsw&quot; data-c=&quot;e2&quot;></span><span class=&quot;gsw&quot; data-c=&quot;e3&quot;></span><span class=&quot;gsw&quot; data-c=&quot;e4&quot;></span><span class=&quot;gsw&quot; data-c=&quot;e5&quot;></span><span class=&quot;g-all&quot; data-c=&quot;eall&quot;>All on</span>
+              <div class=&quot;g-name&quot;><b>GitHub</b><small>remote</small></div>
+              <span class=&quot;gsw&quot; data-c=&quot;g0&quot;></span><span class=&quot;gsw on&quot;></span><span class=&quot;gsw on&quot;></span><span class=&quot;gsw&quot;></span><span class=&quot;gsw on&quot;></span><span class=&quot;gsw on&quot;></span><span class=&quot;g-all&quot;>All on</span>
+              <div class=&quot;g-name&quot;><b>Filesystem</b><small>~/Projects</small></div>
+              <span class=&quot;gsw on&quot;></span><span class=&quot;gsw on&quot;></span><span class=&quot;gsw&quot;></span><span class=&quot;gsw on&quot;></span><span class=&quot;gsw&quot;></span><span class=&quot;gsw&quot;></span><span class=&quot;g-all&quot;>All on</span>
+            </div>
+            <div class=&quot;g-bar&quot; id=&quot;g-bar&quot;>
+              <span class=&quot;g-pill&quot; id=&quot;g-pill&quot;>5 changes not saved</span>
+              <span class=&quot;g-text&quot; id=&quot;g-text&quot;>Turn on Elementor in Claude Code, VS Code, Gemini CLI, Codex and Cursor</span>
+              <span class=&quot;g-btn&quot; data-c=&quot;save&quot; id=&quot;g-btn&quot;>Review and save</span>
+            </div>
+          </div>
+          <span class=&quot;g-cursor&quot; id=&quot;g-cursor&quot;></span>
         </div>
       </div>
     </div>
@@ -1507,7 +1844,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
         <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M5 12l5 5L20 7&quot;/></svg></div><h3>Test before you restart</h3><p>Starts the server, says hello and lists its tools, or shows the exact error.</p></div>
         <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M3 12a9 9 0 1 0 3-6.7L3 8&quot;/><path d=&quot;M3 3v5h5&quot;/></svg></div><h3>Backups, always</h3><p>A copy is saved before every change. Restore any version in one click.</p></div>
         <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M21 12a9 9 0 1 1-3-6.7&quot;/><path d=&quot;M21 4v5h-5&quot;/></svg></div><h3>Restart and confirm</h3><p>Restarts Claude Desktop properly and watches its logs until your server is connected.</p></div>
-        <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M3 7h18M3 12h18M3 17h12&quot;/></svg></div><h3>Five AI tools, one place</h3><p>Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI and Cursor, each in its own format.</p></div>
+        <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M3 7h18M3 12h18M3 17h12&quot;/></svg></div><h3>Six AI tools, one place</h3><p>Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor, each in its own format.</p></div>
         <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14&quot;/></svg></div><h3>Safe delete</h3><p>Removing a server shows which keys and app passwords to revoke, so nothing is left exposed.</p></div>
         <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;><circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;9&quot;/><path d=&quot;M12 7v5l3 2&quot;/></svg></div><h3>Logs in one click</h3><p>Read each server's Claude log without digging through hidden folders.</p></div>
       </div>
@@ -1541,7 +1878,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
           <h3>Free</h3>
           <div class=&quot;price&quot;>$0</div>
           <ul>
-            <li>Claude Desktop, Claude Code, VS Code · Copilot, Gemini CLI and Cursor</li>
+            <li>Claude Desktop, Claude Code, VS Code · Copilot, Gemini CLI, Codex and Cursor</li>
             <li>On/off switches, add from clipboard</li>
             <li>Password fields, test and logs</li>
             <li>Backups and one-click restore</li>
@@ -1557,7 +1894,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
             <li>Profiles: switch whole sets of servers at once</li>
             <li>Menu bar quick toggle</li>
             <li>Copy servers between apps</li>
-            <li>More AI tools: Codex, Windsurf, Antigravity, Zed, Cline and more</li>
+            <li>More AI tools: Windsurf, Antigravity, Zed, Cline and more</li>
           </ul>
           <a class=&quot;btn btn-ghost&quot; href=&quot;mailto:hello@mcpyoyo.com?subject=Tell%20me%20when%20MCPyoyo%20Pro%20launches&quot;>Get notified</a>
         </div>
@@ -1594,7 +1931,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
         </details>
         <details>
           <summary>Is there a Windows or Linux version?</summary>
-          <p>Yes, both are in beta: Windows 10/11 (64-bit and 32-bit) and Linux (AppImage and .deb). Claude Desktop isn't available for Linux, so there MCPyoyo manages Claude Code, VS Code, Gemini CLI and Cursor.</p>
+          <p>Yes, both are in beta: Windows 10/11 (64-bit and 32-bit) and Linux (AppImage and .deb). Claude Desktop isn't available for Linux, so there MCPyoyo manages Claude Code, VS Code, Gemini CLI, Codex and Cursor.</p>
         </details>
         <details>
           <summary>Is MCPyoyo made by Anthropic?</summary>
@@ -1671,7 +2008,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       <div class=&quot;inst-card&quot;><span class=&quot;arch&quot;>.deb</span><b>Debian · Ubuntu</b><small>Installs with your package manager</small>
         <a class=&quot;btn btn-acid&quot; href=&quot;downloads/MCPyoyo-linux-amd64.deb&quot; download><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M12 4v11M7 10l5 5 5-5M5 20h14&quot;/></svg> Download .deb</a></div>
     </div>
-    <p class=&quot;inst-note&quot;>Claude Desktop isn't available for Linux; MCPyoyo manages Claude Code, VS Code, Gemini CLI and Cursor there.</p>
+    <p class=&quot;inst-note&quot;>Claude Desktop isn't available for Linux; MCPyoyo manages Claude Code, VS Code, Gemini CLI, Codex and Cursor there.</p>
   </div>
 
   <div class=&quot;inst-foot&quot;>
@@ -1756,6 +2093,111 @@ button.btn { cursor: pointer; font-family: var(--mono); }
   );
   dialog.querySelectorAll(&quot;[data-close-installer]&quot;).forEach((a) => a.addEventListener(&quot;click&quot;, () => dialog.close()));
   dialog.addEventListener(&quot;click&quot;, (e) => { if (e.target === dialog) dialog.close(); }); // click outside
+})();
+
+// Before/after: the &quot;After&quot; switches really flip.
+document.querySelectorAll(&quot;.panel.after .mini&quot;).forEach((b) =>
+  b.addEventListener(&quot;click&quot;, () => {
+    const on = !b.classList.contains(&quot;on&quot;);
+    b.classList.toggle(&quot;on&quot;, on);
+    b.setAttribute(&quot;aria-checked&quot;, String(on));
+    const small = b.parentElement.querySelector(&quot;small&quot;);
+    small.textContent = on ? small.dataset.on : small.dataset.off;
+  }),
+);
+
+// Gentle reveal of sections as they scroll in.
+(() => {
+  const els = document.querySelectorAll(&quot;main section:not(.hero) .wrap > *&quot;);
+  if (!(&quot;IntersectionObserver&quot; in window)) return;
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add(&quot;in&quot;); io.unobserve(e.target); }
+  }), { rootMargin: &quot;0px 0px -8% 0px&quot; });
+  els.forEach((el) => { el.classList.add(&quot;reveal&quot;); io.observe(el); });
+})();
+
+// &quot;Watch it work&quot;: a looping guide. A cursor picks Elementor, switches it on for every app,
+// reviews and saves, then shows &quot;connected everywhere&quot;. Pauses when off screen.
+(() => {
+  const win = document.getElementById(&quot;guide&quot;);
+  if (!win) return;
+  const q = (c) => win.querySelector(`[data-c=&quot;${c}&quot;]`);
+  const cursor = document.getElementById(&quot;g-cursor&quot;);
+  const bar = document.getElementById(&quot;g-bar&quot;);
+  const pill = document.getElementById(&quot;g-pill&quot;);
+  const text = document.getElementById(&quot;g-text&quot;);
+  const btn = document.getElementById(&quot;g-btn&quot;);
+  const row = win.querySelector('[data-row=&quot;elementor&quot;]');
+  const steps = [...document.querySelectorAll(&quot;#guide-steps li&quot;)];
+  const cells = [1, 2, 3, 4, 5].map((i) => q(&quot;e&quot; + i));
+  const reduced = matchMedia(&quot;(prefers-reduced-motion: reduce)&quot;).matches;
+  let visible = false;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.3 }).observe(win);
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const waitVisible = async () => { while (!visible) await sleep(300); };
+  const step = (n) => steps.forEach((li, i) => li.classList.toggle(&quot;now&quot;, i === n));
+  const moveTo = async (el, dx = 0.5, dy = 0.55) => {
+    const w = win.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    cursor.style.transform = `translate(${r.left - w.left + r.width * dx}px, ${r.top - w.top + r.height * dy}px)`;
+    await sleep(750);
+  };
+  const click = async () => {
+    cursor.classList.remove(&quot;click&quot;); void cursor.offsetWidth; cursor.classList.add(&quot;click&quot;);
+    await sleep(260);
+  };
+  const reset = () => {
+    cells.forEach((c) => c.classList.remove(&quot;on&quot;, &quot;pend&quot;));
+    row.classList.remove(&quot;pick&quot;);
+    bar.classList.remove(&quot;show&quot;, &quot;done&quot;);
+    pill.textContent = &quot;5 changes not saved&quot;;
+    text.textContent = &quot;Turn on Elementor in Claude Code, VS Code, Gemini CLI, Codex and Cursor&quot;;
+    btn.textContent = &quot;Review and save&quot;;
+  };
+  const finalState = () => {
+    cells.forEach((c) => c.classList.add(&quot;on&quot;));
+    bar.classList.add(&quot;show&quot;, &quot;done&quot;);
+    pill.textContent = &quot;Saved&quot;;
+    text.textContent = &quot;Connected in all 6 apps. Backup kept.&quot;;
+    btn.textContent = &quot;Undo&quot;;
+    steps.forEach((li) => li.classList.add(&quot;now&quot;));
+    cursor.style.display = &quot;none&quot;;
+  };
+  if (reduced) { finalState(); return; }
+
+  (async function loop() {
+    for (;;) {
+      await waitVisible();
+      reset();
+      step(0);
+      await moveTo(row, 0.3, 0.5); await click(); row.classList.add(&quot;pick&quot;); await sleep(900);
+
+      step(1);
+      const all = q(&quot;eall&quot;);
+      if (all.offsetParent) {
+        await moveTo(all); await click(); all.classList.add(&quot;press&quot;);
+        for (const c of cells) { c.classList.add(&quot;on&quot;, &quot;pend&quot;); await sleep(140); }
+        all.classList.remove(&quot;press&quot;);
+      } else {
+        for (const c of cells) { await moveTo(c); await click(); c.classList.add(&quot;on&quot;, &quot;pend&quot;); }
+      }
+      bar.classList.add(&quot;show&quot;);
+      await sleep(1300);
+
+      step(2);
+      await moveTo(btn); await click(); btn.classList.add(&quot;press&quot;); await sleep(150); btn.classList.remove(&quot;press&quot;);
+      cells.forEach((c) => c.classList.remove(&quot;pend&quot;));
+      pill.textContent = &quot;Saving…&quot;; text.textContent = &quot;Backup made. Restarting Claude Desktop…&quot;; btn.textContent = &quot;Working&quot;;
+      await sleep(1400);
+
+      step(3);
+      bar.classList.add(&quot;done&quot;);
+      pill.textContent = &quot;Saved&quot;; text.textContent = &quot;Connected in all 6 apps. Backup kept.&quot;; btn.textContent = &quot;Undo&quot;;
+      await moveTo(win.querySelector(&quot;.win-bar&quot;), 0.92, 0.5);
+      await sleep(2800);
+    }
+  })();
 })();
 
 </script>

@@ -27,6 +27,8 @@ dirs = "6"
 tauri-plugin-clipboard-manager = "2"
 ureq = "2"
 tauri-plugin-dialog = "2"
+toml = "0.8"
+toml_edit = "0.22"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

@@ -6,6 +6,8 @@ import { Editor } from "./Editor";
 import { BackupsPanel, DeleteDialog, LogsDrawer } from "./Panels";
 import { TestResult } from "./TestResult";
 import { RestartFlow } from "./Restart";
+import { Grid } from "./Grid";
+import { shortName } from "./apps";
 import "./App.css";
 
 const CLIENTS = [
@@ -14,12 +16,13 @@ const CLIENTS = [
   { id: "cursor", label: "Cursor", ready: true },
   { id: "vscode", label: "VS Code · Copilot", ready: true },
   { id: "gemini", label: "Gemini CLI", ready: true },
+  { id: "codex", label: "Codex · app + CLI", ready: true },
 ];
 
 /** Shown greyed out: coming in MCPyoyo Pro. */
-const PRO_SOON = ["Codex (OpenAI)", "Windsurf", "Antigravity", "Copilot CLI", "Zed", "Cline", "Roo Code", "Kiro", "Amp", "OpenCode", "Continue"];
+const PRO_SOON = ["Windsurf", "Antigravity", "Copilot CLI", "Zed", "Cline", "Roo Code", "Kiro", "Amp", "OpenCode", "Continue"];
 
-type View = "servers" | "backups";
+type View = "grid" | "servers" | "backups";
 type Pending = { on: string[]; off: string[]; any: boolean };
 const NO_PENDING: Pending = { on: [], off: [], any: false };
 const appLabel = (id: string) => CLIENTS.find((c) => c.id === id)?.label ?? id;
@@ -30,6 +33,7 @@ const APPLY_HINT: Record<string, string> = {
   cursor: "Cursor reloads its MCP servers when the file changes. If one doesn't appear, open Cursor Settings → MCP and check it's switched on.",
   vscode: "VS Code picks up the change. Start the server from the tools menu in Chat, or run “MCP: List Servers” from the Command Palette.",
   gemini: "Gemini CLI loads MCP servers when it starts. Start a new gemini session, then run /mcp to see it.",
+  codex: "Codex loads MCP servers when it starts. Quit and reopen the Codex app, or start a new codex session in the terminal; /mcp lists them. The IDE extension uses the same settings.",
 };
 
 export default function App() {
@@ -62,7 +66,7 @@ function Main() {
   const client = scope === "user" ? appId : `${appId}:${scope}`;
   const [scopes, setScopes] = useState<CodeScopes | null>(null);
   const [projects, setProjects] = useState<AppProject[] | null>(null);
-  const [view, setView] = useState<View>("servers");
+  const [view, setView] = useState<View>("grid");
   const [servers, setServers] = useState<ServerInfo[] | null>(null);
   const [status, setStatus] = useState<ClientStatus | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -87,6 +91,21 @@ function Main() {
     setFlow({ check, on: [...on, ...extraOn].map((x) => ({ ...x, entry: fromApp(appId, x.entry) })), off });
   };
   const pendingRestart = pending.any;
+  /** Changes made from "All apps": remember them per app, like changes made on the app's own page. */
+  const markChanged = (app: string, on: string[], off: string[]) =>
+    setPendingByApp((m) => {
+      const p = m[app] ?? NO_PENDING;
+      return {
+        ...m,
+        [app]: {
+          on: [...new Set([...p.on.filter((n) => !off.includes(n)), ...on])],
+          off: [...new Set([...p.off.filter((n) => !on.includes(n)), ...off])],
+          any: true,
+        },
+      };
+    });
+  /** Servers each app turned on from "All apps", for that app's restart flow. */
+  const [onByApp, setOnByApp] = useState<Record<string, { name: string; entry: Entry }[]>>({});
   const [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null);
 
   const notify = (text: string, bad = false) => {
@@ -120,6 +139,11 @@ function Main() {
     setLoadError(null);
   }, [client]);
 
+  // Coming back from "All apps": that page may have changed this app's servers.
+  useEffect(() => {
+    if (view === "servers") refresh();
+  }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     refresh();
     // Pick up edits made elsewhere (by hand, or by Claude itself).
@@ -138,7 +162,8 @@ function Main() {
     } catch {
       return; // empty clipboard, or not text
     }
-    const looksLikeSetup = text.trim().startsWith("{") || /^\s*claude\s+mcp\s+add/.test(text);
+    const looksLikeSetup =
+      text.trim().startsWith("{") || /^\s*(claude|codex)\s+mcp\s+add/.test(text) || /^\s*\[mcp_servers\./m.test(text);
     if (!looksLikeSetup || text.length > 200_000 || text === dismissedClip.current) return setClip(null);
     const p = parsePasted(text);
     if (!p.servers) return setClip(null);
@@ -200,6 +225,9 @@ function Main() {
           </picture>
         </div>
         <nav>
+          <button className={`nav-item ${view === "grid" ? "active" : ""}`} onClick={() => setView("grid")}>
+            All apps
+          </button>
           <div className="nav-label">Apps</div>
           {CLIENTS.map((c) => (
             <button
@@ -250,7 +278,28 @@ function Main() {
       </aside>
 
       <main className="main">
-        {status && !status.access_granted ? (
+        {view === "grid" ? (
+          <Grid
+            apps={CLIENTS.map((c) => ({ id: c.id, label: c.label }))}
+            notify={notify}
+            onOpenApp={(id) => {
+              setScopeByApp((m) => ({ ...m, [id]: "user" }));
+              setAppId(id);
+              setView("servers");
+            }}
+            onApplied={(app, on, off) => {
+              markChanged(app, on.map((x) => x.name), off);
+              setOnByApp((m) => ({ ...m, [app]: on }));
+            }}
+            onRestart={(app) => {
+              const p = pendingByApp[app] ?? NO_PENDING;
+              setScopeByApp((m) => ({ ...m, [app]: "user" }));
+              setAppId(app);
+              setView("servers");
+              setFlow({ check: false, on: onByApp[app] ?? [], off: p.off });
+            }}
+          />
+        ) : status && !status.access_granted ? (
           <AccessGate
             app={appId}
             configPath={status.config_path}
@@ -265,18 +314,23 @@ function Main() {
           />
         ) : (
         <>
-        {pendingRestart && reloads && (
+        {pendingRestart && !status?.can_restart && (
           <div className="banner">
             <span>{APPLY_HINT[appId]}</span>
             <button className="ghost" onClick={() => setPending(NO_PENDING)}>Got it</button>
           </div>
         )}
-        {pendingRestart && !reloads && (
+        {pendingRestart && status?.can_restart && (
           <div className="banner">
-            <span>Restart Claude to apply your changes.</span>
+            <span>
+              {appId === "cursor" || appId === "vscode"
+                ? `${shortName(appId)} usually loads changes by itself. If a server doesn't show up, restart ${shortName(appId)}.`
+                : `Restart ${shortName(appId)} to apply your changes.`}
+            </span>
             <button className="primary" onClick={() => openFlow(false)}>
-              {status?.claude_running ? "Restart Claude" : "Open Claude"}
+              {status.claude_running ? `Restart ${shortName(appId)}` : `Open ${shortName(appId)}`}
             </button>
+            {reloads && <button className="ghost" onClick={() => setPending(NO_PENDING)}>Got it</button>}
           </div>
         )}
         {status?.is_override && (
@@ -451,10 +505,9 @@ function Main() {
           check={flow.check}
           turnedOn={flow.on}
           turnedOff={flow.off}
-          claudeRunning={!!status?.claude_running}
           watch={!status?.is_override}
-          target={reloads ? "code" : "desktop"}
-          appName={appLabel(appId)}
+          appId={appId}
+          appName={shortName(appId)}
           applyHint={APPLY_HINT[appId]}
           onClose={(restarted) => {
             setFlow(null);
@@ -579,6 +632,8 @@ function AccessGate({ app, configPath, onAllow }: { app: string; configPath: str
       <p className="muted">
         {code
           ? "MCPyoyo manages Claude Code's MCP servers for you, so you never have to run “claude mcp add” or edit JSON. It needs your permission to read and change:"
+          : app === "codex"
+          ? "MCPyoyo manages MCP servers for Codex (the app, the CLI and the IDE extension all share one settings file), so you never have to edit config.toml by hand. It needs your permission to read and change:"
           : app === "cursor" || app === "vscode" || app === "gemini"
           ? `MCPyoyo manages ${appLabel(app)}'s MCP servers for you, so you never have to edit mcp.json by hand. It needs your permission to read and change:`
           : "MCPyoyo manages Claude's MCP servers for you, so you never have to open Settings → Developer or edit a JSON file. It needs your permission to read and change Claude's settings file:"}
@@ -595,7 +650,7 @@ function AccessGate({ app, configPath, onAllow }: { app: string; configPath: str
           <span>
             {code
               ? "Changes only MCP server settings. Claude Code's other data in that file (history, trusted folders…) is kept exactly as it is."
-              : "Changes only the MCP servers section. Your other Claude settings are kept as they are."}
+              : `Changes only the MCP servers section. Your other ${app === "claude-desktop" ? "Claude" : appLabel(app)} settings${app === "codex" ? " and comments" : ""} are kept as they are.`}
           </span>
         </div>
         <div><b>✓</b><span>Makes a backup before every change, so you can undo anything from Backups.</span></div>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MCPyoyo: switch MCP servers on and off, no JSON required</title>
-  <meta name="description" content="MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI and Cursor. For macOS, Windows and Linux. No JSON editing.">
+  <meta name="description" content="MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor. For macOS, Windows and Linux. No JSON editing.">
   <link rel="canonical" href="https://mcpyoyo.com/">
   <meta name="theme-color" content="#C15334">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -45,7 +45,7 @@
       <div class="hero-card">
         <div>
           <h1 id="hero-title">Flip MCP<br>servers.<span class="acid">Skip the JSON.</span></h1>
-          <p class="sub">MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI and Cursor. Copy a setup, allow it, done. No config files, no terminal.</p>
+          <p class="sub">MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor. Copy a setup, allow it, done. No config files, no terminal.</p>
           <div class="ctas" id="download">
             <button class="btn btn-acid" type="button" data-open-installer>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
@@ -97,13 +97,13 @@
             <li class="plat"><b>Claude Code</b><small>Anthropic · all 3 scopes</small></li>
             <li class="plat"><b>VS Code · Copilot</b><small>GitHub Copilot Chat</small></li>
             <li class="plat"><b>Gemini CLI</b><small>Google</small></li>
+            <li class="plat"><b>Codex · app + CLI</b><small>OpenAI · IDE extension too</small></li>
             <li class="plat"><b>Cursor</b><small>Anysphere</small></li>
           </ul>
         </div>
         <div class="plat-group soon">
           <h3><span class="dot" aria-hidden="true"></span>Coming soon in Pro</h3>
           <ul class="plat-list">
-            <li class="plat" aria-disabled="true"><b>Codex</b><small>OpenAI</small><span class="pro">Pro</span></li>
             <li class="plat" aria-disabled="true"><b>Windsurf</b><small>Devin Desktop</small><span class="pro">Pro</span></li>
             <li class="plat" aria-disabled="true"><b>Antigravity</b><small>Google</small><span class="pro">Pro</span></li>
             <li class="plat" aria-disabled="true"><b>Copilot CLI</b><small>GitHub</small><span class="pro">Pro</span></li>
@@ -146,10 +146,48 @@
         </div>
         <div class="panel after">
           <h3>After: MCPyoyo</h3>
-          <div class="row"><div><b>my-wordpress-site</b><small>remote · connected</small></div><span class="mini on" aria-label="on"></span></div>
-          <div class="row"><div><b>filesystem</b><small>node · on</small></div><span class="mini on" aria-label="on"></span></div>
-          <div class="row"><div><b>github</b><small>node · off, settings kept</small></div><span class="mini" aria-label="off"></span></div>
-          <div class="row"><div><b>old-test-server</b><small>python · off</small></div><span class="mini" aria-label="off"></span></div>
+          <div class="row"><div><b>my-wordpress-site</b><small data-on="remote · connected" data-off="remote · off, settings kept">remote · connected</small></div><button class="mini on" role="switch" aria-checked="true" aria-label="my-wordpress-site"></button></div>
+          <div class="row"><div><b>filesystem</b><small data-on="node · connected" data-off="node · off, settings kept">node · connected</small></div><button class="mini on" role="switch" aria-checked="true" aria-label="filesystem"></button></div>
+          <div class="row"><div><b>github</b><small data-on="remote · connected" data-off="remote · off, settings kept">remote · off, settings kept</small></div><button class="mini" role="switch" aria-checked="false" aria-label="github"></button></div>
+          <div class="row"><div><b>old-test-server</b><small data-on="python · connected" data-off="python · off, settings kept">python · off, settings kept</small></div><button class="mini" role="switch" aria-checked="false" aria-label="old-test-server"></button></div>
+          <p class="try-it">Go on, flip them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Watch it work (looping guide) -->
+  <section class="guide-sec" id="watch" aria-labelledby="watch-title">
+    <div class="wrap">
+      <p class="eyebrow">Watch it work</p>
+      <h2 id="watch-title">One server.<br>Every AI app.</h2>
+      <p class="lead">Set up your WordPress or GitHub server once, then switch it on for Claude, VS Code, Gemini, Codex and Cursor in one go. Nothing is saved until you review it.</p>
+      <div class="guide">
+        <ol class="guide-steps" id="guide-steps">
+          <li data-step="0"><b>Pick a server</b><span>Elementor, set up once</span></li>
+          <li data-step="1"><b>Switch on every app</b><span>Click "All on", or one at a time</span></li>
+          <li data-step="2"><b>Review and save</b><span>Plain-English summary, backup first</span></li>
+          <li data-step="3"><b>Connected everywhere</b><span>MCPyoyo restarts and checks</span></li>
+        </ol>
+        <div class="app-win" id="guide" aria-hidden="true">
+          <div class="win-bar"><i></i><i></i><i></i><span>MCPyoyo</span></div>
+          <div class="win-body">
+            <div class="g-grid">
+              <div class="g-h g-name">Server</div><div class="g-h">Claude Desktop</div><div class="g-h">Claude Code</div><div class="g-h">VS Code</div><div class="g-h">Gemini CLI</div><div class="g-h">Codex</div><div class="g-h">Cursor</div><div class="g-h g-allh"></div>
+              <div class="g-name" data-row="elementor"><b>Elementor</b><small>my-wordpress-site</small></div>
+              <span class="gsw on" data-c="e0"></span><span class="gsw" data-c="e1"></span><span class="gsw" data-c="e2"></span><span class="gsw" data-c="e3"></span><span class="gsw" data-c="e4"></span><span class="gsw" data-c="e5"></span><span class="g-all" data-c="eall">All on</span>
+              <div class="g-name"><b>GitHub</b><small>remote</small></div>
+              <span class="gsw" data-c="g0"></span><span class="gsw on"></span><span class="gsw on"></span><span class="gsw"></span><span class="gsw on"></span><span class="gsw on"></span><span class="g-all">All on</span>
+              <div class="g-name"><b>Filesystem</b><small>~/Projects</small></div>
+              <span class="gsw on"></span><span class="gsw on"></span><span class="gsw"></span><span class="gsw on"></span><span class="gsw"></span><span class="gsw"></span><span class="g-all">All on</span>
+            </div>
+            <div class="g-bar" id="g-bar">
+              <span class="g-pill" id="g-pill">5 changes not saved</span>
+              <span class="g-text" id="g-text">Turn on Elementor in Claude Code, VS Code, Gemini CLI, Codex and Cursor</span>
+              <span class="g-btn" data-c="save" id="g-btn">Review and save</span>
+            </div>
+          </div>
+          <span class="g-cursor" id="g-cursor"></span>
         </div>
       </div>
     </div>
@@ -181,7 +219,7 @@
         <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div><h3>Test before you restart</h3><p>Starts the server, says hello and lists its tools, or shows the exact error.</p></div>
         <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div><h3>Backups, always</h3><p>A copy is saved before every change. Restore any version in one click.</p></div>
         <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div><h3>Restart and confirm</h3><p>Restarts Claude Desktop properly and watches its logs until your server is connected.</p></div>
-        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h12"/></svg></div><h3>Five AI tools, one place</h3><p>Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI and Cursor, each in its own format.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h12"/></svg></div><h3>Six AI tools, one place</h3><p>Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor, each in its own format.</p></div>
         <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div><h3>Safe delete</h3><p>Removing a server shows which keys and app passwords to revoke, so nothing is left exposed.</p></div>
         <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Logs in one click</h3><p>Read each server's Claude log without digging through hidden folders.</p></div>
       </div>
@@ -215,7 +253,7 @@
           <h3>Free</h3>
           <div class="price">$0</div>
           <ul>
-            <li>Claude Desktop, Claude Code, VS Code · Copilot, Gemini CLI and Cursor</li>
+            <li>Claude Desktop, Claude Code, VS Code · Copilot, Gemini CLI, Codex and Cursor</li>
             <li>On/off switches, add from clipboard</li>
             <li>Password fields, test and logs</li>
             <li>Backups and one-click restore</li>
@@ -231,7 +269,7 @@
             <li>Profiles: switch whole sets of servers at once</li>
             <li>Menu bar quick toggle</li>
             <li>Copy servers between apps</li>
-            <li>More AI tools: Codex, Windsurf, Antigravity, Zed, Cline and more</li>
+            <li>More AI tools: Windsurf, Antigravity, Zed, Cline and more</li>
           </ul>
           <a class="btn btn-ghost" href="mailto:hello@mcpyoyo.com?subject=Tell%20me%20when%20MCPyoyo%20Pro%20launches">Get notified</a>
         </div>
@@ -268,7 +306,7 @@
         </details>
         <details>
           <summary>Is there a Windows or Linux version?</summary>
-          <p>Yes, both are in beta: Windows 10/11 (64-bit and 32-bit) and Linux (AppImage and .deb). Claude Desktop isn't available for Linux, so there MCPyoyo manages Claude Code, VS Code, Gemini CLI and Cursor.</p>
+          <p>Yes, both are in beta: Windows 10/11 (64-bit and 32-bit) and Linux (AppImage and .deb). Claude Desktop isn't available for Linux, so there MCPyoyo manages Claude Code, VS Code, Gemini CLI, Codex and Cursor.</p>
         </details>
         <details>
           <summary>Is MCPyoyo made by Anthropic?</summary>
@@ -345,7 +383,7 @@
       <div class="inst-card"><span class="arch">.deb</span><b>Debian · Ubuntu</b><small>Installs with your package manager</small>
         <a class="btn btn-acid" href="/downloads/MCPyoyo-linux-amd64.deb" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Download .deb</a></div>
     </div>
-    <p class="inst-note">Claude Desktop isn't available for Linux; MCPyoyo manages Claude Code, VS Code, Gemini CLI and Cursor there.</p>
+    <p class="inst-note">Claude Desktop isn't available for Linux; MCPyoyo manages Claude Code, VS Code, Gemini CLI, Codex and Cursor there.</p>
   </div>
 
   <div class="inst-foot">

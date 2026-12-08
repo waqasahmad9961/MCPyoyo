@@ -1,28 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 import { api, Connection, Entry, errText, ProbeResult } from "./api";
 
-type Phase = "checking" | "confirm" | "restarting" | "watching" | "done";
+type Phase = "loading" | "checking" | "confirm" | "restarting" | "watching" | "done";
 
 const WATCH_TIMEOUT_MS = 90_000;
 
 /**
- * One flow for applying changes: (optionally) check the servers work, ask to restart
- * Claude, quit and reopen it, then watch Claude's logs until each server is connected.
+ * One flow for applying changes in any AI app: (optionally) check the servers work, then
+ * offer to quit and reopen the app (Claude, Cursor, VS Code, Codex) so it loads them. For
+ * Claude Desktop it also watches Claude's logs until each server is connected. Terminal
+ * tools (Claude Code, Gemini CLI) can't be restarted, so they get a short how-to instead.
  */
 export function RestartFlow({
   check,
   turnedOn,
   turnedOff,
-  claudeRunning,
   watch,
-  target = "desktop",
-  appName = "Claude Code",
+  appId = "claude-desktop",
+  appName = "Claude",
   applyHint,
   onClose,
 }: {
-  /** Apps other than Claude Desktop load changes by themselves, so there's nothing to restart. */
-  target?: "desktop" | "code";
+  appId?: string;
+  /** Short name of the app, e.g. "Cursor". */
   appName?: string;
+  /** How a terminal tool picks up changes (shown when there's nothing to restart). */
   applyHint?: string;
   /** Run a connection test first (right after adding a server). */
   check: boolean;
@@ -30,36 +32,47 @@ export function RestartFlow({
   turnedOn: { name: string; entry: Entry }[];
   /** Servers removed or turned off. */
   turnedOff: string[];
-  claudeRunning: boolean;
-  /** False in test mode: Claude doesn't read the test copy, so there's nothing to watch. */
+  /** False in test mode: the app doesn't read the test copy, so there's nothing to watch. */
   watch: boolean;
   onClose: (restarted: boolean) => void;
 }) {
-  const code = target === "code";
-  const [phase, setPhase] = useState<Phase>(check && turnedOn.length ? "checking" : code ? "done" : "confirm");
+  const [phase, setPhase] = useState<Phase>("loading");
+  const [app, setApp] = useState<{ running: boolean; canRestart: boolean }>({ running: false, canRestart: false });
   const [tests, setTests] = useState<Record<string, ProbeResult | "running">>({});
   const [conns, setConns] = useState<Connection[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [timedOut, setTimedOut] = useState(false);
+  const [restarted, setRestarted] = useState(false);
   const cancelled = useRef(false);
-  const checkStarted = useRef(false);
+  const started = useRef(false);
+  const isClaude = appId === "claude-desktop";
+  const watchLogs = isClaude && watch;
+  const code = !app.canRestart; // nothing to restart: show how to use it instead
   useEffect(() => {
     cancelled.current = false; // React dev mode mounts twice; reset after the first cleanup
     return () => void (cancelled.current = true);
   }, []);
 
-  // Step 1: check each new server works (also downloads its package, so Claude starts it fast).
+  // Find out whether the app is open and can be restarted, then check each new server
+  // works (that also downloads its package, so the app starts it fast).
   useEffect(() => {
-    if (phase !== "checking" || checkStarted.current) return;
-    checkStarted.current = true;
+    if (started.current) return;
+    started.current = true;
     (async () => {
-      for (const s of turnedOn) {
-        setTests((t) => ({ ...t, [s.name]: "running" }));
-        const r = await api.test(s.entry).catch((e) => ({ ok: false, error: errText(e) }) as ProbeResult);
-        if (cancelled.current) return;
-        setTests((t) => ({ ...t, [s.name]: r }));
+      const st = await api.status(appId).catch(() => null);
+      const info = { running: !!st?.claude_running, canRestart: !!st?.can_restart };
+      if (cancelled.current) return;
+      setApp(info);
+      if (check && turnedOn.length) {
+        setPhase("checking");
+        for (const s of turnedOn) {
+          setTests((t) => ({ ...t, [s.name]: "running" }));
+          const r = await api.test(s.entry).catch((e) => ({ ok: false, error: errText(e) }) as ProbeResult);
+          if (cancelled.current) return;
+          setTests((t) => ({ ...t, [s.name]: r }));
+        }
       }
-      if (!cancelled.current) setPhase(code ? "done" : "confirm");
+      if (!cancelled.current) setPhase(info.canRestart ? "confirm" : "done");
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -68,8 +81,9 @@ export function RestartFlow({
     setError(null);
     setPhase("restarting");
     try {
-      const since = await api.restartClaude();
-      if (!turnedOn.length || !watch) return setPhase("done");
+      const since = await (isClaude ? api.restartClaude() : api.restartApp(appId));
+      setRestarted(true);
+      if (!turnedOn.length || !watchLogs) return setPhase("done");
       setPhase("watching");
       const names = turnedOn.map((s) => s.name);
       const deadline = Date.now() + WATCH_TIMEOUT_MS;
@@ -92,17 +106,18 @@ export function RestartFlow({
 
   const failedTests = Object.entries(tests).filter(([, r]) => r !== "running" && !r.ok);
   const allConnected = conns.length > 0 && conns.every((c) => c.state === "connected");
-  const busy = phase === "checking" || phase === "restarting" || phase === "watching";
+  const busy = phase === "loading" || phase === "checking" || phase === "restarting" || phase === "watching";
+  const verb = app.running ? `Restart ${appName}` : `Open ${appName}`;
 
   return (
     <div className="overlay">
-      <div className="modal small" role="dialog" aria-label="Apply changes to Claude">
+      <div className="modal small" role="dialog" aria-label={`Apply changes to ${appName}`}>
         <header className="modal-head">
           <h2>
             {phase !== "done"
-              ? code ? "Checking the server" : "Apply changes to Claude"
+              ? code ? "Checking the server" : `Apply changes to ${appName}`
               : code ? (failedTests.length ? "Saved, but the check failed" : "All set")
-              : allConnected || !turnedOn.length ? "All set" : "Claude restarted"}
+              : !watchLogs || allConnected || !turnedOn.length ? "All set" : `${appName} restarted`}
           </h2>
         </header>
         <div className="modal-body">
@@ -140,22 +155,24 @@ export function RestartFlow({
             )}
             {!code && (
             <Step
-              state={phase === "confirm" ? "active" : phase === "checking" ? "todo" : "done"}
-              title={claudeRunning ? "Restart Claude" : "Open Claude"}
+              state={phase === "confirm" ? "active" : phase === "checking" || phase === "loading" ? "todo" : "done"}
+              title={verb}
             >
               {phase === "confirm" && (
                 <>
-                  {claudeRunning ? (
+                  {app.running ? (
                     <p>
-                      Claude will quit completely and open again, so it loads your changes. If Claude is writing a
-                      reply right now, that reply will stop.
+                      {appName} will quit completely and open again, so it loads your changes.{" "}
+                      {isClaude
+                        ? "If Claude is writing a reply right now, that reply will stop."
+                        : `If ${appName} has unsaved work, it asks you first.`}
                     </p>
                   ) : (
-                    <p>Claude isn't running. It will open with your changes.</p>
+                    <p>{appName} isn't open. It will open with your changes.</p>
                   )}
                   {failedTests.length > 0 && (
                     <p className="warn-text">
-                      The check above failed, so Claude will probably fail to connect too. You can restart anyway,
+                      The check above failed, so {appName} will probably fail to connect too. You can restart anyway,
                       or go back and fix the server first.
                     </p>
                   )}
@@ -163,14 +180,20 @@ export function RestartFlow({
               )}
               {phase === "restarting" && (
                 <p className="muted">
-                  Quitting and reopening Claude… If macOS asks whether MCPyoyo may control “Claude”,
+                  Quitting and reopening {appName}… If macOS asks whether MCPyoyo may control “{appName}”,
                   click <b>OK</b>.
+                </p>
+              )}
+              {phase === "done" && !watchLogs && (
+                <p>
+                  {restarted ? `${appName} reopened with your changes.` : `Restart ${appName} later to load your changes.`}
+                  {appId === "codex" && " Codex in a terminal: start a new codex session to use them there too."}
                 </p>
               )}
             </Step>
             )}
 
-            {!code && watch && (turnedOn.length > 0 || turnedOff.length > 0) && (
+            {!code && watchLogs && (turnedOn.length > 0 || turnedOff.length > 0) && (
               <Step
                 state={
                   phase === "watching"
@@ -219,22 +242,24 @@ export function RestartFlow({
         <footer className="modal-foot">
           <span className="grow" />
           {phase === "done" ? (
-            <button className="primary" onClick={() => onClose(true)}>Done</button>
+            <button className="primary" onClick={() => onClose(restarted || code)}>Done</button>
           ) : (
             <>
               <button className="ghost" onClick={() => onClose(false)} disabled={phase === "restarting"}>
                 {phase === "watching" ? "Close" : "Later"}
               </button>
               <button className="primary" onClick={restart} disabled={busy}>
-                {phase === "checking"
+                {phase === "loading"
+                  ? "…"
+                  : phase === "checking"
                   ? "Checking…"
                   : phase === "restarting"
                     ? "Restarting…"
                     : phase === "watching"
                       ? "Connecting…"
-                      : claudeRunning
-                        ? "Restart Claude now"
-                        : "Open Claude"}
+                      : app.running
+                        ? `${verb} now`
+                        : verb}
               </button>
             </>
           )}

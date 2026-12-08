@@ -74,7 +74,16 @@ impl ConfigManager {
     /// Reads the client config. A missing file is an empty config; invalid JSON is an
     /// error (we never overwrite a file we can't parse).
     pub fn read_config(&self) -> Res<Map<String, Value>> {
+        if self.is_toml() {
+            return read_toml_object(&self.config_path, "Config file");
+        }
         read_json_object(&self.config_path, "Config file")
+    }
+
+    /// Codex keeps its settings in TOML (~/.codex/config.toml). Only the server table is
+    /// rewritten; every other line, comment and setting stays exactly as it was.
+    fn is_toml(&self) -> bool {
+        self.config_path.extension().is_some_and(|x| x == "toml")
     }
 
     fn read_store(&self) -> Res<Map<String, Value>> {
@@ -153,6 +162,11 @@ impl ConfigManager {
     // ---------- writing ----------
 
     fn write_config(&self, mut root: Map<String, Value>, servers: Map<String, Value>) -> Res<()> {
+        if self.is_toml() {
+            let before = self.servers_of(&root)?;
+            self.backup_current()?;
+            return write_toml_servers(&self.config_path, &self.servers_path, &before, &servers);
+        }
         set_at(&mut root, &self.servers_path, Value::Object(servers))?;
         self.backup_current()?;
         atomic_write_json(&self.config_path, &Value::Object(root))
@@ -336,6 +350,12 @@ impl ConfigManager {
         if !src.is_file() {
             return Err("Backup not found".into());
         }
+        if self.is_toml() {
+            read_toml_object(&src, "Backup")?; // refuse to restore a file that doesn't parse
+            let text = fs::read_to_string(&src).map_err(|e| e.to_string())?;
+            self.backup_current()?;
+            return atomic_write_text(&self.config_path, &text);
+        }
         let parsed = read_json_object(&src, "Backup")?;
         let restored = if self.restore_mcp_only { merge_mcp_settings(self.read_config()?, &parsed) } else { parsed };
         self.backup_current()?;
@@ -386,7 +406,8 @@ fn backup_file(src: &Path, dir: &Path) -> Res<()> {
     fs::create_dir_all(dir).map_err(|e| format!("Cannot create backup folder: {e}"))?;
     let stem = src.file_stem().and_then(|s| s.to_str()).unwrap_or("config").trim_start_matches('.');
     let ts = chrono::Local::now().format("%Y%m%d-%H%M%S%.3f");
-    let dest = dir.join(format!("{stem}.{ts}.json"));
+    let ext = if src.extension().is_some_and(|x| x == "toml") { "toml" } else { "json" };
+    let dest = dir.join(format!("{stem}.{ts}.{ext}"));
     fs::copy(src, &dest).map_err(|e| format!("Backup failed, nothing was changed: {e}"))?;
     if let Ok(mut list) = list_backups_in(dir) {
         for old in list.split_off(MAX_BACKUPS.min(list.len())) {
@@ -405,7 +426,7 @@ fn list_backups_in(dir: &Path) -> Res<Vec<BackupInfo>> {
     };
     let mut out: Vec<BackupInfo> = rd
         .filter_map(|e| e.ok())
-        .filter(|e| e.path().extension().is_some_and(|x| x == "json"))
+        .filter(|e| e.path().extension().is_some_and(|x| x == "json" || x == "toml"))
         .filter_map(|e| {
             let meta = e.metadata().ok()?;
             Some(BackupInfo {
@@ -466,14 +487,19 @@ fn read_json_object(path: &Path, what: &str) -> Res<Map<String, Value>> {
 /// Write to a temp file in the same folder, fsync, then rename over the target, so the
 /// target is either the old file or the complete new one — never half-written.
 pub fn atomic_write_json(path: &Path, value: &Value) -> Res<()> {
-    let dir = path.parent().ok_or("Config path has no parent folder")?;
-    fs::create_dir_all(dir).map_err(|e| format!("Cannot create folder {}: {e}", dir.display()))?;
     let mut text = serde_json::to_string_pretty(value).map_err(|e| e.to_string())?;
     // Match the existing file's ending (Claude Code writes ~/.claude.json without one).
     let had_newline = fs::read(path).map(|b| b.last() == Some(&b'\n')).unwrap_or(true);
     if had_newline {
         text.push('\n');
     }
+    atomic_write_text(path, &text)
+}
+
+/// Atomic write of ready-made text (see `atomic_write_json`).
+fn atomic_write_text(path: &Path, text: &str) -> Res<()> {
+    let dir = path.parent().ok_or("Config path has no parent folder")?;
+    fs::create_dir_all(dir).map_err(|e| format!("Cannot create folder {}: {e}", dir.display()))?;
     let file_name = path.file_name().and_then(|s| s.to_str()).unwrap_or("config.json");
     let tmp = dir.join(format!(".{file_name}.tmp-{}", std::process::id()));
     let result = (|| -> std::io::Result<()> {
@@ -491,6 +517,80 @@ pub fn atomic_write_json(path: &Path, value: &Value) -> Res<()> {
         return Err(format!("Could not write {}: {e}", path.display()));
     }
     Ok(())
+}
+
+fn read_toml_object(path: &Path, what: &str) -> Res<Map<String, Value>> {
+    let text = match fs::read_to_string(path) {
+        Ok(t) => t,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Map::new()),
+        Err(e) => return Err(format!("{what} could not be read: {e}")),
+    };
+    match toml::from_str::<Value>(&text) {
+        Ok(Value::Object(m)) => Ok(m),
+        Ok(_) => Ok(Map::new()),
+        Err(e) => Err(format!("{what} is not valid TOML: {}. Fix it or restore a backup; nothing was changed.", e.message())),
+    }
+}
+
+/// Rewrites only the `[<key>.<name>]` tables that changed, keeping the rest of the file
+/// (other settings, comments, formatting, untouched servers) byte for byte.
+fn write_toml_servers(path: &Path, servers_path: &[String], before: &Map<String, Value>, after: &Map<String, Value>) -> Res<()> {
+    let [key] = servers_path else { return Err("Nested server paths aren't supported in TOML files".into()) };
+    let text = match fs::read_to_string(path) {
+        Ok(t) => t,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
+        Err(e) => return Err(format!("Config file could not be read: {e}")),
+    };
+    let mut doc: toml_edit::DocumentMut =
+        text.parse().map_err(|e| format!("Config file is not valid TOML: {e}. Nothing was changed."))?;
+    let item = doc.entry(key).or_insert_with(|| {
+        let mut t = toml_edit::Table::new();
+        t.set_implicit(true); // only the [mcp_servers.<name>] headers, no bare [mcp_servers]
+        toml_edit::Item::Table(t)
+    });
+    let table = item.as_table_mut().ok_or_else(|| {
+        format!("\"{key}\" in the config file is written in a style MCPyoyo can't edit safely; nothing was changed")
+    })?;
+    let gone: Vec<String> = table.iter().map(|(k, _)| k.to_string()).filter(|k| !after.contains_key(k)).collect();
+    for k in gone {
+        table.remove(&k);
+    }
+    for (name, entry) in after {
+        if before.get(name) == Some(entry) && table.contains_key(name) {
+            continue; // unchanged: keep its exact formatting
+        }
+        let obj = entry.as_object().ok_or("A server entry must be an object")?;
+        let mut t = toml_edit::Table::new();
+        for (k, v) in obj {
+            if let Some(v) = json_to_toml(v) {
+                t.insert(k, toml_edit::Item::Value(v));
+            }
+        }
+        table.insert(name, toml_edit::Item::Table(t));
+    }
+    atomic_write_text(path, &doc.to_string())
+}
+
+fn json_to_toml(v: &Value) -> Option<toml_edit::Value> {
+    Some(match v {
+        Value::Null => return None,
+        Value::Bool(b) => (*b).into(),
+        Value::Number(n) => match n.as_i64() {
+            Some(i) => i.into(),
+            None => n.as_f64()?.into(),
+        },
+        Value::String(s) => s.as_str().into(),
+        Value::Array(a) => toml_edit::Value::Array(a.iter().filter_map(json_to_toml).collect()),
+        Value::Object(m) => {
+            let mut t = toml_edit::InlineTable::new();
+            for (k, v) in m {
+                if let Some(v) = json_to_toml(v) {
+                    t.insert(k, v);
+                }
+            }
+            toml_edit::Value::InlineTable(t)
+        }
+    })
 }
 
 fn validate_name(name: &str) -> Res<&str> {
@@ -872,6 +972,56 @@ mod tests {
         atomic_write_json(&m.config_path, &after).unwrap();
         assert_eq!(fs::read_to_string(&m.config_path).unwrap(), original, "bytes differ");
         println!("FIDELITY: byte-identical");
+    }
+
+    #[test]
+    fn codex_toml_keeps_everything_else() {
+        let dir = tempfile::tempdir().unwrap();
+        let m = ConfigManager {
+            config_path: dir.path().join("config.toml"),
+            store_path: dir.path().join("store.json"),
+            backup_dir: dir.path().join("backups"),
+            servers_path: vec!["mcp_servers".into()],
+            disabled_list: None,
+            restore_mcp_only: false,
+        };
+        let original = "# my codex settings\nmodel = \"gpt-5\"  # keep this comment\n\n[mcp_servers.docs]\ncommand = \"npx\"\nargs = [\"-y\", \"docs-mcp\"]\nenv = { API_KEY = \"abc\" }\n\n[profiles.fast]\nmodel = \"gpt-5-mini\"\n";
+        fs::write(&m.config_path, original).unwrap();
+
+        let list = m.list().unwrap();
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].entry["env"]["API_KEY"], "abc");
+
+        // add a remote server, then turn it off and on again
+        m.save_server(None, "site", json!({"url": "https://x.test/mcp", "http_headers": {"Authorization": "Basic zz"}})).unwrap();
+        let text = fs::read_to_string(&m.config_path).unwrap();
+        assert!(text.starts_with("# my codex settings\nmodel = \"gpt-5\"  # keep this comment\n"), "{text}");
+        assert!(text.contains("[profiles.fast]") && text.contains("[mcp_servers.site]"), "{text}");
+        assert!(text.contains("args = [\"-y\", \"docs-mcp\"]"), "untouched server keeps its formatting: {text}");
+
+        m.set_enabled("site", false).unwrap();
+        m.set_enabled("docs", false).unwrap();
+        let off = fs::read_to_string(&m.config_path).unwrap();
+        assert!(!off.contains("mcp_servers.site") && !off.contains("docs-mcp"), "{off}");
+        assert!(off.contains("[profiles.fast]") && off.contains("# keep this comment"), "{off}");
+
+        m.set_enabled("docs", true).unwrap();
+        m.set_enabled("site", true).unwrap();
+        let back = m.list().unwrap();
+        assert!(back.iter().all(|s| s.enabled) && back.len() == 2);
+        assert_eq!(back.iter().find(|s| s.name == "site").unwrap().entry["http_headers"]["Authorization"], "Basic zz");
+
+        // backups are .toml and restorable
+        let b = m.list_backups().unwrap();
+        assert!(b[0].file_name.ends_with(".toml"));
+        m.restore_backup(&b.last().unwrap().file_name).unwrap();
+        assert_eq!(fs::read_to_string(&m.config_path).unwrap(), original);
+
+        // a broken file is never overwritten
+        fs::write(&m.config_path, "model = \"x\"\n[mcp_servers.bad\n").unwrap();
+        assert!(m.list().is_err());
+        assert!(m.save_server(None, "z", json!({"command": "x"})).is_err());
+        assert_eq!(fs::read_to_string(&m.config_path).unwrap(), "model = \"x\"\n[mcp_servers.bad\n");
     }
 
     #[test]

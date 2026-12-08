@@ -14,12 +14,13 @@ pub fn is_test_mode() -> bool {
     test_env_root().is_some()
 }
 
-const TEST_ENV: [&str; 5] = [
+const TEST_ENV: [&str; 6] = [
     "MCPSB_CLAUDE_DESKTOP_CONFIG",
     "MCPSB_CLAUDE_CODE_CONFIG",
     "MCPSB_CURSOR_CONFIG",
     "MCPSB_VSCODE_CONFIG",
     "MCPSB_GEMINI_CONFIG",
+    "MCPSB_CODEX_CONFIG",
 ];
 
 /// In test mode, the folder holding the test copies (used for project files too).
@@ -42,6 +43,15 @@ pub fn cursor_config_path() -> PathBuf {
 /// Gemini CLI's user settings (MCP servers live under "mcpServers"). `MCPSB_GEMINI_CONFIG` overrides it.
 pub fn gemini_config_path() -> PathBuf {
     env_path("MCPSB_GEMINI_CONFIG").unwrap_or_else(|| home().join(".gemini").join("settings.json"))
+}
+
+/// Codex (app, CLI and IDE extension share it): `$CODEX_HOME/config.toml`, default
+/// ~/.codex/config.toml. `MCPSB_CODEX_CONFIG` overrides it.
+pub fn codex_config_path() -> PathBuf {
+    if let Some(p) = env_path("MCPSB_CODEX_CONFIG") {
+        return p;
+    }
+    env_path("CODEX_HOME").unwrap_or_else(|| home().join(".codex")).join("config.toml")
 }
 
 /// VS Code's user-profile MCP file. `MCPSB_VSCODE_CONFIG` overrides it.
@@ -167,93 +177,189 @@ pub fn augmented_path() -> String {
     .clone()
 }
 
-pub fn claude_running() -> bool {
-    #[cfg(target_os = "macos")]
-    return Command::new("pgrep").args(["-x", "Claude"]).output().is_ok_and(|o| o.status.success());
-    #[cfg(windows)]
-    return Command::new("tasklist")
-        .args(["/FI", "IMAGENAME eq Claude.exe", "/NH"])
-        .output()
-        .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).contains("Claude.exe"));
-    #[cfg(all(unix, not(target_os = "macos")))]
-    return false;
+/// An AI app with a window that MCPyoyo can quit and reopen so it loads new MCP settings.
+/// Terminal tools (Claude Code, Gemini CLI, the Codex CLI) have no entry: a new session
+/// picks up the change.
+#[allow(dead_code)] // each OS reads only its own fields
+pub struct DesktopApp {
+    pub name: &'static str,
+    mac_bundle: &'static str,
+    win_exe: &'static str,
+    /// Install locations under %LOCALAPPDATA% (per-user installs), tried in order.
+    win_local: &'static [&'static str],
+    linux_proc: &'static str,
+    linux_cmd: &'static str,
 }
 
-/// Quit Claude completely (like Cmd+Q), wait for it to exit, then open it again.
-/// Returns the time (ms since epoch) just before Claude was reopened, so callers can
-/// read only the log lines written by the new session.
-pub fn restart_claude() -> Result<u64, String> {
+/// The desktop app behind a client id ("cursor:project:/x" counts as "cursor").
+pub fn desktop_app(client: &str) -> Option<DesktopApp> {
+    let app = client.split(':').next().unwrap_or(client);
+    Some(match app {
+        "claude-desktop" => DesktopApp {
+            name: "Claude",
+            mac_bundle: "com.anthropic.claudefordesktop",
+            win_exe: "Claude.exe",
+            win_local: &["AnthropicClaude\\claude.exe"],
+            linux_proc: "",
+            linux_cmd: "",
+        },
+        "cursor" => DesktopApp {
+            name: "Cursor",
+            mac_bundle: "com.todesktop.230313mzl4w4u92",
+            win_exe: "Cursor.exe",
+            win_local: &["Programs\\cursor\\Cursor.exe"],
+            linux_proc: "cursor",
+            linux_cmd: "cursor",
+        },
+        "vscode" => DesktopApp {
+            name: "VS Code",
+            mac_bundle: "com.microsoft.VSCode",
+            win_exe: "Code.exe",
+            win_local: &["Programs\\Microsoft VS Code\\Code.exe"],
+            linux_proc: "code",
+            linux_cmd: "code",
+        },
+        "codex" => DesktopApp {
+            name: "Codex",
+            mac_bundle: "com.openai.codex",
+            win_exe: "Codex.exe",
+            win_local: &["Programs\\Codex\\Codex.exe", "Programs\\codex\\Codex.exe"],
+            linux_proc: "",
+            linux_cmd: "",
+        },
+        _ => return None,
+    })
+}
+
+#[cfg(target_os = "macos")]
+fn mac_app_path(a: &DesktopApp) -> Option<String> {
+    let out = Command::new("mdfind").arg(format!("kMDItemCFBundleIdentifier == '{}'", a.mac_bundle)).output().ok()?;
+    String::from_utf8_lossy(&out.stdout).lines().find(|l| l.ends_with(".app")).map(String::from)
+}
+
+/// Whether we know how to quit and reopen this app on this computer.
+pub fn can_restart(a: &DesktopApp) -> bool {
+    #[cfg(target_os = "macos")]
+    return a.mac_bundle == "com.anthropic.claudefordesktop" || mac_app_path(a).is_some();
+    #[cfg(windows)]
+    return app_running(a) || win_exe_path(a).is_some();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    return !a.linux_cmd.is_empty() && augmented_which(a.linux_cmd);
+}
+
+#[cfg(all(unix, not(target_os = "macos")))]
+fn augmented_which(cmd: &str) -> bool {
+    Command::new("sh").args(["-c", &format!("command -v {cmd}")]).output().is_ok_and(|o| o.status.success())
+}
+
+#[cfg(windows)]
+fn win_exe_path(a: &DesktopApp) -> Option<std::path::PathBuf> {
+    let base = dirs::data_local_dir()?;
+    a.win_local.iter().map(|rel| base.join(rel)).find(|p| p.exists())
+}
+
+pub fn app_running(a: &DesktopApp) -> bool {
+    #[cfg(target_os = "macos")]
+    // Asking "is running" doesn't launch the app and needs no permission.
+    return Command::new("osascript")
+        .args(["-e", &format!("application id \"{}\" is running", a.mac_bundle)])
+        .output()
+        .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).trim() == "true");
+    #[cfg(windows)]
+    return Command::new("tasklist")
+        .args(["/FI", &format!("IMAGENAME eq {}", a.win_exe), "/NH"])
+        .output()
+        .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).to_lowercase().contains(&a.win_exe.to_lowercase()));
+    #[cfg(all(unix, not(target_os = "macos")))]
+    return !a.linux_proc.is_empty()
+        && Command::new("pgrep").args(["-x", a.linux_proc]).output().is_ok_and(|o| o.status.success());
+}
+
+fn wait_until_quit(a: &DesktopApp, timeout: Duration) -> bool {
+    let deadline = Instant::now() + timeout;
+    while app_running(a) {
+        if Instant::now() > deadline {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(300));
+    }
+    true
+}
+
+/// Quit the app completely (like Cmd+Q, so it can ask to save work), wait for it to exit,
+/// then open it again. Returns the time (ms since epoch) just before it was reopened, so
+/// callers can read only the log lines written by the new session.
+pub fn restart_app(client: &str) -> Result<u64, String> {
+    let a = desktop_app(client).ok_or("This app runs in a terminal. Start a new session to load the change.")?;
+    let name = a.name;
     #[cfg(target_os = "macos")]
     {
-        if claude_running() {
+        if app_running(&a) {
             // A normal quit via Apple Events. The first time, macOS asks the user to allow
-            // MCPyoyo to control Claude.
+            // MCPyoyo to control the app.
             let asked = Command::new("osascript")
-                .args(["-e", "tell application id \"com.anthropic.claudefordesktop\" to quit"])
+                .args(["-e", &format!("tell application id \"{}\" to quit", a.mac_bundle)])
                 .output()
                 .map_err(|e| e.to_string())?;
-            if !wait_until_quit(Duration::from_secs(20)) {
+            if !wait_until_quit(&a, Duration::from_secs(20)) {
                 if !asked.status.success() {
                     // Automation permission was declined: fall back to a polite terminate signal.
-                    let _ = Command::new("pkill").args(["-TERM", "-x", "Claude"]).status();
+                    if let Some(path) = mac_app_path(&a) {
+                        let _ = Command::new("pkill").args(["-TERM", "-f", &format!("{path}/Contents/MacOS/")]).status();
+                    }
                 }
-                if !wait_until_quit(Duration::from_secs(10)) {
-                    return Err("Claude didn't quit. It may be asking you something; check its window, or quit it with Cmd+Q.".into());
+                if !wait_until_quit(&a, Duration::from_secs(10)) {
+                    return Err(format!("{name} didn't quit. It may be asking you something (like saving a file); check its window, or quit it with Cmd+Q."));
                 }
             }
             std::thread::sleep(Duration::from_millis(600)); // let it release its files
         }
         let since = now_ms();
-        let out = Command::new("open").args(["-b", "com.anthropic.claudefordesktop"]).output().map_err(|e| e.to_string())?;
+        let out = Command::new("open").args(["-b", a.mac_bundle]).output().map_err(|e| e.to_string())?;
         if !out.status.success() {
-            let out = Command::new("open").args(["-a", "Claude"]).output().map_err(|e| e.to_string())?;
-            if !out.status.success() {
-                return Err("Couldn't open Claude. Is the Claude desktop app installed?".into());
-            }
+            return Err(format!("Couldn't open {name}. Is it installed?"));
         }
         Ok(since)
     }
     #[cfg(windows)]
     {
-        // Ask Claude to close (no /F), wait, then start it again from its usual install folder.
-        if claude_running() {
-            let _ = Command::new("taskkill").args(["/IM", "Claude.exe"]).output();
-            let deadline = Instant::now() + Duration::from_secs(20);
-            while claude_running() {
-                if Instant::now() > deadline {
-                    return Err("Claude didn't close. Close it from the system tray, then open it again.".into());
-                }
-                std::thread::sleep(Duration::from_millis(300));
+        let exe = win_exe_path(&a);
+        // Ask it to close (no /F, so it can ask to save), wait, then start it again.
+        if app_running(&a) {
+            let _ = Command::new("taskkill").args(["/IM", a.win_exe]).output();
+            if !wait_until_quit(&a, Duration::from_secs(20)) {
+                return Err(format!("{name} didn't close. It may be asking you something; check its window."));
             }
             std::thread::sleep(Duration::from_millis(600));
         }
         let since = now_ms();
-        let exe = dirs::data_local_dir().map(|d| d.join("AnthropicClaude").join("claude.exe"));
         match exe {
-            Some(p) if p.exists() => {
-                Command::new(p).spawn().map_err(|e| format!("Couldn't open Claude: {e}"))?;
+            Some(p) => {
+                Command::new(p).spawn().map_err(|e| format!("Couldn't open {name}: {e}"))?;
                 Ok(since)
             }
-            _ => Err("Claude was closed but couldn't be reopened automatically. Open it from the Start menu.".into()),
+            None => Err(format!("{name} was closed but couldn't be reopened automatically. Open it from the Start menu.")),
         }
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {
-        let _ = (Instant::now(), Duration::from_secs(0));
-        Err("Restarting Claude isn't supported on this system. Please restart it manually.".into())
+        if a.linux_cmd.is_empty() {
+            return Err(format!("Restarting {name} isn't supported on Linux. Please restart it yourself."));
+        }
+        if app_running(&a) {
+            let _ = Command::new("pkill").args(["-TERM", "-x", a.linux_proc]).status();
+            if !wait_until_quit(&a, Duration::from_secs(20)) {
+                return Err(format!("{name} didn't close. It may be asking you something; check its window."));
+            }
+        }
+        let since = now_ms();
+        Command::new(a.linux_cmd).spawn().map_err(|e| format!("Couldn't open {name}: {e}"))?;
+        Ok(since)
     }
 }
 
-#[cfg(target_os = "macos")]
-fn wait_until_quit(timeout: Duration) -> bool {
-    let deadline = Instant::now() + timeout;
-    while claude_running() {
-        if Instant::now() > deadline {
-            return false;
-        }
-        std::thread::sleep(Duration::from_millis(250));
-    }
-    true
+pub fn restart_claude() -> Result<u64, String> {
+    restart_app("claude-desktop")
 }
 
 pub fn now_ms() -> u64 {

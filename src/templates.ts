@@ -1,3 +1,4 @@
+import { parse as parseToml } from "smol-toml";
 import type { Entry } from "./api";
 
 /** `apps`: only offer the template for these apps (default: all). */
@@ -24,7 +25,7 @@ export const TEMPLATES: Template[] = [
     hint: "Connects to a hosted MCP server directly. For a token, set the Authorization header below.",
     name: "",
     entry: { type: "http", url: "https://example.com/mcp", headers: { Authorization: "Bearer YOUR_TOKEN" } },
-    apps: ["claude-code", "cursor", "vscode", "gemini"],
+    apps: ["claude-code", "cursor", "vscode", "gemini", "codex"],
   },
   {
     id: "remote",
@@ -69,6 +70,8 @@ export type Pasted = { servers?: Record<string, Entry>; single?: Entry; error?: 
 
 export function parsePasted(text: string): Pasted {
   if (/^\s*claude\s+mcp\s+add/.test(text)) return parseClaudeCommand(text);
+  if (/^\s*codex\s+mcp\s+add/.test(text)) return parseCodexCommand(text);
+  if (/^\s*\[mcp_servers\./m.test(text) && !text.trim().startsWith("{")) return parseCodexToml(text);
   let v: unknown;
   try {
     v = JSON.parse(text);
@@ -92,6 +95,51 @@ export function parsePasted(text: string): Pasted {
   const values = Object.values(obj);
   if (values.length && values.every(looksLikeEntry)) return { servers: obj as Record<string, Entry> };
   return { error: "Couldn't find a server in this JSON. It needs a \"command\" or a \"url\"." };
+}
+
+/** Codex config.toml snippets: `[mcp_servers.name]` tables (headers as `http_headers`). */
+export function parseCodexToml(text: string): Pasted {
+  let doc: Record<string, unknown>;
+  try {
+    doc = parseToml(text) as Record<string, unknown>;
+  } catch (e) {
+    return { error: `Not valid TOML: ${(e as Error).message}` };
+  }
+  const table = doc.mcp_servers as Record<string, Entry> | undefined;
+  if (!table || typeof table !== "object") return { error: "Couldn't find an [mcp_servers.…] table." };
+  const servers: Record<string, Entry> = {};
+  for (const [name, entry] of Object.entries(table)) servers[name] = fromApp("codex", entry);
+  return { servers };
+}
+
+/** `codex mcp add <name> [--env K=V]… -- <command> [args…]` or `codex mcp add <name> --url <url>`. */
+export function parseCodexCommand(text: string): Pasted {
+  const w = shellWords(text.trim());
+  const rest = w.slice(3);
+  const name = rest.shift();
+  if (!name || name.startsWith("-")) return { error: "The command needs a server name after “codex mcp add”." };
+  const entry: Entry = {};
+  const env: Record<string, string> = {};
+  while (rest.length) {
+    const a = rest.shift()!;
+    if (a === "--") {
+      entry.command = rest.shift();
+      entry.args = rest.splice(0);
+      break;
+    }
+    if (a === "--env" && rest.length) {
+      const [k, ...v] = rest.shift()!.split("=");
+      env[k] = v.join("=");
+    } else if (a === "--url" && rest.length) {
+      entry.url = rest.shift();
+      entry.type = "http";
+    } else if (a === "--bearer-token-env-var" && rest.length) {
+      entry.bearer_token_env_var = rest.shift();
+    }
+  }
+  if (Object.keys(env).length) entry.env = env;
+  if (!entry.command && !entry.url) return { error: "Couldn't find the command (after --) or a --url." };
+  return { servers: { [name]: entry } };
 }
 
 /** READMEs often show snippets with trailing commas; tolerate them. */
@@ -212,7 +260,21 @@ export function normalizeFor(app: string, entry: Entry): Entry {
     return e;
   }
   const remote = !!e.url && !e.command;
-  if (app === "claude-desktop" && remote) {
+  // Codex (config.toml): Streamable HTTP by "url" with "http_headers", no "type". It has no
+  // SSE support, so an SSE server runs through mcp-remote like in Claude Desktop.
+  if (app === "codex" && remote && e.type !== "sse") {
+    if (e.headers) {
+      e.http_headers = e.headers;
+      delete e.headers;
+    }
+    delete e.type;
+    return e;
+  }
+  if (app === "codex" && !remote) {
+    delete e.type;
+    return e;
+  }
+  if ((app === "claude-desktop" || app === "codex") && remote) {
     const args = ["-y", "mcp-remote", e.url!];
     for (const [k, v] of Object.entries(e.headers ?? {})) args.push("--header", `${k}: ${v}`);
     const out: Entry = { command: "npx", args };
@@ -233,6 +295,15 @@ export function normalizeFor(app: string, entry: Entry): Entry {
 
 /** Reads an entry as written by an app into the common shape the UI works with. */
 export function fromApp(app: string, entry: Entry): Entry {
+  if (app === "codex") {
+    const e: Entry = { ...entry };
+    if (e.http_headers && typeof e.http_headers === "object" && !e.headers) {
+      e.headers = e.http_headers as Record<string, string>;
+      delete e.http_headers;
+    }
+    if (e.url && !e.command && !e.type) e.type = "http";
+    return e;
+  }
   if (app !== "gemini") return entry;
   const e: Entry = { ...entry };
   if (typeof e.httpUrl === "string" && !e.url) {

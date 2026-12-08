@@ -17,7 +17,10 @@ export type ImportResult = { name: string; ok: boolean; error: string | null };
 export type ClientStatus = {
   config_path: string;
   config_exists: boolean;
+  /** The app's window is open (apps MCPyoyo can restart: Claude, Cursor, VS Code, Codex). */
   claude_running: boolean;
+  /** MCPyoyo can quit and reopen this app. False for terminal tools (Claude Code, Gemini CLI). */
+  can_restart: boolean;
   is_override: boolean;
   access_granted: boolean;
 };
@@ -55,6 +58,8 @@ export const api = {
   log: (name: string) => invoke<string>("read_server_log", { name }),
   /** Returns the time Claude was reopened (ms), for connectionStatus. */
   restartClaude: () => invoke<number>("restart_claude"),
+  /** Quit and reopen a desktop app ("claude-desktop", "cursor", "vscode", "codex"). Returns the reopen time (ms). */
+  restartApp: (app: string) => invoke<number>("restart_app", { app }),
   connectionStatus: (names: string[], sinceMs: number) =>
     invoke<Connection[]>("claude_connection_status", { names, sinceMs }),
   codeScopes: () => invoke<CodeScopes>("claude_code_scopes"),
