@@ -3,6 +3,6 @@
   "private": true,
   "description": "MCPyoyo website, deployed to Cloudflare with `cf deploy` (config: wrangler.jsonc)",
   "devDependencies": {
-    "wrangler": "^4.170.0"
+    "wrangler": "^4.171.0"
   }
 }
