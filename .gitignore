@@ -44,3 +44,6 @@ website/downloads/*
 website/deploy/
 website/node_modules/
 website/.preview-key
+
+# Local test builds and downloaded releases
+beta/
