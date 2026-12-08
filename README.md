@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="website/assets/img/logo-web-on-bone-animated.svg" width="420" alt="MCPyoyo">
+  <img src="design/brand/out/svg/logo-web-on-bone-animated.svg" width="420" alt="MCPyoyo">
 </p>
 
 ---
