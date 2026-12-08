@@ -61,7 +61,7 @@ jobs:
             src-tauri/target/${{ matrix.target }}/release/bundle/deb/*.deb
 
   # On a version tag (v0.1.0-beta4…): collect every installer under a friendly name, add
-  # SHA-256 checksums and publish them as a GitHub Release (a pre-release for beta tags).
+  # SHA-256 checksums and publish them as the latest GitHub Release.
   release:
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
@@ -89,5 +89,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          pre=""; case "$GITHUB_REF_NAME" in *beta*|*alpha*|*rc*) pre="--prerelease";; esac
-          gh release create "$GITHUB_REF_NAME" out/* $pre --title "MCPyoyo $GITHUB_REF_NAME" --notes-file docs/RELEASE_NOTES.md
+          # Marked "latest" (even betas) so the README's /releases/latest/download/ links always work.
+          gh release create "$GITHUB_REF_NAME" out/* --latest --title "MCPyoyo $GITHUB_REF_NAME" --notes-file docs/RELEASE_NOTES.md
