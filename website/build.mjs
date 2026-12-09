@@ -280,6 +280,17 @@ console.log("site:", kb(path.join(site, "dist", "mcpyoyo-site.html")), "| artboa
   fs.mkdirSync(path.join(out, "downloads"), { recursive: true });
   for (const f of ["index.html", "privacy.html", "coming-soon.html"]) fs.copyFileSync(path.join(site, f), path.join(out, f));
   fs.cpSync(path.join(site, "assets"), path.join(out, "assets"), { recursive: true });
+  fs.copyFileSync(path.join(site, "favicon.ico"), path.join(out, "favicon.ico"));
+  fs.writeFileSync(path.join(out, "robots.txt"), "User-agent: *\nAllow: /\n\nSitemap: https://mcpyoyo.com/sitemap.xml\n");
+  fs.writeFileSync(
+    path.join(out, "sitemap.xml"),
+    `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://mcpyoyo.com/</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>
+  <url><loc>https://mcpyoyo.com/privacy</loc></url>
+</urlset>
+`,
+  );
   fs.writeFileSync(
     path.join(out, "404.html"),
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Not found · MCPyoyo</title><link rel="stylesheet" href="/assets/styles.css"></head>

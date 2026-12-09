@@ -10,9 +10,9 @@
     "not_found_handling": "404-page",
     "run_worker_first": true
   },
-  // Pre-launch: everyone sees coming-soon.html; testers use the preview link
-  // (key in the PREVIEW_KEY secret). Set to "true" to launch publicly.
-  "vars": { "LAUNCHED": "false" },
+  // Launched publicly on 2026-12-09. Set LAUNCHED back to "false" to show coming-soon.html again;
+  // testers then use the preview link (key in the PREVIEW_KEY secret).
+  "vars": { "LAUNCHED": "true" },
   "routes": [
     { "pattern": "mcpyoyo.com", "custom_domain": true },
     { "pattern": "www.mcpyoyo.com", "custom_domain": true }
