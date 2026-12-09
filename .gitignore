@@ -47,3 +47,6 @@ website/.preview-key
 
 # Local test builds and downloaded releases
 beta/
+
+# Investor and accelerator materials (confidential, never public)
+pitch/
