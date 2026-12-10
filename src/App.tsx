@@ -147,8 +147,15 @@ function Main() {
   useEffect(() => {
     refresh();
     // Pick up edits made elsewhere (by hand, or by Claude itself).
-    window.addEventListener("focus", refresh);
-    return () => window.removeEventListener("focus", refresh);
+    // At most once every 3 s: a window that keeps taking focus must not cause a reload loop.
+    let last = 0;
+    const onFocus = () => {
+      if (Date.now() - last < 3000) return;
+      last = Date.now();
+      refresh();
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
   }, [refresh]);
 
   /**

@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 use std::process::Command;
+#[cfg(not(windows))]
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
@@ -146,15 +147,29 @@ pub fn read_server_log(name: &str, max_bytes: u64) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&data[start..]).into_owned())
 }
 
+/// A helper program started without a window. On Windows a GUI app gets a new console
+/// window for every console program it starts (tasklist, taskkill) unless it asks not to;
+/// those windows also steal focus, and the UI refreshes on focus, which ran tasklist again.
+#[cfg(windows)]
+fn quiet(program: &str) -> Command {
+    use std::os::windows::process::CommandExt;
+    let mut c = Command::new(program);
+    c.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    c
+}
+
 /// GUI apps on macOS start with a minimal PATH, so `npx`/`uvx` often aren't found.
 /// Use the login shell's PATH plus common install locations.
+/// On Windows, read PATH fresh from the registry (so Node.js installed after MCPyoyo
+/// started is found) and add the usual Node.js, npm, uv and package-manager folders.
 pub fn augmented_path() -> String {
-    static PATH: OnceLock<String> = OnceLock::new();
-    PATH.get_or_init(|| {
-        let sep = if cfg!(windows) { ";" } else { ":" };
-        let mut parts: Vec<String> = Vec::new();
-        #[cfg(unix)]
-        {
+    #[cfg(windows)]
+    return windows_path();
+    #[cfg(not(windows))]
+    {
+        static PATH: OnceLock<String> = OnceLock::new();
+        PATH.get_or_init(|| {
+            let mut parts: Vec<String> = Vec::new();
             let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".into());
             if let Ok(out) = Command::new(shell).args(["-lc", "printf %s \"$PATH\""]).output() {
                 parts.extend(String::from_utf8_lossy(&out.stdout).split(':').map(String::from));
@@ -166,15 +181,108 @@ pub fn augmented_path() -> String {
             for p in [".local/bin", ".cargo/bin", ".volta/bin", ".bun/bin"] {
                 parts.push(h.join(p).to_string_lossy().into_owned());
             }
+            if let Ok(p) = std::env::var("PATH") {
+                parts.extend(p.split(':').map(String::from));
+            }
+            dedupe_join(parts, ":")
+        })
+        .clone()
+    }
+}
+
+#[cfg(not(windows))]
+fn dedupe_join(mut parts: Vec<String>, sep: &str) -> String {
+    let mut seen = std::collections::HashSet::new();
+    parts.retain(|p| !p.is_empty() && seen.insert(p.clone()));
+    parts.join(sep)
+}
+
+#[cfg(windows)]
+fn windows_path() -> String {
+    let mut parts: Vec<String> = Vec::new();
+    if let Ok(p) = std::env::var("PATH") {
+        parts.extend(p.split(';').map(String::from));
+    }
+    for key in ["HKCU\\Environment", "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment"] {
+        if let Ok(out) = quiet("reg").args(["query", key, "/v", "Path"]).output() {
+            let text = String::from_utf8_lossy(&out.stdout).into_owned();
+            for line in text.lines() {
+                let t = line.trim_start();
+                if t.len() > 4 && t[..4].eq_ignore_ascii_case("path") {
+                    if let Some(i) = t.find("REG_") {
+                        let value = t[i..].splitn(2, char::is_whitespace).nth(1).unwrap_or("").trim();
+                        parts.extend(value.split(';').map(expand_env));
+                    }
+                }
+            }
         }
-        if let Ok(p) = std::env::var("PATH") {
-            parts.extend(p.split(sep).map(String::from));
+    }
+    let env = |k: &str| std::env::var(k).unwrap_or_default();
+    let (pf, pf86, appdata, local, profile) =
+        (env("ProgramFiles"), env("ProgramFiles(x86)"), env("APPDATA"), env("LOCALAPPDATA"), env("USERPROFILE"));
+    for p in [
+        format!("{pf}\\nodejs"),
+        format!("{pf86}\\nodejs"),
+        format!("{local}\\Programs\\nodejs"),
+        format!("{appdata}\\npm"),
+        env("NVM_SYMLINK"),
+        format!("{local}\\Volta\\bin"),
+        format!("{profile}\\.local\\bin"),
+        format!("{profile}\\.cargo\\bin"),
+        format!("{profile}\\scoop\\shims"),
+        format!("{local}\\Microsoft\\WinGet\\Links"),
+    ] {
+        parts.push(p);
+    }
+    let mut seen = std::collections::HashSet::new();
+    parts.retain(|p| !p.trim().is_empty() && !p.contains('%') && seen.insert(p.to_lowercase()));
+    parts.join(";")
+}
+
+/// Expand %VAR% references the way Windows does for REG_EXPAND_SZ values.
+#[cfg(windows)]
+fn expand_env(s: &str) -> String {
+    let mut out = String::new();
+    let mut rest = s;
+    while let Some(a) = rest.find('%') {
+        out.push_str(&rest[..a]);
+        let after = &rest[a + 1..];
+        match after.find('%') {
+            Some(b) => {
+                let name = &after[..b];
+                match std::env::var(name) {
+                    Ok(v) => out.push_str(&v),
+                    Err(_) => out.push_str(&rest[a..a + b + 2]),
+                }
+                rest = &after[b + 1..];
+            }
+            None => {
+                out.push_str(&rest[a..]);
+                rest = "";
+            }
         }
-        let mut seen = std::collections::HashSet::new();
-        parts.retain(|p| !p.is_empty() && seen.insert(p.clone()));
-        parts.join(sep)
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Find a program the way a shell would, using `augmented_path()`. On Windows, also tries
+/// the extensions in PATHEXT (npx is `npx.cmd`).
+pub fn find_program(cmd: &str) -> Option<PathBuf> {
+    let p = std::path::Path::new(cmd);
+    if p.components().count() > 1 || p.is_absolute() {
+        return p.exists().then(|| p.to_path_buf());
+    }
+    let sep = if cfg!(windows) { ';' } else { ':' };
+    let exts: Vec<String> = if cfg!(windows) && p.extension().is_none() {
+        let pathext = std::env::var("PATHEXT").unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".into());
+        pathext.split(';').filter(|e| !e.is_empty()).map(|e| e.to_lowercase()).collect()
+    } else {
+        vec![String::new()]
+    };
+    augmented_path().split(sep).filter(|d| !d.is_empty()).find_map(|dir| {
+        exts.iter().map(|e| PathBuf::from(dir).join(format!("{cmd}{e}"))).find(|f| f.is_file())
     })
-    .clone()
 }
 
 /// An AI app with a window that MCPyoyo can quit and reopen so it loads new MCP settings.
@@ -187,6 +295,11 @@ pub struct DesktopApp {
     win_exe: &'static str,
     /// Install locations under %LOCALAPPDATA% (per-user installs), tried in order.
     win_local: &'static [&'static str],
+    /// Name of its Start menu entry, used to reopen it however it was installed
+    /// (including Microsoft Store / MSIX installs, whose files can't be started directly).
+    win_start_name: &'static str,
+    /// Closing its window only hides it in the system tray, so it must be ended to restart.
+    win_tray: bool,
     linux_proc: &'static str,
     linux_cmd: &'static str,
 }
@@ -200,6 +313,8 @@ pub fn desktop_app(client: &str) -> Option<DesktopApp> {
             mac_bundle: "com.anthropic.claudefordesktop",
             win_exe: "Claude.exe",
             win_local: &["AnthropicClaude\\claude.exe"],
+            win_start_name: "Claude",
+            win_tray: true,
             linux_proc: "",
             linux_cmd: "",
         },
@@ -208,6 +323,8 @@ pub fn desktop_app(client: &str) -> Option<DesktopApp> {
             mac_bundle: "com.todesktop.230313mzl4w4u92",
             win_exe: "Cursor.exe",
             win_local: &["Programs\\cursor\\Cursor.exe"],
+            win_start_name: "Cursor",
+            win_tray: false,
             linux_proc: "cursor",
             linux_cmd: "cursor",
         },
@@ -216,6 +333,8 @@ pub fn desktop_app(client: &str) -> Option<DesktopApp> {
             mac_bundle: "com.microsoft.VSCode",
             win_exe: "Code.exe",
             win_local: &["Programs\\Microsoft VS Code\\Code.exe"],
+            win_start_name: "Visual Studio Code",
+            win_tray: false,
             linux_proc: "code",
             linux_cmd: "code",
         },
@@ -224,6 +343,8 @@ pub fn desktop_app(client: &str) -> Option<DesktopApp> {
             mac_bundle: "com.openai.codex",
             win_exe: "Codex.exe",
             win_local: &["Programs\\Codex\\Codex.exe", "Programs\\codex\\Codex.exe"],
+            win_start_name: "Codex",
+            win_tray: true,
             linux_proc: "",
             linux_cmd: "",
         },
@@ -266,13 +387,62 @@ pub fn app_running(a: &DesktopApp) -> bool {
         .output()
         .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).trim() == "true");
     #[cfg(windows)]
-    return Command::new("tasklist")
-        .args(["/FI", &format!("IMAGENAME eq {}", a.win_exe), "/NH"])
-        .output()
-        .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).to_lowercase().contains(&a.win_exe.to_lowercase()));
+    return win_running(a.win_exe);
     #[cfg(all(unix, not(target_os = "macos")))]
     return !a.linux_proc.is_empty()
         && Command::new("pgrep").args(["-x", a.linux_proc]).output().is_ok_and(|o| o.status.success());
+}
+
+#[cfg(windows)]
+fn win_running(exe: &str) -> bool {
+    quiet("tasklist")
+        .args(["/FI", &format!("IMAGENAME eq {exe}"), "/NH"])
+        .output()
+        .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).to_lowercase().contains(&exe.to_lowercase()))
+}
+
+/// Full path of a running program (e.g. "C:\...\AnthropicClaude\app-1.2\claude.exe").
+#[cfg(windows)]
+fn win_process_path(exe: &str) -> Option<PathBuf> {
+    let stem = exe.trim_end_matches(".exe").trim_end_matches(".EXE");
+    let script = format!("(Get-Process -Name '{stem}' -ErrorAction SilentlyContinue | Where-Object {{ $_.Path }} | Select-Object -First 1).Path");
+    let out = quiet("powershell").args(["-NoProfile", "-NonInteractive", "-Command", &script]).output().ok()?;
+    let p = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    (!p.is_empty()).then(|| PathBuf::from(p))
+}
+
+/// The Start menu's id for an app ("Get-StartApps"), which also covers Store / MSIX installs.
+#[cfg(windows)]
+fn win_start_app_id(name: &str) -> Option<String> {
+    let script = format!(
+        "Get-StartApps | Where-Object {{ $_.Name -eq '{name}' }} | Select-Object -First 1 -ExpandProperty AppID"
+    );
+    let out = quiet("powershell").args(["-NoProfile", "-NonInteractive", "-Command", &script]).output().ok()?;
+    let id = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    (!id.is_empty()).then_some(id)
+}
+
+/// Open the app: its usual install location, else its Start menu entry, else the path it ran from.
+#[cfg(windows)]
+fn win_open(a: &DesktopApp, running_path: Option<PathBuf>) -> Result<(), String> {
+    if let Some(p) = win_exe_path(a) {
+        return Command::new(p).spawn().map(|_| ()).map_err(|e| e.to_string());
+    }
+    if let Some(id) = win_start_app_id(a.win_start_name) {
+        // explorer.exe returns 1 even when it worked, so check that the app appears instead.
+        let _ = Command::new("explorer.exe").arg(format!("shell:AppsFolder\\{id}")).spawn();
+        let deadline = Instant::now() + Duration::from_secs(15);
+        while Instant::now() < deadline {
+            if win_running(a.win_exe) {
+                return Ok(());
+            }
+            std::thread::sleep(Duration::from_millis(400));
+        }
+    }
+    if let Some(p) = running_path.filter(|p| !p.to_string_lossy().to_lowercase().contains("\\windowsapps\\")) {
+        return Command::new(p).spawn().map(|_| ()).map_err(|e| e.to_string());
+    }
+    Err("not found in the Start menu".into())
 }
 
 fn wait_until_quit(a: &DesktopApp, timeout: Duration) -> bool {
@@ -323,23 +493,27 @@ pub fn restart_app(client: &str) -> Result<u64, String> {
     }
     #[cfg(windows)]
     {
-        let exe = win_exe_path(&a);
-        // Ask it to close (no /F, so it can ask to save), wait, then start it again.
+        let running_path = win_process_path(a.win_exe);
         if app_running(&a) {
-            let _ = Command::new("taskkill").args(["/IM", a.win_exe]).output();
-            if !wait_until_quit(&a, Duration::from_secs(20)) {
-                return Err(format!("{name} didn't close. It may be asking you something; check its window."));
+            // Ask it to close (no /F, so it can ask to save), and wait.
+            let _ = quiet("taskkill").args(["/IM", a.win_exe]).output();
+            let polite = Duration::from_secs(if a.win_tray { 6 } else { 20 });
+            if !wait_until_quit(&a, polite) {
+                if !a.win_tray {
+                    return Err(format!("{name} didn't close. It may be asking you something; check its window."));
+                }
+                // Claude and Codex only hide in the system tray when their window closes.
+                // Their work is saved online, so end the processes to restart them.
+                let _ = quiet("taskkill").args(["/F", "/T", "/IM", a.win_exe]).output();
+                if !wait_until_quit(&a, Duration::from_secs(10)) {
+                    return Err(format!("{name} didn't close. Quit it from its icon in the system tray, then try again."));
+                }
             }
-            std::thread::sleep(Duration::from_millis(600));
+            std::thread::sleep(Duration::from_millis(800)); // let it release its files
         }
         let since = now_ms();
-        match exe {
-            Some(p) => {
-                Command::new(p).spawn().map_err(|e| format!("Couldn't open {name}: {e}"))?;
-                Ok(since)
-            }
-            None => Err(format!("{name} was closed but couldn't be reopened automatically. Open it from the Start menu.")),
-        }
+        win_open(&a, running_path).map_err(|e| format!("{name} was closed but couldn't be reopened ({e}). Open it from the Start menu."))?;
+        Ok(since)
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {
@@ -468,4 +642,43 @@ pub fn reveal(path: &std::path::Path) -> Result<(), String> {
     #[cfg(all(unix, not(target_os = "macos")))]
     let r = Command::new("xdg-open").arg(path.parent().unwrap_or(path)).status();
     r.map(|_| ()).map_err(|e| e.to_string())
+}
+
+#[cfg(all(test, windows))]
+mod windows_tests {
+    use super::*;
+
+    #[test]
+    fn checks_running_programs_without_windows() {
+        assert!(win_running("svchost.exe"));
+        assert!(!win_running("definitely-not-running-xyz.exe"));
+    }
+
+    #[test]
+    fn path_includes_registry_and_finds_programs() {
+        let p = augmented_path();
+        assert!(p.to_lowercase().contains("system32"), "{p}");
+        assert!(find_program("cmd").is_some());
+        assert!(find_program("npx").is_some(), "npx not found in {p}");
+    }
+
+    #[test]
+    fn expands_variables() {
+        // SAFETY: test-only variable that no other test reads.
+        unsafe { std::env::set_var("MCPYOYO_TEST_DIR", "C:\\x") };
+        assert_eq!(expand_env("%MCPYOYO_TEST_DIR%\\bin"), "C:\\x\\bin");
+        assert_eq!(expand_env("%NOPE_NOT_SET_XYZ%\\bin"), "%NOPE_NOT_SET_XYZ%\\bin");
+    }
+
+    #[test]
+    fn start_menu_lookup_runs() {
+        let id = win_start_app_id("Windows PowerShell").or_else(|| win_start_app_id("Notepad"));
+        println!("start app id: {id:?}");
+    }
+
+    #[test]
+    fn running_process_path_is_found() {
+        let p = win_process_path("svchost.exe");
+        println!("svchost path: {p:?}");
+    }
 }

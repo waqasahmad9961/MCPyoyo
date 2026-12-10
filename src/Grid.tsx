@@ -60,8 +60,15 @@ export function Grid({
 
   useEffect(() => {
     load();
-    window.addEventListener("focus", load);
-    return () => window.removeEventListener("focus", load);
+    // At most once every 3 s: a window that keeps taking focus must not cause a reload loop.
+    let last = 0;
+    const onFocus = () => {
+      if (Date.now() - last < 3000) return;
+      last = Date.now();
+      load();
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
   }, [load]);
 
   const usable = apps.filter((a) => cols[a.id]?.granted && cols[a.id]?.servers);
