@@ -396,18 +396,6 @@ mod tests {
         assert!(e.contains("Node.js") && e.contains("nodejs.org"));
     }
 
-    /// Runs on GitHub's Windows machines (Node.js is installed there): npx must be found
-    /// through PATH + PATHEXT and a real server must start through cmd with no window.
-    #[cfg(windows)]
-    #[test]
-    #[ignore = "downloads a server from npm; run with --include-ignored"]
-    fn windows_npx_server_starts() {
-        assert!(crate::system::find_program("npx").is_some(), "npx not found in {}", crate::system::augmented_path());
-        let r = probe(&json!({"command": "npx", "args": ["-y", "@modelcontextprotocol/server-everything"]}));
-        assert!(r.ok, "probe failed: {:?} / {}", r.error, r.stderr);
-        assert!(!r.tools.is_empty());
-    }
-
     #[test]
     fn missing_command_gives_hint() {
         let r = probe(&json!({"command": "definitely-not-a-real-cmd-xyz"}));
@@ -507,5 +495,29 @@ mod tests {
         let r = probe(&json!({"command": "/bin/sh", "args": ["-c", "echo boom >&2; exit 1"]}));
         assert!(!r.ok);
         assert!(r.stderr.contains("boom"));
+    }
+}
+
+#[cfg(all(test, windows))]
+mod windows_tests {
+    use super::*;
+
+    #[test]
+    fn missing_node_explains_what_to_install() {
+        let r = probe(&json!({"command": "definitely-not-a-real-cmd-xyz"}));
+        assert!(!r.ok);
+        assert!(r.error.unwrap().contains("was not found"));
+        assert!(missing_hint("npx").contains("nodejs.org"));
+    }
+
+    /// Runs on GitHub's Windows machines (Node.js is installed there): npx must be found
+    /// through PATH + PATHEXT and a real server must start through cmd with no window.
+    #[test]
+    #[ignore = "downloads a server from npm; run with --include-ignored"]
+    fn windows_npx_server_starts() {
+        assert!(crate::system::find_program("npx").is_some(), "npx not found in {}", crate::system::augmented_path());
+        let r = probe(&json!({"command": "npx", "args": ["-y", "@modelcontextprotocol/server-everything"]}));
+        assert!(r.ok, "probe failed: {:?} / {}", r.error, r.stderr);
+        assert!(!r.tools.is_empty());
     }
 }
