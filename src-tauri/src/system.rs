@@ -664,7 +664,8 @@ mod windows_tests {
 
     #[test]
     fn expands_variables() {
-        std::env::set_var("MCPYOYO_TEST_DIR", "C:\\x");
+        // SAFETY: test-only variable that no other test reads.
+        unsafe { std::env::set_var("MCPYOYO_TEST_DIR", "C:\\x") };
         assert_eq!(expand_env("%MCPYOYO_TEST_DIR%\\bin"), "C:\\x\\bin");
         assert_eq!(expand_env("%NOPE_NOT_SET_XYZ%\\bin"), "%NOPE_NOT_SET_XYZ%\\bin");
     }
