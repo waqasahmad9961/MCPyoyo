@@ -58,6 +58,9 @@ fn run(entry: &Value) -> Result<ProbeResult, Fail> {
         .map(|a| a.iter().filter_map(|v| v.as_str().map(expand_editor_vars)).collect())
         .unwrap_or_default();
 
+    if crate::system::find_program(&command).is_none() {
+        return Err(fail(&missing_hint(&command)));
+    }
     let mut cmd = shell_command(&command);
     cmd.args(&args)
         .env("PATH", crate::system::augmented_path())
@@ -84,9 +87,7 @@ fn run(entry: &Value) -> Result<ProbeResult, Fail> {
 
     let mut child = cmd.spawn().map_err(|e| {
         let hint = if e.kind() == std::io::ErrorKind::NotFound {
-            format!(
-                "Command \"{command}\" was not found. Install it (e.g. Node.js for npx, uv for uvx) or use its full path."
-            )
+            missing_hint(&command)
         } else {
             format!("Could not start \"{command}\": {e}")
         };
@@ -161,6 +162,10 @@ fn run(entry: &Value) -> Result<ProbeResult, Fail> {
         Ok(()) => {
             result.ok = true;
             Ok(result)
+        }
+        // Windows' own wording when cmd can't find the program.
+        Err(_) if stderr_text.contains("is not recognized as an internal or external command") => {
+            Err((missing_hint(&command), result.stderr))
         }
         Err(e) => Err((e, result.stderr)),
     }
@@ -300,6 +305,24 @@ fn expand_env(s: &str) -> String {
     out
 }
 
+/// What to tell the user when the server's program isn't on this computer.
+fn missing_hint(command: &str) -> String {
+    let name = std::path::Path::new(command)
+        .file_stem()
+        .map(|s| s.to_string_lossy().to_lowercase())
+        .unwrap_or_default();
+    match name.as_str() {
+        "npx" | "npm" | "node" => format!(
+            "Node.js isn't installed on this computer (or MCPyoyo can't find it). Servers that start with \"{command}\" need it, and so does the AI app. Install the LTS version from nodejs.org, then quit and reopen MCPyoyo and the AI app."
+        ),
+        "uvx" | "uv" => format!(
+            "uv isn't installed on this computer. Servers that start with \"{command}\" need it. Install it from docs.astral.sh/uv, then quit and reopen MCPyoyo and the AI app."
+        ),
+        "docker" => "Docker isn't installed on this computer, or isn't on its PATH. Install Docker Desktop and start it, then try again.".into(),
+        _ => format!("Command \"{command}\" was not found. Install it, or use its full path."),
+    }
+}
+
 /// On Windows, `npx`, `uvx` and friends are .cmd scripts that only `cmd` can start,
 /// which is also how Claude Desktop launches them there.
 fn shell_command(command: &str) -> Command {
@@ -366,6 +389,24 @@ fn tail(s: &str, n: usize) -> String {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
+
+    #[test]
+    fn missing_node_explains_what_to_install() {
+        let e = missing_hint("npx");
+        assert!(e.contains("Node.js") && e.contains("nodejs.org"));
+    }
+
+    /// Runs on GitHub's Windows machines (Node.js is installed there): npx must be found
+    /// through PATH + PATHEXT and a real server must start through cmd with no window.
+    #[cfg(windows)]
+    #[test]
+    #[ignore = "downloads a server from npm; run with --include-ignored"]
+    fn windows_npx_server_starts() {
+        assert!(crate::system::find_program("npx").is_some(), "npx not found in {}", crate::system::augmented_path());
+        let r = probe(&json!({"command": "npx", "args": ["-y", "@modelcontextprotocol/server-everything"]}));
+        assert!(r.ok, "probe failed: {:?} / {}", r.error, r.stderr);
+        assert!(!r.tools.is_empty());
+    }
 
     #[test]
     fn missing_command_gives_hint() {
