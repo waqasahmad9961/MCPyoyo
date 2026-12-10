@@ -146,6 +146,17 @@ pub fn read_server_log(name: &str, max_bytes: u64) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&data[start..]).into_owned())
 }
 
+/// A helper program started without a window. On Windows a GUI app gets a new console
+/// window for every console program it starts (tasklist, taskkill) unless it asks not to;
+/// those windows also steal focus, and the UI refreshes on focus, which ran tasklist again.
+#[cfg(windows)]
+fn quiet(program: &str) -> Command {
+    use std::os::windows::process::CommandExt;
+    let mut c = Command::new(program);
+    c.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    c
+}
+
 /// GUI apps on macOS start with a minimal PATH, so `npx`/`uvx` often aren't found.
 /// Use the login shell's PATH plus common install locations.
 pub fn augmented_path() -> String {
@@ -266,7 +277,7 @@ pub fn app_running(a: &DesktopApp) -> bool {
         .output()
         .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).trim() == "true");
     #[cfg(windows)]
-    return Command::new("tasklist")
+    return quiet("tasklist")
         .args(["/FI", &format!("IMAGENAME eq {}", a.win_exe), "/NH"])
         .output()
         .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).to_lowercase().contains(&a.win_exe.to_lowercase()));
@@ -326,7 +337,7 @@ pub fn restart_app(client: &str) -> Result<u64, String> {
         let exe = win_exe_path(&a);
         // Ask it to close (no /F, so it can ask to save), wait, then start it again.
         if app_running(&a) {
-            let _ = Command::new("taskkill").args(["/IM", a.win_exe]).output();
+            let _ = quiet("taskkill").args(["/IM", a.win_exe]).output();
             if !wait_until_quit(&a, Duration::from_secs(20)) {
                 return Err(format!("{name} didn't close. It may be asking you something; check its window."));
             }
