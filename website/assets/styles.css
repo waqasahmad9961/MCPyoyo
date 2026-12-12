@@ -234,6 +234,12 @@ button.btn { cursor: pointer; font-family: var(--mono); }
 .inst-card b { font: 800 18px var(--display); }
 .inst-card small { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
 .inst-card .btn { margin-top: auto; justify-content: center; }
+.inst-card.is-soon { background: var(--bone-2); }
+.inst-card.is-soon b, .inst-card.is-soon .arch { opacity: .6; }
+.btn-soon { background: transparent; color: var(--muted); border: 1.5px dashed var(--line); cursor: not-allowed; box-shadow: none; transform: none; }
+.btn-soon:hover { transform: none; }
+.soon-tag { font: 700 10.5px var(--mono); text-transform: uppercase; letter-spacing: .04em; background: var(--bone-2); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 2px 5px; }
+.inst-tabs [role="tab"][aria-selected="true"] .soon-tag { background: #FFFFFF; }
 .inst-help { margin-top: 18px; border-bottom: 0; }
 .inst-help summary { justify-content: flex-start; font-family: var(--mono); }
 .inst-help summary { font: 700 14.5px var(--mono); padding: 10px 0; min-height: 44px; display: flex; align-items: center; gap: 10px; }

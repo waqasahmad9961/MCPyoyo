@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MCPyoyo: switch MCP servers on and off, no JSON required</title>
-  <meta name="description" content="MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor. For macOS, Windows and Linux. No JSON editing.">
+  <meta name="description" content="MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor. For macOS (Apple Silicon and Intel). Windows and Linux coming soon. No JSON editing.">
   <link rel="canonical" href="https://mcpyoyo.com/">
   <meta name="theme-color" content="#C15334">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -19,7 +19,7 @@
   <link rel="preload" href="/assets/fonts/archivo-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/styles.css">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"MCPyoyo","operatingSystem":"macOS 11+, Windows 10/11, Linux","applicationCategory":"DeveloperApplication","description":"Switch MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor without editing JSON.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://mcpyoyo.com/"}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"MCPyoyo","operatingSystem":"macOS 11+","applicationCategory":"DeveloperApplication","description":"Switch MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor without editing JSON.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://mcpyoyo.com/"}
   </script>
 </head>
 <body>
@@ -55,7 +55,7 @@
             </button>
             <a class="btn btn-ghost" href="#how">See how it works</a>
           </div>
-          <p class="meta">Free beta · v0.1 · macOS (Apple Silicon and Intel) · Windows 64 and 32-bit · Linux · <a href="#install">First-launch note</a> · <a href="https://github.com/waqasahmad9961/MCPyoyo/blob/main/docs/USER-GUIDE.md" target="_blank" rel="noopener">User guide</a> · <a href="https://github.com/waqasahmad9961/MCPyoyo" target="_blank" rel="noopener">GitHub</a></p>
+          <p class="meta">Free beta · v0.1 · macOS (Apple Silicon and Intel) · Windows and Linux coming soon · <a href="#install">First-launch note</a> · <a href="https://github.com/waqasahmad9961/MCPyoyo/blob/main/docs/USER-GUIDE.md" target="_blank" rel="noopener">User guide</a> · <a href="https://github.com/waqasahmad9961/MCPyoyo" target="_blank" rel="noopener">GitHub</a></p>
         </div>
 
         <div class="demo" id="demo" aria-label="Interactive example: switch a server on and off">
@@ -307,7 +307,7 @@
         </details>
         <details>
           <summary>Is there a Windows or Linux version?</summary>
-          <p>Yes, both are in beta: Windows 10/11 (64-bit and 32-bit) and Linux (AppImage and .deb). Claude Desktop isn't available for Linux, so there MCPyoyo manages Claude Code, VS Code, Gemini CLI, Codex and Cursor.</p>
+          <p>Coming soon. We're still testing MCPyoyo on Windows 10/11 and Linux, so for now only the Mac versions (Apple Silicon and Intel) are available. Email <a href="mailto:hello@mcpyoyo.com">hello@mcpyoyo.com</a> if you'd like to hear when they're ready.</p>
         </details>
         <details>
           <summary>Is MCPyoyo made by Anthropic?</summary>
@@ -341,10 +341,10 @@
       macOS</button>
     <button role="tab" id="tab-win" aria-controls="panel-win" aria-selected="false" tabindex="-1">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 21h8M12 17v4"/></svg>
-      Windows</button>
+      Windows <span class="soon-tag">Soon</span></button>
     <button role="tab" id="tab-linux" aria-controls="panel-linux" aria-selected="false" tabindex="-1">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6-6-6M12 19h8"/></svg>
-      Linux</button>
+      Linux <span class="soon-tag">Soon</span></button>
   </div>
 
   <div class="inst-panel" role="tabpanel" id="panel-mac" aria-labelledby="tab-mac">
@@ -363,28 +363,26 @@
 
   <div class="inst-panel" role="tabpanel" id="panel-win" aria-labelledby="tab-win" hidden>
     <h3>MCPyoyo for Windows</h3>
-    <p class="inst-sub">For Windows 10/11. Choose 64-bit (x64) for modern PCs or 32-bit (x86) for older systems.</p>
+    <p class="inst-sub">Coming soon. We're still testing the Windows version, so it isn't available yet.</p>
     <div class="inst-cards">
-      <div class="inst-card"><span class="arch">x64</span><b>Windows 10/11 · 64-bit</b><small>Recommended for modern PCs</small>
-        <a class="btn btn-acid" href="/downloads/MCPyoyo-windows-x64-setup.exe" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Download .exe</a></div>
-      <div class="inst-card"><span class="arch">x86</span><b>Windows · 32-bit</b><small>For older 32-bit (x86) PCs</small>
-        <a class="btn btn-acid" href="/downloads/MCPyoyo-windows-x86-setup.exe" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Download .exe</a></div>
+      <div class="inst-card is-soon"><span class="arch">x64</span><b>Windows 10/11 · 64-bit</b><small>For modern PCs</small>
+        <span class="btn btn-soon" aria-disabled="true">Coming soon</span></div>
+      <div class="inst-card is-soon"><span class="arch">x86</span><b>Windows · 32-bit</b><small>For older 32-bit (x86) PCs</small>
+        <span class="btn btn-soon" aria-disabled="true">Coming soon</span></div>
     </div>
-    <details class="inst-help"><summary>Not sure which one you have?</summary>
-      <p>Open <b>Settings → System → About</b>. Under <b>System type</b>, “64-bit operating system” means x64; “32-bit” means x86.</p></details>
-    <p class="inst-note">Beta: if Windows shows “Windows protected your PC”, click <b>More info → Run anyway</b>.</p>
+    <p class="inst-note">Want to know when it's ready? Email <a href="mailto:hello@mcpyoyo.com">hello@mcpyoyo.com</a>.</p>
   </div>
 
   <div class="inst-panel" role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" hidden>
     <h3>MCPyoyo for Linux</h3>
-    <p class="inst-sub">64-bit (x86_64). Pick the package for your system.</p>
+    <p class="inst-sub">Coming soon. We're still testing the Linux version, so it isn't available yet.</p>
     <div class="inst-cards">
-      <div class="inst-card"><span class="arch">.AppImage</span><b>AppImage</b><small>Runs on most distributions (82 MB, from GitHub)</small>
-        <a class="btn btn-acid" href="https://github.com/waqasahmad9961/MCPyoyo/releases/latest/download/MCPyoyo-linux-x86_64.AppImage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Download .AppImage</a></div>
-      <div class="inst-card"><span class="arch">.deb</span><b>Debian · Ubuntu</b><small>Installs with your package manager</small>
-        <a class="btn btn-acid" href="/downloads/MCPyoyo-linux-amd64.deb" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Download .deb</a></div>
+      <div class="inst-card is-soon"><span class="arch">.AppImage</span><b>AppImage</b><small>Runs on most distributions</small>
+        <span class="btn btn-soon" aria-disabled="true">Coming soon</span></div>
+      <div class="inst-card is-soon"><span class="arch">.deb</span><b>Debian · Ubuntu</b><small>Installs with your package manager</small>
+        <span class="btn btn-soon" aria-disabled="true">Coming soon</span></div>
     </div>
-    <p class="inst-note">Claude Desktop isn't available for Linux; MCPyoyo manages Claude Code, VS Code, Gemini CLI, Codex and Cursor there.</p>
+    <p class="inst-note">Want to know when it's ready? Email <a href="mailto:hello@mcpyoyo.com">hello@mcpyoyo.com</a>.</p>
   </div>
 
   <div class="inst-foot">

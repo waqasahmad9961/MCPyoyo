@@ -299,8 +299,10 @@ console.log("site:", kb(path.join(site, "dist", "mcpyoyo-site.html")), "| artboa
   const dl = path.join(site, "downloads");
   const skipped = [];
   for (const f of fs.existsSync(dl) ? fs.readdirSync(dl) : []) {
-    if (fs.statSync(path.join(dl, f)).size > 25 * 1024 * 1024) skipped.push(f);
+    // Only the tested Mac installers are published for now; Windows and Linux are "coming soon".
+    if (!f.startsWith("MCPyoyo-mac-")) skipped.push(f + " (not released yet)");
+    else if (fs.statSync(path.join(dl, f)).size > 25 * 1024 * 1024) skipped.push(f);
     else fs.copyFileSync(path.join(dl, f), path.join(out, "downloads", f));
   }
-  console.log("deploy folder ready" + (skipped.length ? ` (left out, over 25 MB: ${skipped.join(", ")})` : ""));
+  console.log("deploy folder ready" + (skipped.length ? ` (left out: ${skipped.join(", ")})` : ""));
 }

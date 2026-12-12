@@ -238,6 +238,12 @@ button.btn { cursor: pointer; font-family: var(--mono); }
 .inst-card b { font: 800 18px var(--display); }
 .inst-card small { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
 .inst-card .btn { margin-top: auto; justify-content: center; }
+.inst-card.is-soon { background: var(--bone-2); }
+.inst-card.is-soon b, .inst-card.is-soon .arch { opacity: .6; }
+.btn-soon { background: transparent; color: var(--muted); border: 1.5px dashed var(--line); cursor: not-allowed; box-shadow: none; transform: none; }
+.btn-soon:hover { transform: none; }
+.soon-tag { font: 700 10.5px var(--mono); text-transform: uppercase; letter-spacing: .04em; background: var(--bone-2); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 2px 5px; }
+.inst-tabs [role="tab"][aria-selected="true"] .soon-tag { background: #FFFFFF; }
 .inst-help { margin-top: 18px; border-bottom: 0; }
 .inst-help summary { justify-content: flex-start; font-family: var(--mono); }
 .inst-help summary { font: 700 14.5px var(--mono); padding: 10px 0; min-height: 44px; display: flex; align-items: center; gap: 10px; }
@@ -352,7 +358,7 @@ table.ct { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 
 
 <header class="board-head">
   <div>
-    <p>MCPyoyo · website · design board v1 · 2026-12-09</p>
+    <p>MCPyoyo · website · design board v1 · 2026-12-12</p>
     <h1>Website design board</h1>
   </div>
   <p>Direction from UI UX Pro Max: <b>Product Demo + Features</b> landing pattern,<br>bold/brutalist style, spacious density. Brand palette and type are fixed by MCPyoyo.</p>
@@ -449,7 +455,7 @@ table.ct { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 
   <meta charset=&quot;utf-8&quot;>
   <meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;>
   <title>MCPyoyo: switch MCP servers on and off, no JSON required</title>
-  <meta name=&quot;description&quot; content=&quot;MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor. For macOS, Windows and Linux. No JSON editing.&quot;>
+  <meta name=&quot;description&quot; content=&quot;MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor. For macOS (Apple Silicon and Intel). Windows and Linux coming soon. No JSON editing.&quot;>
   <link rel=&quot;canonical&quot; href=&quot;https://mcpyoyo.com/&quot;>
   <meta name=&quot;theme-color&quot; content=&quot;#C15334&quot;>
   <link rel=&quot;icon&quot; href=&quot;data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIuMCA1MTIuMCIgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiPjx0aXRsZT5NQ1B5b3lvPC90aXRsZT48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iI0MxNTMzNCIvPjxyZWN0IHg9IjEyMi40IiB5PSIxMTkuODM5OTk5OTk5OTk5OTciIHdpZHRoPSIyNjcuMiIgaGVpZ2h0PSI5OC4yNDAwMDAwMDAwMDAwMSIgcng9IjQ5LjEyMDAwMDAwMDAwMDAwNSIgZmlsbD0iIzlDM0YyNSIgc3Ryb2tlPSIjRjJFOERDIiBzdHJva2Utd2lkdGg9IjQwIi8+PGNpcmNsZSBjeD0iMzQwLjQ4IiBjeT0iMTY4Ljk1OTk5OTk5OTk5OTk4IiByPSIxNy44NTYwMDAwMDAwMDAwMDUiIGZpbGw9IiNCNkZGMkUiLz48cmVjdCB4PSIxMjIuNCIgeT0iMjkzLjkxOTk5OTk5OTk5OTk2IiB3aWR0aD0iMjY3LjIiIGhlaWdodD0iOTguMjQwMDAwMDAwMDAwMDEiIHJ4PSI0OS4xMjAwMDAwMDAwMDAwMDUiIGZpbGw9IiM5QzNGMjUiIHN0cm9rZT0iI0YyRThEQyIgc3Ryb2tlLXdpZHRoPSI0MCIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTcxLjUyIiBjeT0iMzQzLjAzOTk5OTk5OTk5OTk2IiByPSIxNy44NTYwMDAwMDAwMDAwMDUiIGZpbGw9IiNGMkU4REMiLz48L3N2Zz4K&quot; type=&quot;image/svg+xml&quot;>
@@ -698,6 +704,12 @@ button.btn { cursor: pointer; font-family: var(--mono); }
 .inst-card b { font: 800 18px var(--display); }
 .inst-card small { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
 .inst-card .btn { margin-top: auto; justify-content: center; }
+.inst-card.is-soon { background: var(--bone-2); }
+.inst-card.is-soon b, .inst-card.is-soon .arch { opacity: .6; }
+.btn-soon { background: transparent; color: var(--muted); border: 1.5px dashed var(--line); cursor: not-allowed; box-shadow: none; transform: none; }
+.btn-soon:hover { transform: none; }
+.soon-tag { font: 700 10.5px var(--mono); text-transform: uppercase; letter-spacing: .04em; background: var(--bone-2); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 2px 5px; }
+.inst-tabs [role=&quot;tab&quot;][aria-selected=&quot;true&quot;] .soon-tag { background: #FFFFFF; }
 .inst-help { margin-top: 18px; border-bottom: 0; }
 .inst-help summary { justify-content: flex-start; font-family: var(--mono); }
 .inst-help summary { font: 700 14.5px var(--mono); padding: 10px 0; min-height: 44px; display: flex; align-items: center; gap: 10px; }
@@ -763,7 +775,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
 
 </style>
   <script type=&quot;application/ld+json&quot;>
-  {&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;SoftwareApplication&quot;,&quot;name&quot;:&quot;MCPyoyo&quot;,&quot;operatingSystem&quot;:&quot;macOS 11+, Windows 10/11, Linux&quot;,&quot;applicationCategory&quot;:&quot;DeveloperApplication&quot;,&quot;description&quot;:&quot;Switch MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor without editing JSON.&quot;,&quot;offers&quot;:{&quot;@type&quot;:&quot;Offer&quot;,&quot;price&quot;:&quot;0&quot;,&quot;priceCurrency&quot;:&quot;USD&quot;},&quot;url&quot;:&quot;https://mcpyoyo.com/&quot;}
+  {&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;SoftwareApplication&quot;,&quot;name&quot;:&quot;MCPyoyo&quot;,&quot;operatingSystem&quot;:&quot;macOS 11+&quot;,&quot;applicationCategory&quot;:&quot;DeveloperApplication&quot;,&quot;description&quot;:&quot;Switch MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor without editing JSON.&quot;,&quot;offers&quot;:{&quot;@type&quot;:&quot;Offer&quot;,&quot;price&quot;:&quot;0&quot;,&quot;priceCurrency&quot;:&quot;USD&quot;},&quot;url&quot;:&quot;https://mcpyoyo.com/&quot;}
   </script>
 </head>
 <body>
@@ -799,7 +811,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
             </button>
             <a class=&quot;btn btn-ghost&quot; href=&quot;#how&quot;>See how it works</a>
           </div>
-          <p class=&quot;meta&quot;>Free beta · v0.1 · macOS (Apple Silicon and Intel) · Windows 64 and 32-bit · Linux · <a href=&quot;#install&quot;>First-launch note</a> · <a href=&quot;https://github.com/waqasahmad9961/MCPyoyo/blob/main/docs/USER-GUIDE.md&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>User guide</a> · <a href=&quot;https://github.com/waqasahmad9961/MCPyoyo&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>GitHub</a></p>
+          <p class=&quot;meta&quot;>Free beta · v0.1 · macOS (Apple Silicon and Intel) · Windows and Linux coming soon · <a href=&quot;#install&quot;>First-launch note</a> · <a href=&quot;https://github.com/waqasahmad9961/MCPyoyo/blob/main/docs/USER-GUIDE.md&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>User guide</a> · <a href=&quot;https://github.com/waqasahmad9961/MCPyoyo&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>GitHub</a></p>
         </div>
 
         <div class=&quot;demo&quot; id=&quot;demo&quot; aria-label=&quot;Interactive example: switch a server on and off&quot;>
@@ -1051,7 +1063,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
         </details>
         <details>
           <summary>Is there a Windows or Linux version?</summary>
-          <p>Yes, both are in beta: Windows 10/11 (64-bit and 32-bit) and Linux (AppImage and .deb). Claude Desktop isn't available for Linux, so there MCPyoyo manages Claude Code, VS Code, Gemini CLI, Codex and Cursor.</p>
+          <p>Coming soon. We're still testing MCPyoyo on Windows 10/11 and Linux, so for now only the Mac versions (Apple Silicon and Intel) are available. Email <a href=&quot;mailto:hello@mcpyoyo.com&quot;>hello@mcpyoyo.com</a> if you'd like to hear when they're ready.</p>
         </details>
         <details>
           <summary>Is MCPyoyo made by Anthropic?</summary>
@@ -1085,10 +1097,10 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       macOS</button>
     <button role=&quot;tab&quot; id=&quot;tab-win&quot; aria-controls=&quot;panel-win&quot; aria-selected=&quot;false&quot; tabindex=&quot;-1&quot;>
       <svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><rect x=&quot;3&quot; y=&quot;4&quot; width=&quot;18&quot; height=&quot;13&quot; rx=&quot;1.5&quot;/><path d=&quot;M8 21h8M12 17v4&quot;/></svg>
-      Windows</button>
+      Windows <span class=&quot;soon-tag&quot;>Soon</span></button>
     <button role=&quot;tab&quot; id=&quot;tab-linux&quot; aria-controls=&quot;panel-linux&quot; aria-selected=&quot;false&quot; tabindex=&quot;-1&quot;>
       <svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M4 17l6-6-6-6M12 19h8&quot;/></svg>
-      Linux</button>
+      Linux <span class=&quot;soon-tag&quot;>Soon</span></button>
   </div>
 
   <div class=&quot;inst-panel&quot; role=&quot;tabpanel&quot; id=&quot;panel-mac&quot; aria-labelledby=&quot;tab-mac&quot;>
@@ -1107,28 +1119,26 @@ button.btn { cursor: pointer; font-family: var(--mono); }
 
   <div class=&quot;inst-panel&quot; role=&quot;tabpanel&quot; id=&quot;panel-win&quot; aria-labelledby=&quot;tab-win&quot; hidden>
     <h3>MCPyoyo for Windows</h3>
-    <p class=&quot;inst-sub&quot;>For Windows 10/11. Choose 64-bit (x64) for modern PCs or 32-bit (x86) for older systems.</p>
+    <p class=&quot;inst-sub&quot;>Coming soon. We're still testing the Windows version, so it isn't available yet.</p>
     <div class=&quot;inst-cards&quot;>
-      <div class=&quot;inst-card&quot;><span class=&quot;arch&quot;>x64</span><b>Windows 10/11 · 64-bit</b><small>Recommended for modern PCs</small>
-        <a class=&quot;btn btn-acid&quot; href=&quot;downloads/MCPyoyo-windows-x64-setup.exe&quot; download><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M12 4v11M7 10l5 5 5-5M5 20h14&quot;/></svg> Download .exe</a></div>
-      <div class=&quot;inst-card&quot;><span class=&quot;arch&quot;>x86</span><b>Windows · 32-bit</b><small>For older 32-bit (x86) PCs</small>
-        <a class=&quot;btn btn-acid&quot; href=&quot;downloads/MCPyoyo-windows-x86-setup.exe&quot; download><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M12 4v11M7 10l5 5 5-5M5 20h14&quot;/></svg> Download .exe</a></div>
+      <div class=&quot;inst-card is-soon&quot;><span class=&quot;arch&quot;>x64</span><b>Windows 10/11 · 64-bit</b><small>For modern PCs</small>
+        <span class=&quot;btn btn-soon&quot; aria-disabled=&quot;true&quot;>Coming soon</span></div>
+      <div class=&quot;inst-card is-soon&quot;><span class=&quot;arch&quot;>x86</span><b>Windows · 32-bit</b><small>For older 32-bit (x86) PCs</small>
+        <span class=&quot;btn btn-soon&quot; aria-disabled=&quot;true&quot;>Coming soon</span></div>
     </div>
-    <details class=&quot;inst-help&quot;><summary>Not sure which one you have?</summary>
-      <p>Open <b>Settings → System → About</b>. Under <b>System type</b>, “64-bit operating system” means x64; “32-bit” means x86.</p></details>
-    <p class=&quot;inst-note&quot;>Beta: if Windows shows “Windows protected your PC”, click <b>More info → Run anyway</b>.</p>
+    <p class=&quot;inst-note&quot;>Want to know when it's ready? Email <a href=&quot;mailto:hello@mcpyoyo.com&quot;>hello@mcpyoyo.com</a>.</p>
   </div>
 
   <div class=&quot;inst-panel&quot; role=&quot;tabpanel&quot; id=&quot;panel-linux&quot; aria-labelledby=&quot;tab-linux&quot; hidden>
     <h3>MCPyoyo for Linux</h3>
-    <p class=&quot;inst-sub&quot;>64-bit (x86_64). Pick the package for your system.</p>
+    <p class=&quot;inst-sub&quot;>Coming soon. We're still testing the Linux version, so it isn't available yet.</p>
     <div class=&quot;inst-cards&quot;>
-      <div class=&quot;inst-card&quot;><span class=&quot;arch&quot;>.AppImage</span><b>AppImage</b><small>Runs on most distributions (82 MB, from GitHub)</small>
-        <a class=&quot;btn btn-acid&quot; href=&quot;https://github.com/waqasahmad9961/MCPyoyo/releases/latest/download/MCPyoyo-linux-x86_64.AppImage&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M12 4v11M7 10l5 5 5-5M5 20h14&quot;/></svg> Download .AppImage</a></div>
-      <div class=&quot;inst-card&quot;><span class=&quot;arch&quot;>.deb</span><b>Debian · Ubuntu</b><small>Installs with your package manager</small>
-        <a class=&quot;btn btn-acid&quot; href=&quot;downloads/MCPyoyo-linux-amd64.deb&quot; download><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M12 4v11M7 10l5 5 5-5M5 20h14&quot;/></svg> Download .deb</a></div>
+      <div class=&quot;inst-card is-soon&quot;><span class=&quot;arch&quot;>.AppImage</span><b>AppImage</b><small>Runs on most distributions</small>
+        <span class=&quot;btn btn-soon&quot; aria-disabled=&quot;true&quot;>Coming soon</span></div>
+      <div class=&quot;inst-card is-soon&quot;><span class=&quot;arch&quot;>.deb</span><b>Debian · Ubuntu</b><small>Installs with your package manager</small>
+        <span class=&quot;btn btn-soon&quot; aria-disabled=&quot;true&quot;>Coming soon</span></div>
     </div>
-    <p class=&quot;inst-note&quot;>Claude Desktop isn't available for Linux; MCPyoyo manages Claude Code, VS Code, Gemini CLI, Codex and Cursor there.</p>
+    <p class=&quot;inst-note&quot;>Want to know when it's ready? Email <a href=&quot;mailto:hello@mcpyoyo.com&quot;>hello@mcpyoyo.com</a>.</p>
   </div>
 
   <div class=&quot;inst-foot&quot;>
@@ -1335,7 +1345,7 @@ document.querySelectorAll(&quot;.panel.after .mini&quot;).forEach((b) =>
   <meta charset=&quot;utf-8&quot;>
   <meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;>
   <title>MCPyoyo: switch MCP servers on and off, no JSON required</title>
-  <meta name=&quot;description&quot; content=&quot;MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor. For macOS, Windows and Linux. No JSON editing.&quot;>
+  <meta name=&quot;description&quot; content=&quot;MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor. For macOS (Apple Silicon and Intel). Windows and Linux coming soon. No JSON editing.&quot;>
   <link rel=&quot;canonical&quot; href=&quot;https://mcpyoyo.com/&quot;>
   <meta name=&quot;theme-color&quot; content=&quot;#C15334&quot;>
   <link rel=&quot;icon&quot; href=&quot;data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIuMCA1MTIuMCIgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiPjx0aXRsZT5NQ1B5b3lvPC90aXRsZT48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iI0MxNTMzNCIvPjxyZWN0IHg9IjEyMi40IiB5PSIxMTkuODM5OTk5OTk5OTk5OTciIHdpZHRoPSIyNjcuMiIgaGVpZ2h0PSI5OC4yNDAwMDAwMDAwMDAwMSIgcng9IjQ5LjEyMDAwMDAwMDAwMDAwNSIgZmlsbD0iIzlDM0YyNSIgc3Ryb2tlPSIjRjJFOERDIiBzdHJva2Utd2lkdGg9IjQwIi8+PGNpcmNsZSBjeD0iMzQwLjQ4IiBjeT0iMTY4Ljk1OTk5OTk5OTk5OTk4IiByPSIxNy44NTYwMDAwMDAwMDAwMDUiIGZpbGw9IiNCNkZGMkUiLz48cmVjdCB4PSIxMjIuNCIgeT0iMjkzLjkxOTk5OTk5OTk5OTk2IiB3aWR0aD0iMjY3LjIiIGhlaWdodD0iOTguMjQwMDAwMDAwMDAwMDEiIHJ4PSI0OS4xMjAwMDAwMDAwMDAwMDUiIGZpbGw9IiM5QzNGMjUiIHN0cm9rZT0iI0YyRThEQyIgc3Ryb2tlLXdpZHRoPSI0MCIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTcxLjUyIiBjeT0iMzQzLjAzOTk5OTk5OTk5OTk2IiByPSIxNy44NTYwMDAwMDAwMDAwMDUiIGZpbGw9IiNGMkU4REMiLz48L3N2Zz4K&quot; type=&quot;image/svg+xml&quot;>
@@ -1584,6 +1594,12 @@ button.btn { cursor: pointer; font-family: var(--mono); }
 .inst-card b { font: 800 18px var(--display); }
 .inst-card small { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
 .inst-card .btn { margin-top: auto; justify-content: center; }
+.inst-card.is-soon { background: var(--bone-2); }
+.inst-card.is-soon b, .inst-card.is-soon .arch { opacity: .6; }
+.btn-soon { background: transparent; color: var(--muted); border: 1.5px dashed var(--line); cursor: not-allowed; box-shadow: none; transform: none; }
+.btn-soon:hover { transform: none; }
+.soon-tag { font: 700 10.5px var(--mono); text-transform: uppercase; letter-spacing: .04em; background: var(--bone-2); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 2px 5px; }
+.inst-tabs [role=&quot;tab&quot;][aria-selected=&quot;true&quot;] .soon-tag { background: #FFFFFF; }
 .inst-help { margin-top: 18px; border-bottom: 0; }
 .inst-help summary { justify-content: flex-start; font-family: var(--mono); }
 .inst-help summary { font: 700 14.5px var(--mono); padding: 10px 0; min-height: 44px; display: flex; align-items: center; gap: 10px; }
@@ -1649,7 +1665,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
 
 </style>
   <script type=&quot;application/ld+json&quot;>
-  {&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;SoftwareApplication&quot;,&quot;name&quot;:&quot;MCPyoyo&quot;,&quot;operatingSystem&quot;:&quot;macOS 11+, Windows 10/11, Linux&quot;,&quot;applicationCategory&quot;:&quot;DeveloperApplication&quot;,&quot;description&quot;:&quot;Switch MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor without editing JSON.&quot;,&quot;offers&quot;:{&quot;@type&quot;:&quot;Offer&quot;,&quot;price&quot;:&quot;0&quot;,&quot;priceCurrency&quot;:&quot;USD&quot;},&quot;url&quot;:&quot;https://mcpyoyo.com/&quot;}
+  {&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;SoftwareApplication&quot;,&quot;name&quot;:&quot;MCPyoyo&quot;,&quot;operatingSystem&quot;:&quot;macOS 11+&quot;,&quot;applicationCategory&quot;:&quot;DeveloperApplication&quot;,&quot;description&quot;:&quot;Switch MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor without editing JSON.&quot;,&quot;offers&quot;:{&quot;@type&quot;:&quot;Offer&quot;,&quot;price&quot;:&quot;0&quot;,&quot;priceCurrency&quot;:&quot;USD&quot;},&quot;url&quot;:&quot;https://mcpyoyo.com/&quot;}
   </script>
 </head>
 <body>
@@ -1685,7 +1701,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
             </button>
             <a class=&quot;btn btn-ghost&quot; href=&quot;#how&quot;>See how it works</a>
           </div>
-          <p class=&quot;meta&quot;>Free beta · v0.1 · macOS (Apple Silicon and Intel) · Windows 64 and 32-bit · Linux · <a href=&quot;#install&quot;>First-launch note</a> · <a href=&quot;https://github.com/waqasahmad9961/MCPyoyo/blob/main/docs/USER-GUIDE.md&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>User guide</a> · <a href=&quot;https://github.com/waqasahmad9961/MCPyoyo&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>GitHub</a></p>
+          <p class=&quot;meta&quot;>Free beta · v0.1 · macOS (Apple Silicon and Intel) · Windows and Linux coming soon · <a href=&quot;#install&quot;>First-launch note</a> · <a href=&quot;https://github.com/waqasahmad9961/MCPyoyo/blob/main/docs/USER-GUIDE.md&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>User guide</a> · <a href=&quot;https://github.com/waqasahmad9961/MCPyoyo&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>GitHub</a></p>
         </div>
 
         <div class=&quot;demo&quot; id=&quot;demo&quot; aria-label=&quot;Interactive example: switch a server on and off&quot;>
@@ -1937,7 +1953,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
         </details>
         <details>
           <summary>Is there a Windows or Linux version?</summary>
-          <p>Yes, both are in beta: Windows 10/11 (64-bit and 32-bit) and Linux (AppImage and .deb). Claude Desktop isn't available for Linux, so there MCPyoyo manages Claude Code, VS Code, Gemini CLI, Codex and Cursor.</p>
+          <p>Coming soon. We're still testing MCPyoyo on Windows 10/11 and Linux, so for now only the Mac versions (Apple Silicon and Intel) are available. Email <a href=&quot;mailto:hello@mcpyoyo.com&quot;>hello@mcpyoyo.com</a> if you'd like to hear when they're ready.</p>
         </details>
         <details>
           <summary>Is MCPyoyo made by Anthropic?</summary>
@@ -1971,10 +1987,10 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       macOS</button>
     <button role=&quot;tab&quot; id=&quot;tab-win&quot; aria-controls=&quot;panel-win&quot; aria-selected=&quot;false&quot; tabindex=&quot;-1&quot;>
       <svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><rect x=&quot;3&quot; y=&quot;4&quot; width=&quot;18&quot; height=&quot;13&quot; rx=&quot;1.5&quot;/><path d=&quot;M8 21h8M12 17v4&quot;/></svg>
-      Windows</button>
+      Windows <span class=&quot;soon-tag&quot;>Soon</span></button>
     <button role=&quot;tab&quot; id=&quot;tab-linux&quot; aria-controls=&quot;panel-linux&quot; aria-selected=&quot;false&quot; tabindex=&quot;-1&quot;>
       <svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M4 17l6-6-6-6M12 19h8&quot;/></svg>
-      Linux</button>
+      Linux <span class=&quot;soon-tag&quot;>Soon</span></button>
   </div>
 
   <div class=&quot;inst-panel&quot; role=&quot;tabpanel&quot; id=&quot;panel-mac&quot; aria-labelledby=&quot;tab-mac&quot;>
@@ -1993,28 +2009,26 @@ button.btn { cursor: pointer; font-family: var(--mono); }
 
   <div class=&quot;inst-panel&quot; role=&quot;tabpanel&quot; id=&quot;panel-win&quot; aria-labelledby=&quot;tab-win&quot; hidden>
     <h3>MCPyoyo for Windows</h3>
-    <p class=&quot;inst-sub&quot;>For Windows 10/11. Choose 64-bit (x64) for modern PCs or 32-bit (x86) for older systems.</p>
+    <p class=&quot;inst-sub&quot;>Coming soon. We're still testing the Windows version, so it isn't available yet.</p>
     <div class=&quot;inst-cards&quot;>
-      <div class=&quot;inst-card&quot;><span class=&quot;arch&quot;>x64</span><b>Windows 10/11 · 64-bit</b><small>Recommended for modern PCs</small>
-        <a class=&quot;btn btn-acid&quot; href=&quot;downloads/MCPyoyo-windows-x64-setup.exe&quot; download><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M12 4v11M7 10l5 5 5-5M5 20h14&quot;/></svg> Download .exe</a></div>
-      <div class=&quot;inst-card&quot;><span class=&quot;arch&quot;>x86</span><b>Windows · 32-bit</b><small>For older 32-bit (x86) PCs</small>
-        <a class=&quot;btn btn-acid&quot; href=&quot;downloads/MCPyoyo-windows-x86-setup.exe&quot; download><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M12 4v11M7 10l5 5 5-5M5 20h14&quot;/></svg> Download .exe</a></div>
+      <div class=&quot;inst-card is-soon&quot;><span class=&quot;arch&quot;>x64</span><b>Windows 10/11 · 64-bit</b><small>For modern PCs</small>
+        <span class=&quot;btn btn-soon&quot; aria-disabled=&quot;true&quot;>Coming soon</span></div>
+      <div class=&quot;inst-card is-soon&quot;><span class=&quot;arch&quot;>x86</span><b>Windows · 32-bit</b><small>For older 32-bit (x86) PCs</small>
+        <span class=&quot;btn btn-soon&quot; aria-disabled=&quot;true&quot;>Coming soon</span></div>
     </div>
-    <details class=&quot;inst-help&quot;><summary>Not sure which one you have?</summary>
-      <p>Open <b>Settings → System → About</b>. Under <b>System type</b>, “64-bit operating system” means x64; “32-bit” means x86.</p></details>
-    <p class=&quot;inst-note&quot;>Beta: if Windows shows “Windows protected your PC”, click <b>More info → Run anyway</b>.</p>
+    <p class=&quot;inst-note&quot;>Want to know when it's ready? Email <a href=&quot;mailto:hello@mcpyoyo.com&quot;>hello@mcpyoyo.com</a>.</p>
   </div>
 
   <div class=&quot;inst-panel&quot; role=&quot;tabpanel&quot; id=&quot;panel-linux&quot; aria-labelledby=&quot;tab-linux&quot; hidden>
     <h3>MCPyoyo for Linux</h3>
-    <p class=&quot;inst-sub&quot;>64-bit (x86_64). Pick the package for your system.</p>
+    <p class=&quot;inst-sub&quot;>Coming soon. We're still testing the Linux version, so it isn't available yet.</p>
     <div class=&quot;inst-cards&quot;>
-      <div class=&quot;inst-card&quot;><span class=&quot;arch&quot;>.AppImage</span><b>AppImage</b><small>Runs on most distributions (82 MB, from GitHub)</small>
-        <a class=&quot;btn btn-acid&quot; href=&quot;https://github.com/waqasahmad9961/MCPyoyo/releases/latest/download/MCPyoyo-linux-x86_64.AppImage&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M12 4v11M7 10l5 5 5-5M5 20h14&quot;/></svg> Download .AppImage</a></div>
-      <div class=&quot;inst-card&quot;><span class=&quot;arch&quot;>.deb</span><b>Debian · Ubuntu</b><small>Installs with your package manager</small>
-        <a class=&quot;btn btn-acid&quot; href=&quot;downloads/MCPyoyo-linux-amd64.deb&quot; download><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M12 4v11M7 10l5 5 5-5M5 20h14&quot;/></svg> Download .deb</a></div>
+      <div class=&quot;inst-card is-soon&quot;><span class=&quot;arch&quot;>.AppImage</span><b>AppImage</b><small>Runs on most distributions</small>
+        <span class=&quot;btn btn-soon&quot; aria-disabled=&quot;true&quot;>Coming soon</span></div>
+      <div class=&quot;inst-card is-soon&quot;><span class=&quot;arch&quot;>.deb</span><b>Debian · Ubuntu</b><small>Installs with your package manager</small>
+        <span class=&quot;btn btn-soon&quot; aria-disabled=&quot;true&quot;>Coming soon</span></div>
     </div>
-    <p class=&quot;inst-note&quot;>Claude Desktop isn't available for Linux; MCPyoyo manages Claude Code, VS Code, Gemini CLI, Codex and Cursor there.</p>
+    <p class=&quot;inst-note&quot;>Want to know when it's ready? Email <a href=&quot;mailto:hello@mcpyoyo.com&quot;>hello@mcpyoyo.com</a>.</p>
   </div>
 
   <div class=&quot;inst-foot&quot;>

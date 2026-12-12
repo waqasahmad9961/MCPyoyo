@@ -27,9 +27,8 @@ Download the file for your computer from [mcpyoyo.com](https://mcpyoyo.com) or t
 |---|---|---|
 | Mac with Apple Silicon (M1–M4) | `MCPyoyo-mac-apple-silicon.dmg` | Open it, drag MCPyoyo to Applications |
 | Mac with Intel | `MCPyoyo-mac-intel.dmg` | Open it, drag MCPyoyo to Applications |
-| Windows 64-bit | `MCPyoyo-windows-x64-setup.exe` | Double-click and follow the steps |
-| Windows 32-bit | `MCPyoyo-windows-x86-setup.exe` | Double-click and follow the steps |
-| Linux | `.AppImage` or `.deb` | AppImage: make it executable and run it. Deb: `sudo apt install ./MCPyoyo-linux-amd64.deb` |
+| Windows | Coming soon | Still being tested |
+| Linux | Coming soon | Still being tested |
 
 Not sure which Mac you have? Apple menu → **About This Mac**: "Chip: Apple M…" means Apple Silicon, "Processor: Intel"
 means Intel.

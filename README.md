@@ -22,7 +22,7 @@
   <a href="https://github.com/waqasahmad9961/MCPyoyo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/waqasahmad9961/MCPyoyo?label=release&color=C15334"></a>
   <a href="https://github.com/waqasahmad9961/MCPyoyo/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/waqasahmad9961/MCPyoyo/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE.md"><img alt="License: FSL-1.1-ALv2" src="https://img.shields.io/badge/license-FSL--1.1--ALv2-1A1814"></a>
-  <img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-6b6359">
+  <img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%26%20Linux%20soon-6b6359">
   <img alt="Built with Tauri" src="https://img.shields.io/badge/built%20with-Tauri%202-24C8DB">
 </p>
 
@@ -78,9 +78,10 @@ Free beta, version 0.1. Pick the file for your computer:
 |---|---|
 | macOS, Apple Silicon (M1–M4) | [MCPyoyo-mac-apple-silicon.dmg](https://github.com/waqasahmad9961/MCPyoyo/releases/latest/download/MCPyoyo-mac-apple-silicon.dmg) |
 | macOS, Intel | [MCPyoyo-mac-intel.dmg](https://github.com/waqasahmad9961/MCPyoyo/releases/latest/download/MCPyoyo-mac-intel.dmg) |
-| Windows 10/11, 64-bit | [MCPyoyo-windows-x64-setup.exe](https://github.com/waqasahmad9961/MCPyoyo/releases/latest/download/MCPyoyo-windows-x64-setup.exe) · [.msi](https://github.com/waqasahmad9961/MCPyoyo/releases/latest/download/MCPyoyo-windows-x64.msi) |
-| Windows 10/11, 32-bit | [MCPyoyo-windows-x86-setup.exe](https://github.com/waqasahmad9961/MCPyoyo/releases/latest/download/MCPyoyo-windows-x86-setup.exe) · [.msi](https://github.com/waqasahmad9961/MCPyoyo/releases/latest/download/MCPyoyo-windows-x86.msi) |
-| Linux (x86_64) | [AppImage](https://github.com/waqasahmad9961/MCPyoyo/releases/latest/download/MCPyoyo-linux-x86_64.AppImage) · [.deb](https://github.com/waqasahmad9961/MCPyoyo/releases/latest/download/MCPyoyo-linux-amd64.deb) |
+| Windows 10/11 | Coming soon |
+| Linux | Coming soon |
+
+Windows and Linux are still being tested, so only the Mac versions are available for now.
 
 Every release lists SHA-256 checksums in `SHA256SUMS.txt`. You can also download from [mcpyoyo.com](https://mcpyoyo.com).
 
@@ -89,7 +90,6 @@ Every release lists SHA-256 checksums in `SHA256SUMS.txt`. You can also download
 > ```bash
 > xattr -dr com.apple.quarantine /Applications/MCPyoyo.app
 > ```
-> **Windows** may show *"Windows protected your PC"*: click **More info → Run anyway**.
 
 ## Screenshots
 
