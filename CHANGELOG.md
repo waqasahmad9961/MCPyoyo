@@ -2,7 +2,7 @@
 
 All notable changes to MCPyoyo are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
-## [0.1.0-beta5] - Unreleased
+## [0.1.0-beta5] - 2026-12-22
 
 ### Added
 - **Copilot CLI** is supported for free: it shares its settings file with Copilot in VS Code.
@@ -12,6 +12,7 @@ All notable changes to MCPyoyo are listed here. Versions follow [Semantic Versio
 ### Changed
 - **VS Code · Copilot** now uses the file Copilot reads: `~/.copilot/mcp-config.json`, or a project's `.mcp.json`. VS Code
   removes the old mode in February 2027. MCPyoyo asks for permission again because the file is new.
+- Security updates for the libraries MCPyoyo is built with.
 
 ## [0.1.0-beta4] - 2026-12-09
 
