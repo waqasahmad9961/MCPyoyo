@@ -67,7 +67,9 @@ section { padding: 104px 0; }
 /* Hero */
 .hero { padding: 24px 0 0; }
 .hero-card { background: var(--clay-700); color: var(--bone); border-radius: 28px; padding: clamp(32px, 5vw, 64px); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: center; overflow: hidden; }
-.hero h1 { font-size: clamp(52px, 8.4vw, 112px); line-height: .9; letter-spacing: -0.035em; }
+/* Sized so the headline stays on three lines beside the demo, and on phones. */
+.hero h1 { font-size: clamp(32px, 10vw, 76px); line-height: .94; letter-spacing: -0.035em; }
+@media (min-width: 921px) { .hero h1 { font-size: clamp(48px, 5.6vw, 76px); } }
 .hero h1 .acid { color: var(--acid); display: block; }
 .hero .sub { font-size: 19px; line-height: 1.55; margin-top: 24px; max-width: 520px; color: #FFFFFF; }
 .hero .ctas { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 32px; }
@@ -128,6 +130,7 @@ section { padding: 104px 0; }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 48px; counter-reset: step; }
 .step { background: #FFFFFF; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
 .step::before { counter-increment: step; content: "0" counter(step); display: block; font: 900 44px/1 var(--display); color: var(--clay); margin-bottom: 20px; }
+.steps.plain .step::before { display: none; }
 .step p { color: var(--muted); margin-top: 10px; font-size: 16px; }
 @media (max-width: 820px) { .steps { grid-template-columns: 1fr; } }
 
@@ -358,7 +361,7 @@ table.ct { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 
 
 <header class="board-head">
   <div>
-    <p>MCPyoyo · website · design board v1 · 2026-12-12</p>
+    <p>MCPyoyo · website · design board v1 · 2026-12-22</p>
     <h1>Website design board</h1>
   </div>
   <p>Direction from UI UX Pro Max: <b>Product Demo + Features</b> landing pattern,<br>bold/brutalist style, spacious density. Brand palette and type are fixed by MCPyoyo.</p>
@@ -388,7 +391,7 @@ table.ct { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 
 
 <section class="sheet">
   <div class="label">03 · Typography</div><h2>Archivo for voice, Space Mono for detail.</h2>
-  <div class="type-row"><code>Display · Archivo 900<br>52–112px · lh .9 · −3.5%</code><div style="font:900 clamp(44px,6vw,88px)/.9 var(--display);letter-spacing:-.035em">Flip MCP servers.</div></div>
+  <div class="type-row"><code>Display · Archivo 900<br>52–112px · lh .9 · −3.5%</code><div style="font:900 clamp(44px,6vw,88px)/.9 var(--display);letter-spacing:-.035em">Connect your websites.</div></div>
   <div class="type-row"><code>H2 · Archivo 900<br>36–64px · lh 1</code><div style="font:900 48px/1 var(--display);letter-spacing:-.02em">Three steps. Zero JSON.</div></div>
   <div class="type-row"><code>H3 · Archivo 800<br>22px · lh 1.15</code><div style="font:800 22px/1.15 var(--display)">Test before you restart</div></div>
   <div class="type-row"><code>Body · system sans<br>17px · lh 1.6</code><div style="font-size:17px">MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, Cursor and VS Code.</div></div>
@@ -454,16 +457,16 @@ table.ct { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 
 <head>
   <meta charset=&quot;utf-8&quot;>
   <meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;>
-  <title>MCPyoyo: switch MCP servers on and off, no JSON required</title>
-  <meta name=&quot;description&quot; content=&quot;MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor. For macOS (Apple Silicon and Intel). Windows and Linux coming soon. No JSON editing.&quot;>
+  <title>MCPyoyo: connect your websites to Claude, VS Code and other AI apps</title>
+  <meta name=&quot;description&quot; content=&quot;For web developers and agencies: connect WordPress sites and other tools to Claude, VS Code with Copilot, Gemini CLI, Codex and Cursor through MCP. No JSON editing. Free beta for Mac.&quot;>
   <link rel=&quot;canonical&quot; href=&quot;https://mcpyoyo.com/&quot;>
   <meta name=&quot;theme-color&quot; content=&quot;#C15334&quot;>
   <link rel=&quot;icon&quot; href=&quot;data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIuMCA1MTIuMCIgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiPjx0aXRsZT5NQ1B5b3lvPC90aXRsZT48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iI0MxNTMzNCIvPjxyZWN0IHg9IjEyMi40IiB5PSIxMTkuODM5OTk5OTk5OTk5OTciIHdpZHRoPSIyNjcuMiIgaGVpZ2h0PSI5OC4yNDAwMDAwMDAwMDAwMSIgcng9IjQ5LjEyMDAwMDAwMDAwMDAwNSIgZmlsbD0iIzlDM0YyNSIgc3Ryb2tlPSIjRjJFOERDIiBzdHJva2Utd2lkdGg9IjQwIi8+PGNpcmNsZSBjeD0iMzQwLjQ4IiBjeT0iMTY4Ljk1OTk5OTk5OTk5OTk4IiByPSIxNy44NTYwMDAwMDAwMDAwMDUiIGZpbGw9IiNCNkZGMkUiLz48cmVjdCB4PSIxMjIuNCIgeT0iMjkzLjkxOTk5OTk5OTk5OTk2IiB3aWR0aD0iMjY3LjIiIGhlaWdodD0iOTguMjQwMDAwMDAwMDAwMDEiIHJ4PSI0OS4xMjAwMDAwMDAwMDAwMDUiIGZpbGw9IiM5QzNGMjUiIHN0cm9rZT0iI0YyRThEQyIgc3Ryb2tlLXdpZHRoPSI0MCIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTcxLjUyIiBjeT0iMzQzLjAzOTk5OTk5OTk5OTk2IiByPSIxNy44NTYwMDAwMDAwMDAwMDUiIGZpbGw9IiNGMkU4REMiLz48L3N2Zz4K&quot; type=&quot;image/svg+xml&quot;>
   <link rel=&quot;icon&quot; href=&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADs0lEQVR4nM2XfWyTRRzHv7e+jG6GdasjzG2uqIu6xKzoHmVi7IREA/NlZiX6h4r+hxGNiTGLAYWgizEmxhiM+8Nk4ktitCTTMExMcKtmMuiADcKALMAGGyOUbS1hK4xtx/c6aBbaa8tLC5/krt/fPWnue3e/3+V5BK7BV//4aomZOj6oAWBnuxUEJdAukNXi3rp7C+Mogi1CxyrDNSXRDCldDNOHEN1Ws+nl6l87+0EiBiKTz8g2SjtbJghaLebFykTEgM9j7Ev7yq+FO+H2+hcLn6dqIyQ2cCjjiCzxlvDVG8cB6cTtQOAPGqiSlFqsjkIUPOHGXeUVjFLnfF8vRnf5MDkSYKQlmNBAXqWBe19bA3NOLqPrZ2piHCd+bkKox88oPloDJlsuKjZ9E508OHAMk+PjVKmxoOIR9rMmej95D9Ph+P/VGih8ZiVKPG9QAW2bGhA4uJ8qOZYHsmB1ZcF+5jEsfWcjFAM/fYfRTh9VLFoDC2s9KFrpoQJ+e2UF+9RwfJ2NbBoYXT+JF9/dxhFgeLsXp1u9VLFoDczdgb8b1iLYf5QqOfOeMkUa/izBsxu+5Qgw6P0RgbbtVLFoDajsf+ijL5gLOYyAIf//NHGMKjl2530oNp6kAs9+Aoc/b9BWg9aAomCJG2Wvv0114yQ6f0VCAwpbiZPHsQI5/LWVlHEkOeHBAUwM9nPb/6LuRyKSGkg3d74B2z2lKFxWC0t+AWxFpRxJTnj4JC6NjSLwTyvCp05yRE9CA/mPVqP4SineKEMswbG9O6niozVgzXfg/rXrWIY2RsDp7j0IDQ1QJSevuAx3P/gwzCzh6XAYRzc3YnJshE9i0RpwLF2OIt6Gio6vGrFo2XM41dWJ4S79auYyv9QJ97pGKt6EvAVHOnZQxaI1sGD582y1VEDX95tR/cHHCPQewH+fNnAkNV5o+oU9cGZHK9s2qli0BubuwN7mJtgKHAgc2o9QirfhQpcBY837VInzQGtAnV/5h5/BNG82B84eOcQ+dVQOKKYvhNH35XpM8UqOh9aAYn5FJatgddTE9aImH/JuwbneHkbxEe31VUHBxKWOi6oGO8sxd1E5o9QZP96HILddl/0Krjyk3opbqF5inHnUS+m/q4w35YxsZphxIq/l/EV7vdEtICspM4aE6KnZ6ndFDOx8dYnz4qWpbgZ5DNOOBELZFrMr+mmmmDUx3ZLunVArz7aY6tTkIFEDV4nkhJR1UqKGD/M4dNOoFQvBz3MhWp7+3f8D5nAZIMli5kNjv5AAAAAASUVORK5CYII=&quot; sizes=&quot;32x32&quot; type=&quot;image/png&quot;>
   <link rel=&quot;apple-touch-icon&quot; href=&quot;data:image/png;base64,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&quot;>
   <meta property=&quot;og:type&quot; content=&quot;website&quot;>
-  <meta property=&quot;og:title&quot; content=&quot;MCPyoyo: switch MCP servers on and off&quot;>
-  <meta property=&quot;og:description&quot; content=&quot;Turn MCP servers on and off for Claude Desktop, Claude Code, VS Code, Gemini CLI, Codex and Cursor. No JSON required.&quot;>
+  <meta property=&quot;og:title&quot; content=&quot;Connect your websites to your AI apps&quot;>
+  <meta property=&quot;og:description&quot; content=&quot;MCPyoyo connects WordPress sites and other tools to Claude, VS Code, Gemini CLI, Codex and Cursor. No config files. Free beta for Mac.&quot;>
   <meta property=&quot;og:url&quot; content=&quot;https://mcpyoyo.com/&quot;>
   <meta property=&quot;og:image&quot; content=&quot;https://mcpyoyo.com/assets/img/og.png&quot;>
   <meta name=&quot;twitter:card&quot; content=&quot;summary_large_image&quot;>
@@ -533,7 +536,9 @@ section { padding: 104px 0; }
 /* Hero */
 .hero { padding: 24px 0 0; }
 .hero-card { background: var(--clay-700); color: var(--bone); border-radius: 28px; padding: clamp(32px, 5vw, 64px); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: center; overflow: hidden; }
-.hero h1 { font-size: clamp(52px, 8.4vw, 112px); line-height: .9; letter-spacing: -0.035em; }
+/* Sized so the headline stays on three lines beside the demo, and on phones. */
+.hero h1 { font-size: clamp(32px, 10vw, 76px); line-height: .94; letter-spacing: -0.035em; }
+@media (min-width: 921px) { .hero h1 { font-size: clamp(48px, 5.6vw, 76px); } }
 .hero h1 .acid { color: var(--acid); display: block; }
 .hero .sub { font-size: 19px; line-height: 1.55; margin-top: 24px; max-width: 520px; color: #FFFFFF; }
 .hero .ctas { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 32px; }
@@ -594,6 +599,7 @@ section { padding: 104px 0; }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 48px; counter-reset: step; }
 .step { background: #FFFFFF; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
 .step::before { counter-increment: step; content: &quot;0&quot; counter(step); display: block; font: 900 44px/1 var(--display); color: var(--clay); margin-bottom: 20px; }
+.steps.plain .step::before { display: none; }
 .step p { color: var(--muted); margin-top: 10px; font-size: 16px; }
 @media (max-width: 820px) { .steps { grid-template-columns: 1fr; } }
 
@@ -775,7 +781,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
 
 </style>
   <script type=&quot;application/ld+json&quot;>
-  {&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;SoftwareApplication&quot;,&quot;name&quot;:&quot;MCPyoyo&quot;,&quot;operatingSystem&quot;:&quot;macOS 11+&quot;,&quot;applicationCategory&quot;:&quot;DeveloperApplication&quot;,&quot;description&quot;:&quot;Switch MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor without editing JSON.&quot;,&quot;offers&quot;:{&quot;@type&quot;:&quot;Offer&quot;,&quot;price&quot;:&quot;0&quot;,&quot;priceCurrency&quot;:&quot;USD&quot;},&quot;url&quot;:&quot;https://mcpyoyo.com/&quot;}
+  {&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;SoftwareApplication&quot;,&quot;name&quot;:&quot;MCPyoyo&quot;,&quot;operatingSystem&quot;:&quot;macOS 11+&quot;,&quot;applicationCategory&quot;:&quot;DeveloperApplication&quot;,&quot;description&quot;:&quot;Connect WordPress sites and other tools to Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor through MCP, without editing JSON.&quot;,&quot;offers&quot;:{&quot;@type&quot;:&quot;Offer&quot;,&quot;price&quot;:&quot;0&quot;,&quot;priceCurrency&quot;:&quot;USD&quot;},&quot;url&quot;:&quot;https://mcpyoyo.com/&quot;}
   </script>
 </head>
 <body>
@@ -802,8 +808,8 @@ button.btn { cursor: pointer; font-family: var(--mono); }
     <div class=&quot;wrap&quot;>
       <div class=&quot;hero-card&quot;>
         <div>
-          <h1 id=&quot;hero-title&quot;>Flip MCP<br>servers.<span class=&quot;acid&quot;>Skip the JSON.</span></h1>
-          <p class=&quot;sub&quot;>MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor. Copy a setup, allow it, done. No config files, no terminal.</p>
+          <h1 id=&quot;hero-title&quot;>Connect your<br>websites to<span class=&quot;acid&quot;>your AI apps.</span></h1>
+          <p class=&quot;sub&quot;>Let Claude, VS Code with Copilot, Gemini, Codex and Cursor work on your WordPress sites. Copy the setup from your plugin, review it and switch it on. No config files, no terminal.</p>
           <div class=&quot;ctas&quot; id=&quot;download&quot;>
             <button class=&quot;btn btn-acid&quot; type=&quot;button&quot; data-open-installer>
               <svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M12 4v11M7 10l5 5 5-5M5 20h14&quot;/></svg>
@@ -841,12 +847,26 @@ button.btn { cursor: pointer; font-family: var(--mono); }
     </div>
   </section>
 
+  <!-- Who it's for -->
+  <section id=&quot;who&quot; aria-labelledby=&quot;who-title&quot;>
+    <div class=&quot;wrap&quot;>
+      <p class=&quot;eyebrow&quot;>For web developers and agencies</p>
+      <h2 id=&quot;who-title&quot;>Every client site.<br>One list.</h2>
+      <p class=&quot;lead&quot;>Many WordPress plugins, like Elementor, can now connect to AI through MCP. MCPyoyo does the connecting, for one site or twenty.</p>
+      <div class=&quot;steps plain&quot;>
+        <div class=&quot;step&quot;><h3>Name it once</h3><p>Add each site under its own name, so you always know which one your AI app is working on.</p></div>
+        <div class=&quot;step&quot;><h3>On for today's work</h3><p>Switch on the site you're working on and leave the rest off. Turned-off sites keep their settings and passwords.</p></div>
+        <div class=&quot;step&quot;><h3>Kept to its project</h3><p>In Claude Code, VS Code, Cursor and Gemini CLI, you can connect a site only inside that client's project folder.</p></div>
+      </div>
+    </div>
+  </section>
+
   <!-- Platforms -->
   <section class=&quot;platforms&quot; id=&quot;platforms&quot; aria-labelledby=&quot;plat-title&quot;>
     <div class=&quot;wrap&quot;>
       <p class=&quot;eyebrow&quot;>Platforms</p>
-      <h2 id=&quot;plat-title&quot;>One switchboard for<br>your AI tools.</h2>
-      <p class=&quot;lead&quot;>The same MCP server, set up once, in the apps you use. More AI tools are coming in MCPyoyo Pro.</p>
+      <h2 id=&quot;plat-title&quot;>Works with the AI<br>apps you use.</h2>
+      <p class=&quot;lead&quot;>Each app stores its connections in a different file and format. MCPyoyo writes the right one for each.</p>
       <div class=&quot;plat-groups&quot;>
         <div class=&quot;plat-group&quot;>
           <h3><span class=&quot;dot on&quot; aria-hidden=&quot;true&quot;></span>Available now · free</h3>
@@ -864,7 +884,6 @@ button.btn { cursor: pointer; font-family: var(--mono); }
           <ul class=&quot;plat-list&quot;>
             <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Windsurf</b><small>Devin Desktop</small><span class=&quot;pro&quot;>Pro</span></li>
             <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Antigravity</b><small>Google</small><span class=&quot;pro&quot;>Pro</span></li>
-            <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Copilot CLI</b><small>GitHub</small><span class=&quot;pro&quot;>Pro</span></li>
             <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Zed</b><small>Editor</small><span class=&quot;pro&quot;>Pro</span></li>
             <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Cline · Roo Code</b><small>VS Code extensions</small><span class=&quot;pro&quot;>Pro</span></li>
             <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Kiro</b><small>Amazon</small><span class=&quot;pro&quot;>Pro</span></li>
@@ -872,7 +891,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
           </ul>
         </div>
       </div>
-      <p class=&quot;plat-note&quot;>Works great with WordPress MCP: Elementor, WPForms and more. ChatGPT isn't listed because its connectors are managed in your OpenAI account, not on your computer.</p>
+      <p class=&quot;plat-note&quot;>Not only for websites: GitHub, databases and any other tool that gives you an MCP setup can be added too. ChatGPT isn't listed because its connectors are managed in your OpenAI account, not on your computer.</p>
     </div>
   </section>
 
@@ -881,7 +900,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
     <div class=&quot;wrap&quot;>
       <p class=&quot;eyebrow&quot;>Before / after</p>
       <h2 id=&quot;ba-title&quot;>From config file<br>to one switch.</h2>
-      <p class=&quot;lead&quot;>Connecting an AI app to your tools shouldn't mean hunting for hidden folders and hoping a comma is in the right place.</p>
+      <p class=&quot;lead&quot;>Connecting an AI app to a website shouldn't mean hunting for hidden folders and hoping a comma is in the right place.</p>
       <div class=&quot;compare&quot;>
         <div class=&quot;panel before&quot;>
           <h3>Before: edit JSON by hand</h3>
@@ -918,11 +937,11 @@ button.btn { cursor: pointer; font-family: var(--mono); }
   <section class=&quot;guide-sec&quot; id=&quot;watch&quot; aria-labelledby=&quot;watch-title&quot;>
     <div class=&quot;wrap&quot;>
       <p class=&quot;eyebrow&quot;>Watch it work</p>
-      <h2 id=&quot;watch-title&quot;>One server.<br>Every AI app.</h2>
-      <p class=&quot;lead&quot;>Set up your WordPress or GitHub server once, then switch it on for Claude, VS Code, Gemini, Codex and Cursor in one go. Nothing is saved until you review it.</p>
+      <h2 id=&quot;watch-title&quot;>One site.<br>Every AI app.</h2>
+      <p class=&quot;lead&quot;>Set up your WordPress site once, then switch it on for Claude, VS Code, Gemini, Codex and Cursor in one go. Nothing is saved until you review it.</p>
       <div class=&quot;guide&quot;>
         <ol class=&quot;guide-steps&quot; id=&quot;guide-steps&quot;>
-          <li data-step=&quot;0&quot;><b>Pick a server</b><span>Elementor, set up once</span></li>
+          <li data-step=&quot;0&quot;><b>Pick a site</b><span>Elementor, set up once</span></li>
           <li data-step=&quot;1&quot;><b>Switch on every app</b><span>Click &quot;All on&quot;, or one at a time</span></li>
           <li data-step=&quot;2&quot;><b>Review and save</b><span>Plain-English summary, backup first</span></li>
           <li data-step=&quot;3&quot;><b>Connected everywhere</b><span>MCPyoyo restarts and checks</span></li>
@@ -957,7 +976,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       <p class=&quot;eyebrow&quot;>How it works</p>
       <h2 id=&quot;how-title&quot;>Three steps.<br>Zero JSON.</h2>
       <div class=&quot;steps&quot;>
-        <div class=&quot;step&quot;><h3>Copy the setup</h3><p>Click &quot;Copy configuration&quot; in your plugin or a README. Switch to MCPyoyo and it offers to add it. JSON and <code>claude mcp add</code> commands both work.</p></div>
+        <div class=&quot;step&quot;><h3>Copy the setup</h3><p>Click &quot;Copy configuration&quot; in your WordPress plugin. Switch to MCPyoyo and it offers to add it. JSON and <code>claude mcp add</code> commands both work.</p></div>
         <div class=&quot;step&quot;><h3>Review and allow</h3><p>See exactly what will run and which site it connects to. Missing a password? Simple fields ask for it. WordPress logins are encoded for you.</p></div>
         <div class=&quot;step&quot;><h3>Restart and connected</h3><p>MCPyoyo checks the server works, restarts Claude for you and watches until it says <b>connected</b>.</p></div>
       </div>
@@ -969,9 +988,9 @@ button.btn { cursor: pointer; font-family: var(--mono); }
     <div class=&quot;wrap&quot;>
       <p class=&quot;eyebrow&quot;>Features</p>
       <h2 id=&quot;feat-title&quot;>Everything the config<br>file never told you.</h2>
-      <p class=&quot;lead&quot;>Built for people who want MCP to just work, and careful enough for people who know exactly what's in their config.</p>
+      <p class=&quot;lead&quot;>Simple enough for your first site, and careful enough for people who know exactly what's in their config.</p>
       <div class=&quot;grid&quot;>
-        <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; aria-hidden=&quot;true&quot;><rect x=&quot;2&quot; y=&quot;7&quot; width=&quot;20&quot; height=&quot;10&quot; rx=&quot;5&quot;/><circle cx=&quot;16&quot; cy=&quot;12&quot; r=&quot;2.5&quot; fill=&quot;currentColor&quot;/></svg></div><h3>On/off switches</h3><p>Turn a server off without losing its settings. Turn it back on any time.</p></div>
+        <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; aria-hidden=&quot;true&quot;><rect x=&quot;2&quot; y=&quot;7&quot; width=&quot;20&quot; height=&quot;10&quot; rx=&quot;5&quot;/><circle cx=&quot;16&quot; cy=&quot;12&quot; r=&quot;2.5&quot; fill=&quot;currentColor&quot;/></svg></div><h3>On/off switches</h3><p>Turn a connection off without losing its settings. Turn it back on any time.</p></div>
         <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;><rect x=&quot;8&quot; y=&quot;3&quot; width=&quot;8&quot; height=&quot;4&quot; rx=&quot;1&quot;/><path d=&quot;M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2&quot;/></svg></div><h3>Add from clipboard</h3><p>Copy a setup anywhere. MCPyoyo notices and offers to add it, converted for each app.</p></div>
         <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;><rect x=&quot;4&quot; y=&quot;11&quot; width=&quot;16&quot; height=&quot;10&quot; rx=&quot;2&quot;/><path d=&quot;M8 11V7a4 4 0 0 1 8 0v4&quot;/></svg></div><h3>Password fields</h3><p>Placeholders like YOUR_TOKEN become simple, hidden fields. No more editing keys into JSON.</p></div>
         <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M5 12l5 5L20 7&quot;/></svg></div><h3>Test before you restart</h3><p>Starts the server, says hello and lists its tools, or shows the exact error.</p></div>
@@ -1024,7 +1043,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
           <div class=&quot;price&quot;>Soon <small>one-time license</small></div>
           <ul>
             <li>Everything in Free</li>
-            <li>Profiles: switch whole sets of servers at once</li>
+            <li>Profiles: switch between clients, with all their sites and tools, at once</li>
             <li>Menu bar quick toggle</li>
             <li>More AI tools: Windsurf, Antigravity, Zed, Cline and more</li>
           </ul>
@@ -1042,7 +1061,15 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       <div class=&quot;faq-list&quot;>
         <details>
           <summary>What is an MCP server?</summary>
-          <p>MCP (Model Context Protocol) lets AI apps like Claude use tools: your WordPress site, files, GitHub and more. Each tool runs as a &quot;server&quot; listed in a settings file. MCPyoyo manages that file for you.</p>
+          <p>MCP (Model Context Protocol) lets AI apps like Claude use other tools: your WordPress site, files, GitHub and more. Each connection is called a &quot;server&quot; and is listed in a settings file. MCPyoyo manages that file for you.</p>
+        </details>
+        <details>
+          <summary>Which websites can I connect?</summary>
+          <p>WordPress sites with a plugin that offers an MCP setup, such as Elementor. For other platforms, check whether they give you an MCP setup to copy (JSON or a <code>claude mcp add</code> command). If they do, paste it into MCPyoyo and press <b>Test</b> to see if it connects.</p>
+        </details>
+        <details>
+          <summary>What can the AI do on my site?</summary>
+          <p>That depends on the plugin and on the WordPress user whose password you give it. Use a user with only the access you need, and try it on a staging copy first. Switch the site off in MCPyoyo when you're done.</p>
         </details>
         <details id=&quot;install&quot;>
           <summary>macOS says &quot;MCPyoyo Not Opened&quot;. What do I do?</summary>
@@ -1055,7 +1082,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
         </details>
         <details>
           <summary>Is it safe to let it edit my config?</summary>
-          <p>It asks permission first, shows you every server before adding it, changes only the MCP section, and saves a backup before every change. Nothing leaves your Mac.</p>
+          <p>It asks permission first, shows you every server before adding it, changes only the MCP section, and saves a backup before every change. Your settings and passwords are never uploaded to us.</p>
         </details>
         <details>
           <summary>Do I need to restart Claude?</summary>
@@ -1077,7 +1104,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
   <section class=&quot;final&quot; aria-label=&quot;Download&quot;>
     <div class=&quot;wrap&quot;>
       <div class=&quot;final-card&quot;>
-        <h2>Stop editing JSON.<br><span>Start flipping switches.</span></h2>
+        <h2>Your sites are ready.<br><span>Connect your AI.</span></h2>
         <button class=&quot;btn btn-acid&quot; type=&quot;button&quot; data-open-installer>Download free</button>
       </div>
     </div>
@@ -1344,16 +1371,16 @@ document.querySelectorAll(&quot;.panel.after .mini&quot;).forEach((b) =>
 <head>
   <meta charset=&quot;utf-8&quot;>
   <meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;>
-  <title>MCPyoyo: switch MCP servers on and off, no JSON required</title>
-  <meta name=&quot;description&quot; content=&quot;MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor. For macOS (Apple Silicon and Intel). Windows and Linux coming soon. No JSON editing.&quot;>
+  <title>MCPyoyo: connect your websites to Claude, VS Code and other AI apps</title>
+  <meta name=&quot;description&quot; content=&quot;For web developers and agencies: connect WordPress sites and other tools to Claude, VS Code with Copilot, Gemini CLI, Codex and Cursor through MCP. No JSON editing. Free beta for Mac.&quot;>
   <link rel=&quot;canonical&quot; href=&quot;https://mcpyoyo.com/&quot;>
   <meta name=&quot;theme-color&quot; content=&quot;#C15334&quot;>
   <link rel=&quot;icon&quot; href=&quot;data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIuMCA1MTIuMCIgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiPjx0aXRsZT5NQ1B5b3lvPC90aXRsZT48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iI0MxNTMzNCIvPjxyZWN0IHg9IjEyMi40IiB5PSIxMTkuODM5OTk5OTk5OTk5OTciIHdpZHRoPSIyNjcuMiIgaGVpZ2h0PSI5OC4yNDAwMDAwMDAwMDAwMSIgcng9IjQ5LjEyMDAwMDAwMDAwMDAwNSIgZmlsbD0iIzlDM0YyNSIgc3Ryb2tlPSIjRjJFOERDIiBzdHJva2Utd2lkdGg9IjQwIi8+PGNpcmNsZSBjeD0iMzQwLjQ4IiBjeT0iMTY4Ljk1OTk5OTk5OTk5OTk4IiByPSIxNy44NTYwMDAwMDAwMDAwMDUiIGZpbGw9IiNCNkZGMkUiLz48cmVjdCB4PSIxMjIuNCIgeT0iMjkzLjkxOTk5OTk5OTk5OTk2IiB3aWR0aD0iMjY3LjIiIGhlaWdodD0iOTguMjQwMDAwMDAwMDAwMDEiIHJ4PSI0OS4xMjAwMDAwMDAwMDAwMDUiIGZpbGw9IiM5QzNGMjUiIHN0cm9rZT0iI0YyRThEQyIgc3Ryb2tlLXdpZHRoPSI0MCIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTcxLjUyIiBjeT0iMzQzLjAzOTk5OTk5OTk5OTk2IiByPSIxNy44NTYwMDAwMDAwMDAwMDUiIGZpbGw9IiNGMkU4REMiLz48L3N2Zz4K&quot; type=&quot;image/svg+xml&quot;>
   <link rel=&quot;icon&quot; href=&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADs0lEQVR4nM2XfWyTRRzHv7e+jG6GdasjzG2uqIu6xKzoHmVi7IREA/NlZiX6h4r+hxGNiTGLAYWgizEmxhiM+8Nk4ktitCTTMExMcKtmMuiADcKALMAGGyOUbS1hK4xtx/c6aBbaa8tLC5/krt/fPWnue3e/3+V5BK7BV//4aomZOj6oAWBnuxUEJdAukNXi3rp7C+Mogi1CxyrDNSXRDCldDNOHEN1Ws+nl6l87+0EiBiKTz8g2SjtbJghaLebFykTEgM9j7Ev7yq+FO+H2+hcLn6dqIyQ2cCjjiCzxlvDVG8cB6cTtQOAPGqiSlFqsjkIUPOHGXeUVjFLnfF8vRnf5MDkSYKQlmNBAXqWBe19bA3NOLqPrZ2piHCd+bkKox88oPloDJlsuKjZ9E508OHAMk+PjVKmxoOIR9rMmej95D9Ph+P/VGih8ZiVKPG9QAW2bGhA4uJ8qOZYHsmB1ZcF+5jEsfWcjFAM/fYfRTh9VLFoDC2s9KFrpoQJ+e2UF+9RwfJ2NbBoYXT+JF9/dxhFgeLsXp1u9VLFoDczdgb8b1iLYf5QqOfOeMkUa/izBsxu+5Qgw6P0RgbbtVLFoDajsf+ijL5gLOYyAIf//NHGMKjl2530oNp6kAs9+Aoc/b9BWg9aAomCJG2Wvv0114yQ6f0VCAwpbiZPHsQI5/LWVlHEkOeHBAUwM9nPb/6LuRyKSGkg3d74B2z2lKFxWC0t+AWxFpRxJTnj4JC6NjSLwTyvCp05yRE9CA/mPVqP4SineKEMswbG9O6niozVgzXfg/rXrWIY2RsDp7j0IDQ1QJSevuAx3P/gwzCzh6XAYRzc3YnJshE9i0RpwLF2OIt6Gio6vGrFo2XM41dWJ4S79auYyv9QJ97pGKt6EvAVHOnZQxaI1sGD582y1VEDX95tR/cHHCPQewH+fNnAkNV5o+oU9cGZHK9s2qli0BubuwN7mJtgKHAgc2o9QirfhQpcBY837VInzQGtAnV/5h5/BNG82B84eOcQ+dVQOKKYvhNH35XpM8UqOh9aAYn5FJatgddTE9aImH/JuwbneHkbxEe31VUHBxKWOi6oGO8sxd1E5o9QZP96HILddl/0Krjyk3opbqF5inHnUS+m/q4w35YxsZphxIq/l/EV7vdEtICspM4aE6KnZ6ndFDOx8dYnz4qWpbgZ5DNOOBELZFrMr+mmmmDUx3ZLunVArz7aY6tTkIFEDV4nkhJR1UqKGD/M4dNOoFQvBz3MhWp7+3f8D5nAZIMli5kNjv5AAAAAASUVORK5CYII=&quot; sizes=&quot;32x32&quot; type=&quot;image/png&quot;>
   <link rel=&quot;apple-touch-icon&quot; href=&quot;data:image/png;base64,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&quot;>
   <meta property=&quot;og:type&quot; content=&quot;website&quot;>
-  <meta property=&quot;og:title&quot; content=&quot;MCPyoyo: switch MCP servers on and off&quot;>
-  <meta property=&quot;og:description&quot; content=&quot;Turn MCP servers on and off for Claude Desktop, Claude Code, VS Code, Gemini CLI, Codex and Cursor. No JSON required.&quot;>
+  <meta property=&quot;og:title&quot; content=&quot;Connect your websites to your AI apps&quot;>
+  <meta property=&quot;og:description&quot; content=&quot;MCPyoyo connects WordPress sites and other tools to Claude, VS Code, Gemini CLI, Codex and Cursor. No config files. Free beta for Mac.&quot;>
   <meta property=&quot;og:url&quot; content=&quot;https://mcpyoyo.com/&quot;>
   <meta property=&quot;og:image&quot; content=&quot;https://mcpyoyo.com/assets/img/og.png&quot;>
   <meta name=&quot;twitter:card&quot; content=&quot;summary_large_image&quot;>
@@ -1423,7 +1450,9 @@ section { padding: 104px 0; }
 /* Hero */
 .hero { padding: 24px 0 0; }
 .hero-card { background: var(--clay-700); color: var(--bone); border-radius: 28px; padding: clamp(32px, 5vw, 64px); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: center; overflow: hidden; }
-.hero h1 { font-size: clamp(52px, 8.4vw, 112px); line-height: .9; letter-spacing: -0.035em; }
+/* Sized so the headline stays on three lines beside the demo, and on phones. */
+.hero h1 { font-size: clamp(32px, 10vw, 76px); line-height: .94; letter-spacing: -0.035em; }
+@media (min-width: 921px) { .hero h1 { font-size: clamp(48px, 5.6vw, 76px); } }
 .hero h1 .acid { color: var(--acid); display: block; }
 .hero .sub { font-size: 19px; line-height: 1.55; margin-top: 24px; max-width: 520px; color: #FFFFFF; }
 .hero .ctas { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 32px; }
@@ -1484,6 +1513,7 @@ section { padding: 104px 0; }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 48px; counter-reset: step; }
 .step { background: #FFFFFF; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
 .step::before { counter-increment: step; content: &quot;0&quot; counter(step); display: block; font: 900 44px/1 var(--display); color: var(--clay); margin-bottom: 20px; }
+.steps.plain .step::before { display: none; }
 .step p { color: var(--muted); margin-top: 10px; font-size: 16px; }
 @media (max-width: 820px) { .steps { grid-template-columns: 1fr; } }
 
@@ -1665,7 +1695,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
 
 </style>
   <script type=&quot;application/ld+json&quot;>
-  {&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;SoftwareApplication&quot;,&quot;name&quot;:&quot;MCPyoyo&quot;,&quot;operatingSystem&quot;:&quot;macOS 11+&quot;,&quot;applicationCategory&quot;:&quot;DeveloperApplication&quot;,&quot;description&quot;:&quot;Switch MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor without editing JSON.&quot;,&quot;offers&quot;:{&quot;@type&quot;:&quot;Offer&quot;,&quot;price&quot;:&quot;0&quot;,&quot;priceCurrency&quot;:&quot;USD&quot;},&quot;url&quot;:&quot;https://mcpyoyo.com/&quot;}
+  {&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;SoftwareApplication&quot;,&quot;name&quot;:&quot;MCPyoyo&quot;,&quot;operatingSystem&quot;:&quot;macOS 11+&quot;,&quot;applicationCategory&quot;:&quot;DeveloperApplication&quot;,&quot;description&quot;:&quot;Connect WordPress sites and other tools to Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor through MCP, without editing JSON.&quot;,&quot;offers&quot;:{&quot;@type&quot;:&quot;Offer&quot;,&quot;price&quot;:&quot;0&quot;,&quot;priceCurrency&quot;:&quot;USD&quot;},&quot;url&quot;:&quot;https://mcpyoyo.com/&quot;}
   </script>
 </head>
 <body>
@@ -1692,8 +1722,8 @@ button.btn { cursor: pointer; font-family: var(--mono); }
     <div class=&quot;wrap&quot;>
       <div class=&quot;hero-card&quot;>
         <div>
-          <h1 id=&quot;hero-title&quot;>Flip MCP<br>servers.<span class=&quot;acid&quot;>Skip the JSON.</span></h1>
-          <p class=&quot;sub&quot;>MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor. Copy a setup, allow it, done. No config files, no terminal.</p>
+          <h1 id=&quot;hero-title&quot;>Connect your<br>websites to<span class=&quot;acid&quot;>your AI apps.</span></h1>
+          <p class=&quot;sub&quot;>Let Claude, VS Code with Copilot, Gemini, Codex and Cursor work on your WordPress sites. Copy the setup from your plugin, review it and switch it on. No config files, no terminal.</p>
           <div class=&quot;ctas&quot; id=&quot;download&quot;>
             <button class=&quot;btn btn-acid&quot; type=&quot;button&quot; data-open-installer>
               <svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M12 4v11M7 10l5 5 5-5M5 20h14&quot;/></svg>
@@ -1731,12 +1761,26 @@ button.btn { cursor: pointer; font-family: var(--mono); }
     </div>
   </section>
 
+  <!-- Who it's for -->
+  <section id=&quot;who&quot; aria-labelledby=&quot;who-title&quot;>
+    <div class=&quot;wrap&quot;>
+      <p class=&quot;eyebrow&quot;>For web developers and agencies</p>
+      <h2 id=&quot;who-title&quot;>Every client site.<br>One list.</h2>
+      <p class=&quot;lead&quot;>Many WordPress plugins, like Elementor, can now connect to AI through MCP. MCPyoyo does the connecting, for one site or twenty.</p>
+      <div class=&quot;steps plain&quot;>
+        <div class=&quot;step&quot;><h3>Name it once</h3><p>Add each site under its own name, so you always know which one your AI app is working on.</p></div>
+        <div class=&quot;step&quot;><h3>On for today's work</h3><p>Switch on the site you're working on and leave the rest off. Turned-off sites keep their settings and passwords.</p></div>
+        <div class=&quot;step&quot;><h3>Kept to its project</h3><p>In Claude Code, VS Code, Cursor and Gemini CLI, you can connect a site only inside that client's project folder.</p></div>
+      </div>
+    </div>
+  </section>
+
   <!-- Platforms -->
   <section class=&quot;platforms&quot; id=&quot;platforms&quot; aria-labelledby=&quot;plat-title&quot;>
     <div class=&quot;wrap&quot;>
       <p class=&quot;eyebrow&quot;>Platforms</p>
-      <h2 id=&quot;plat-title&quot;>One switchboard for<br>your AI tools.</h2>
-      <p class=&quot;lead&quot;>The same MCP server, set up once, in the apps you use. More AI tools are coming in MCPyoyo Pro.</p>
+      <h2 id=&quot;plat-title&quot;>Works with the AI<br>apps you use.</h2>
+      <p class=&quot;lead&quot;>Each app stores its connections in a different file and format. MCPyoyo writes the right one for each.</p>
       <div class=&quot;plat-groups&quot;>
         <div class=&quot;plat-group&quot;>
           <h3><span class=&quot;dot on&quot; aria-hidden=&quot;true&quot;></span>Available now · free</h3>
@@ -1754,7 +1798,6 @@ button.btn { cursor: pointer; font-family: var(--mono); }
           <ul class=&quot;plat-list&quot;>
             <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Windsurf</b><small>Devin Desktop</small><span class=&quot;pro&quot;>Pro</span></li>
             <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Antigravity</b><small>Google</small><span class=&quot;pro&quot;>Pro</span></li>
-            <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Copilot CLI</b><small>GitHub</small><span class=&quot;pro&quot;>Pro</span></li>
             <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Zed</b><small>Editor</small><span class=&quot;pro&quot;>Pro</span></li>
             <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Cline · Roo Code</b><small>VS Code extensions</small><span class=&quot;pro&quot;>Pro</span></li>
             <li class=&quot;plat&quot; aria-disabled=&quot;true&quot;><b>Kiro</b><small>Amazon</small><span class=&quot;pro&quot;>Pro</span></li>
@@ -1762,7 +1805,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
           </ul>
         </div>
       </div>
-      <p class=&quot;plat-note&quot;>Works great with WordPress MCP: Elementor, WPForms and more. ChatGPT isn't listed because its connectors are managed in your OpenAI account, not on your computer.</p>
+      <p class=&quot;plat-note&quot;>Not only for websites: GitHub, databases and any other tool that gives you an MCP setup can be added too. ChatGPT isn't listed because its connectors are managed in your OpenAI account, not on your computer.</p>
     </div>
   </section>
 
@@ -1771,7 +1814,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
     <div class=&quot;wrap&quot;>
       <p class=&quot;eyebrow&quot;>Before / after</p>
       <h2 id=&quot;ba-title&quot;>From config file<br>to one switch.</h2>
-      <p class=&quot;lead&quot;>Connecting an AI app to your tools shouldn't mean hunting for hidden folders and hoping a comma is in the right place.</p>
+      <p class=&quot;lead&quot;>Connecting an AI app to a website shouldn't mean hunting for hidden folders and hoping a comma is in the right place.</p>
       <div class=&quot;compare&quot;>
         <div class=&quot;panel before&quot;>
           <h3>Before: edit JSON by hand</h3>
@@ -1808,11 +1851,11 @@ button.btn { cursor: pointer; font-family: var(--mono); }
   <section class=&quot;guide-sec&quot; id=&quot;watch&quot; aria-labelledby=&quot;watch-title&quot;>
     <div class=&quot;wrap&quot;>
       <p class=&quot;eyebrow&quot;>Watch it work</p>
-      <h2 id=&quot;watch-title&quot;>One server.<br>Every AI app.</h2>
-      <p class=&quot;lead&quot;>Set up your WordPress or GitHub server once, then switch it on for Claude, VS Code, Gemini, Codex and Cursor in one go. Nothing is saved until you review it.</p>
+      <h2 id=&quot;watch-title&quot;>One site.<br>Every AI app.</h2>
+      <p class=&quot;lead&quot;>Set up your WordPress site once, then switch it on for Claude, VS Code, Gemini, Codex and Cursor in one go. Nothing is saved until you review it.</p>
       <div class=&quot;guide&quot;>
         <ol class=&quot;guide-steps&quot; id=&quot;guide-steps&quot;>
-          <li data-step=&quot;0&quot;><b>Pick a server</b><span>Elementor, set up once</span></li>
+          <li data-step=&quot;0&quot;><b>Pick a site</b><span>Elementor, set up once</span></li>
           <li data-step=&quot;1&quot;><b>Switch on every app</b><span>Click &quot;All on&quot;, or one at a time</span></li>
           <li data-step=&quot;2&quot;><b>Review and save</b><span>Plain-English summary, backup first</span></li>
           <li data-step=&quot;3&quot;><b>Connected everywhere</b><span>MCPyoyo restarts and checks</span></li>
@@ -1847,7 +1890,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       <p class=&quot;eyebrow&quot;>How it works</p>
       <h2 id=&quot;how-title&quot;>Three steps.<br>Zero JSON.</h2>
       <div class=&quot;steps&quot;>
-        <div class=&quot;step&quot;><h3>Copy the setup</h3><p>Click &quot;Copy configuration&quot; in your plugin or a README. Switch to MCPyoyo and it offers to add it. JSON and <code>claude mcp add</code> commands both work.</p></div>
+        <div class=&quot;step&quot;><h3>Copy the setup</h3><p>Click &quot;Copy configuration&quot; in your WordPress plugin. Switch to MCPyoyo and it offers to add it. JSON and <code>claude mcp add</code> commands both work.</p></div>
         <div class=&quot;step&quot;><h3>Review and allow</h3><p>See exactly what will run and which site it connects to. Missing a password? Simple fields ask for it. WordPress logins are encoded for you.</p></div>
         <div class=&quot;step&quot;><h3>Restart and connected</h3><p>MCPyoyo checks the server works, restarts Claude for you and watches until it says <b>connected</b>.</p></div>
       </div>
@@ -1859,9 +1902,9 @@ button.btn { cursor: pointer; font-family: var(--mono); }
     <div class=&quot;wrap&quot;>
       <p class=&quot;eyebrow&quot;>Features</p>
       <h2 id=&quot;feat-title&quot;>Everything the config<br>file never told you.</h2>
-      <p class=&quot;lead&quot;>Built for people who want MCP to just work, and careful enough for people who know exactly what's in their config.</p>
+      <p class=&quot;lead&quot;>Simple enough for your first site, and careful enough for people who know exactly what's in their config.</p>
       <div class=&quot;grid&quot;>
-        <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; aria-hidden=&quot;true&quot;><rect x=&quot;2&quot; y=&quot;7&quot; width=&quot;20&quot; height=&quot;10&quot; rx=&quot;5&quot;/><circle cx=&quot;16&quot; cy=&quot;12&quot; r=&quot;2.5&quot; fill=&quot;currentColor&quot;/></svg></div><h3>On/off switches</h3><p>Turn a server off without losing its settings. Turn it back on any time.</p></div>
+        <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; aria-hidden=&quot;true&quot;><rect x=&quot;2&quot; y=&quot;7&quot; width=&quot;20&quot; height=&quot;10&quot; rx=&quot;5&quot;/><circle cx=&quot;16&quot; cy=&quot;12&quot; r=&quot;2.5&quot; fill=&quot;currentColor&quot;/></svg></div><h3>On/off switches</h3><p>Turn a connection off without losing its settings. Turn it back on any time.</p></div>
         <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;><rect x=&quot;8&quot; y=&quot;3&quot; width=&quot;8&quot; height=&quot;4&quot; rx=&quot;1&quot;/><path d=&quot;M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2&quot;/></svg></div><h3>Add from clipboard</h3><p>Copy a setup anywhere. MCPyoyo notices and offers to add it, converted for each app.</p></div>
         <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;><rect x=&quot;4&quot; y=&quot;11&quot; width=&quot;16&quot; height=&quot;10&quot; rx=&quot;2&quot;/><path d=&quot;M8 11V7a4 4 0 0 1 8 0v4&quot;/></svg></div><h3>Password fields</h3><p>Placeholders like YOUR_TOKEN become simple, hidden fields. No more editing keys into JSON.</p></div>
         <div class=&quot;feat&quot;><div class=&quot;ic&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M5 12l5 5L20 7&quot;/></svg></div><h3>Test before you restart</h3><p>Starts the server, says hello and lists its tools, or shows the exact error.</p></div>
@@ -1914,7 +1957,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
           <div class=&quot;price&quot;>Soon <small>one-time license</small></div>
           <ul>
             <li>Everything in Free</li>
-            <li>Profiles: switch whole sets of servers at once</li>
+            <li>Profiles: switch between clients, with all their sites and tools, at once</li>
             <li>Menu bar quick toggle</li>
             <li>More AI tools: Windsurf, Antigravity, Zed, Cline and more</li>
           </ul>
@@ -1932,7 +1975,15 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       <div class=&quot;faq-list&quot;>
         <details>
           <summary>What is an MCP server?</summary>
-          <p>MCP (Model Context Protocol) lets AI apps like Claude use tools: your WordPress site, files, GitHub and more. Each tool runs as a &quot;server&quot; listed in a settings file. MCPyoyo manages that file for you.</p>
+          <p>MCP (Model Context Protocol) lets AI apps like Claude use other tools: your WordPress site, files, GitHub and more. Each connection is called a &quot;server&quot; and is listed in a settings file. MCPyoyo manages that file for you.</p>
+        </details>
+        <details>
+          <summary>Which websites can I connect?</summary>
+          <p>WordPress sites with a plugin that offers an MCP setup, such as Elementor. For other platforms, check whether they give you an MCP setup to copy (JSON or a <code>claude mcp add</code> command). If they do, paste it into MCPyoyo and press <b>Test</b> to see if it connects.</p>
+        </details>
+        <details>
+          <summary>What can the AI do on my site?</summary>
+          <p>That depends on the plugin and on the WordPress user whose password you give it. Use a user with only the access you need, and try it on a staging copy first. Switch the site off in MCPyoyo when you're done.</p>
         </details>
         <details id=&quot;install&quot;>
           <summary>macOS says &quot;MCPyoyo Not Opened&quot;. What do I do?</summary>
@@ -1945,7 +1996,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
         </details>
         <details>
           <summary>Is it safe to let it edit my config?</summary>
-          <p>It asks permission first, shows you every server before adding it, changes only the MCP section, and saves a backup before every change. Nothing leaves your Mac.</p>
+          <p>It asks permission first, shows you every server before adding it, changes only the MCP section, and saves a backup before every change. Your settings and passwords are never uploaded to us.</p>
         </details>
         <details>
           <summary>Do I need to restart Claude?</summary>
@@ -1967,7 +2018,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
   <section class=&quot;final&quot; aria-label=&quot;Download&quot;>
     <div class=&quot;wrap&quot;>
       <div class=&quot;final-card&quot;>
-        <h2>Stop editing JSON.<br><span>Start flipping switches.</span></h2>
+        <h2>Your sites are ready.<br><span>Connect your AI.</span></h2>
         <button class=&quot;btn btn-acid&quot; type=&quot;button&quot; data-open-installer>Download free</button>
       </div>
     </div>
