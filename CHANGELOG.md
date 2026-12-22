@@ -50,4 +50,5 @@ All notable changes to MCPyoyo are listed here. Versions follow [Semantic Versio
 - Copy a setup anywhere and MCPyoyo offers to add it.
 - Backups and restore, a safe delete checklist, Claude's logs, and one-click restart that checks the server connected.
 
+[0.1.0-beta5]: https://github.com/waqasahmad9961/MCPyoyo/releases/tag/v0.1.0-beta5
 [0.1.0-beta4]: https://github.com/waqasahmad9961/MCPyoyo/releases/tag/v0.1.0-beta4
