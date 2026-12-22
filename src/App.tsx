@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readText } from "@tauri-apps/plugin-clipboard-manager";
 import { fromApp, parsePasted } from "./templates";
-import { api, inApp, AppProject, ClientStatus, CodeScopes, Entry, errText, kindOf, ProbeResult, ServerInfo, summary } from "./api";
+import { api, inApp, AppProject, ClientStatus, CodeScopes, Entry, errText, kindOf, OldServer, ProbeResult, ServerInfo, summary } from "./api";
 import { Editor } from "./Editor";
 import { BackupsPanel, DeleteDialog, LogsDrawer } from "./Panels";
 import { TestResult } from "./TestResult";
 import { RestartFlow } from "./Restart";
 import { Grid } from "./Grid";
+import { VscodeMove } from "./VscodeMove";
 import { shortName } from "./apps";
 import "./App.css";
 
@@ -20,7 +21,7 @@ const CLIENTS = [
 ];
 
 /** Shown greyed out: coming in MCPyoyo Pro. */
-const PRO_SOON = ["Windsurf", "Antigravity", "Copilot CLI", "Zed", "Cline", "Roo Code", "Kiro", "Amp", "OpenCode", "Continue"];
+const PRO_SOON = ["Windsurf", "Antigravity", "Zed", "Cline", "Roo Code", "Kiro", "Amp", "OpenCode", "Continue"];
 
 type View = "grid" | "servers" | "backups";
 type Pending = { on: string[]; off: string[]; any: boolean };
@@ -31,7 +32,7 @@ const appLabel = (id: string) => CLIENTS.find((c) => c.id === id)?.label ?? id;
 const APPLY_HINT: Record<string, string> = {
   "claude-code": "Start a new Claude Code session and it's there. In a session that's already open, type /mcp to reconnect.",
   cursor: "Cursor reloads its MCP servers when the file changes. If one doesn't appear, open Cursor Settings → MCP and check it's switched on.",
-  vscode: "VS Code picks up the change. Start the server from the tools menu in Chat, or run “MCP: List Servers” from the Command Palette.",
+  vscode: "Start a new Copilot chat in VS Code to use the change. To check it, run “Chat: Open Customizations” and open MCP Servers. In Copilot CLI, start a new session.",
   gemini: "Gemini CLI loads MCP servers when it starts. Start a new gemini session, then run /mcp to see it.",
   codex: "Codex loads MCP servers when it starts. Quit and reopen the Codex app, or start a new codex session in the terminal; /mcp lists them. The IDE extension uses the same settings.",
 };
@@ -65,6 +66,7 @@ function Main() {
   const reloads = appId !== "claude-desktop"; // applies changes without a restart
   const client = scope === "user" ? appId : `${appId}:${scope}`;
   const [scopes, setScopes] = useState<CodeScopes | null>(null);
+  const [oldVscode, setOldVscode] = useState<OldServer[]>([]);
   const [projects, setProjects] = useState<AppProject[] | null>(null);
   const [view, setView] = useState<View>("grid");
   const [servers, setServers] = useState<ServerInfo[] | null>(null);
@@ -125,6 +127,10 @@ function Main() {
       if (client.startsWith("cursor") || client.startsWith("vscode") || client.startsWith("gemini")) {
         api.appProjects(client.split(":")[0]).then(setProjects, () => {});
       }
+      if (client.startsWith("vscode")) {
+        // A problem in the old file must not get in the way of the new one.
+        api.vscodeOld(client).then(setOldVscode, () => setOldVscode([]));
+      }
       detectClipboard(list);
     } catch (e) {
       setLoadError(errText(e));
@@ -136,6 +142,7 @@ function Main() {
   useEffect(() => {
     setServers(null);
     setTests({});
+    setOldVscode([]);
     setLoadError(null);
   }, [client]);
 
@@ -273,7 +280,7 @@ function Main() {
             </div>
           )}
           Not affiliated with Anthropic.
-          <br />v0.1.0
+          <br />v0.1.0 beta 5
         </div>
       </aside>
 
@@ -364,7 +371,17 @@ function Main() {
         )}
 
         {view === "backups" ? (
-          <BackupsPanel client={client} onRestored={changed} />
+          <>
+            <BackupsPanel client={client} onRestored={changed} />
+            {appId === "vscode" && (
+              <BackupsPanel
+                client={client === "vscode" ? "vscode:old" : client.replace("vscode:project:", "vscode:old-project:")}
+                title="VS Code's old file"
+                optional
+                onRestored={changed}
+              />
+            )}
+          </>
         ) : (
           <section className="panel">
             <div className="panel-head">
@@ -393,6 +410,19 @@ function Main() {
               </div>
               <button className="primary" onClick={() => setEditor({})}>+ Add server</button>
             </div>
+
+            {appId === "vscode" && !loadError && (
+              <VscodeMove
+                client={client}
+                servers={oldVscode}
+                onMoved={(names, on) => changed(`Moved ${names.join(", ")}.`, on)}
+                onRemoved={(name) => {
+                  notify(`Removed the old copy of ${name}.`);
+                  refresh();
+                }}
+                onAddAgain={(name, entry) => setEditor({ initialJson: JSON.stringify({ [name]: entry }, null, 2) })}
+              />
+            )}
 
             {loadError ? (
               <div className="error-box">
@@ -571,9 +601,9 @@ const PROJECT_NOTES: Record<string, { user: string; project: string }> = {
       "Saved in the project's .gemini/settings.json, shared with everyone who opens it. Turning a server off uses Gemini's own “excluded” list.",
   },
   vscode: {
-    user: "Available in all your VS Code workspaces. Saved in your VS Code profile's mcp.json.",
+    user: "Available to Copilot in all your VS Code projects, and to Copilot CLI. Saved in ~/.copilot/mcp-config.json.",
     project:
-      "Saved in the project's .vscode/mcp.json, shared with everyone who opens it. Don't put passwords here: VS Code can ask for them with ${input:…} prompts.",
+      "Saved in the project's .mcp.json, shared with everyone who opens it. VS Code uses it once you trust the folder. Claude Code reads this file too, so turning a server off here also removes it there. Don't put passwords here: use ${NAME}.",
   },
 };
 
@@ -635,14 +665,15 @@ function AccessGate({ app, configPath, onAllow }: { app: string; configPath: str
           : app === "codex"
           ? "MCPyoyo manages MCP servers for Codex (the app, the CLI and the IDE extension all share one settings file), so you never have to edit config.toml by hand. It needs your permission to read and change:"
           : app === "cursor" || app === "vscode" || app === "gemini"
-          ? `MCPyoyo manages ${appLabel(app)}'s MCP servers for you, so you never have to edit mcp.json by hand. It needs your permission to read and change:`
+          ? `MCPyoyo manages ${appLabel(app)}'s MCP servers for you, so you never have to edit ${app === "vscode" ? "a settings file" : "mcp.json"} by hand.${app === "vscode" ? " Copilot CLI uses the same file." : ""} It needs your permission to read and change:`
           : "MCPyoyo manages Claude's MCP servers for you, so you never have to open Settings → Developer or edit a JSON file. It needs your permission to read and change Claude's settings file:"}
       </p>
       <p className="mono muted" style={{ overflowWrap: "anywhere" }}>
         {configPath}
         {code && " and the .mcp.json file of a project, when you choose “shared with team”"}
         {(app === "cursor" || app === "vscode" || app === "gemini") &&
-          ` and the ${({ cursor: ".cursor/mcp.json", vscode: ".vscode/mcp.json", gemini: ".gemini/settings.json" } as Record<string, string>)[app]} file of a project folder you choose`}
+          ` and the ${({ cursor: ".cursor/mcp.json", vscode: ".mcp.json", gemini: ".gemini/settings.json" } as Record<string, string>)[app]} file of a project folder you choose`}
+        {app === "vscode" && ". Also VS Code's older mcp.json files, only to move servers out of them when you ask"}
       </p>
       <div className="gate-list">
         <div>

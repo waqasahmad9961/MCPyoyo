@@ -20,4 +20,5 @@ export PATH="$HOME/.cargo/bin:$PATH"
 MCPSB_CLAUDE_DESKTOP_CONFIG="$COPY" MCPSB_CLAUDE_CODE_CONFIG="$CODE_COPY" \
   MCPSB_CURSOR_CONFIG="$PWD/.sandbox/cursor-mcp.json" MCPSB_VSCODE_CONFIG="$PWD/.sandbox/vscode-mcp.json" \
   MCPSB_GEMINI_CONFIG="$PWD/.sandbox/gemini-settings.json" MCPSB_CODEX_CONFIG="$PWD/.sandbox/codex-config.toml" \
+  MCPSB_COPILOT_CONFIG="$PWD/.sandbox/copilot-mcp-config.json" \
   exec npm run tauri dev

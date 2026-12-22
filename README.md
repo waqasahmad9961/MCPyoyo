@@ -62,11 +62,11 @@ TOML file, pasting a block of text, hoping a comma is in the right place, and re
 |---|---|:-:|:-:|
 | Claude Desktop | `claude_desktop_config.json` | ✓ | ✓ (and checks it connects) |
 | Claude Code | `~/.claude.json` (all projects, one project) and a project's `.mcp.json` | ✓ | runs in a terminal: start a new session |
-| VS Code · Copilot | your profile's `mcp.json`, a project's `.vscode/mcp.json` | ✓ | ✓ |
+| VS Code · Copilot and Copilot CLI | `~/.copilot/mcp-config.json`, a project's `.mcp.json` | ✓ | ✓ (VS Code) |
 | Gemini CLI | `~/.gemini/settings.json`, a project's `.gemini/settings.json` | ✓ | runs in a terminal: start a new session |
 | Codex (app, CLI and IDE extension) | `~/.codex/config.toml` | ✓ | ✓ (the Codex app) |
 | Cursor | `~/.cursor/mcp.json`, a project's `.cursor/mcp.json` | ✓ | ✓ |
-| Windsurf, Antigravity, Copilot CLI, Zed, Cline, Roo Code, Kiro, Amp, OpenCode, Continue | | coming in Pro | |
+| Windsurf, Antigravity, Zed, Cline, Roo Code, Kiro, Amp, OpenCode, Continue | | coming in Pro | |
 
 ChatGPT isn't listed: its connectors are managed in your OpenAI account, not on your computer.
 

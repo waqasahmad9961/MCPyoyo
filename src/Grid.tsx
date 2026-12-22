@@ -91,7 +91,7 @@ export function Grid({
     const k = key(app, name);
     return staged.has(k) ? staged.get(k)! : !!actual(app, name)?.enabled;
   };
-  /** VS Code ${input:…} prompts only work inside VS Code, so such servers can't be copied. */
+  /** A leftover VS Code ${input:…} prompt can't be copied: no app supports it any more. */
   const copyable = (e: Entry) => !JSON.stringify(e).includes("${input:");
 
   const stage = (app: string, name: string, on: boolean) =>

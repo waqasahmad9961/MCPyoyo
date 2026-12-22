@@ -75,7 +75,18 @@ export function LogsDrawer({ name, onClose }: { name: string; onClose: () => voi
   );
 }
 
-export function BackupsPanel({ client, onRestored }: { client: string; onRestored: (msg: string) => void }) {
+export function BackupsPanel({
+  client,
+  title = "Backups",
+  optional = false,
+  onRestored,
+}: {
+  client: string;
+  title?: string;
+  /** Show nothing when there are no backups. */
+  optional?: boolean;
+  onRestored: (msg: string) => void;
+}) {
   const [list, setList] = useState<BackupInfo[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
@@ -96,11 +107,12 @@ export function BackupsPanel({ client, onRestored }: { client: string; onRestore
     }
   };
 
+  if (optional && !list?.length && !error) return null;
   return (
     <section className="panel">
       <div className="panel-head">
         <div>
-          <h1>Backups</h1>
+          <h1>{title}</h1>
           <p className="muted">A copy of the config is saved before every change. The newest 30 are kept.</p>
         </div>
         <button className="ghost" onClick={() => api.revealBackups(client)}>Show in Finder</button>

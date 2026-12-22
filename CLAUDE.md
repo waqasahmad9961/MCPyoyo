@@ -8,6 +8,7 @@ without hand-editing JSON. macOS first, Windows second. Free core + paid Pro.
 - `src-tauri/src/probe.rs` — "Test server": spawn stdio server, MCP initialize + tools/list.
 - `src-tauri/src/system.rs` — OS paths, PATH fix-up, restart Claude, logs, reveal in Finder.
 - `src-tauri/src/lib.rs` — Tauri commands (thin; run blocking work via `blocking()`).
+- `src-tauri/src/vscode_move.rs` — moves servers from VS Code's old `servers` files to the ones Copilot reads now.
 - `src-tauri/src/settings.rs` — per-client user permission; data commands refuse until granted.
 - `src/` — React UI. `api.ts` wraps every command; `templates.ts` holds add-server templates and paste parsing;
   `inputs.ts` finds missing passwords/keys/placeholders and fills them (incl. WordPress Basic auth).
@@ -23,7 +24,7 @@ without hand-editing JSON. macOS first, Windows second. Free core + paid Pro.
    Every new server goes through "Review and allow".
 7. Secrets: never log them; mask in UI; no network calls except opt-in update checks.
 8. Develop with `npm run dev:safe` (edits `.sandbox/` copies via `MCPSB_CLAUDE_DESKTOP_CONFIG` and
-   `MCPSB_CLAUDE_CODE_CONFIG`, `MCPSB_CURSOR_CONFIG`, `MCPSB_VSCODE_CONFIG`, `MCPSB_GEMINI_CONFIG`, `MCPSB_CODEX_CONFIG`; project files go under .sandbox/projects).
+   `MCPSB_CLAUDE_CODE_CONFIG`, `MCPSB_CURSOR_CONFIG`, `MCPSB_VSCODE_CONFIG`, `MCPSB_GEMINI_CONFIG`, `MCPSB_CODEX_CONFIG`, `MCPSB_COPILOT_CONFIG`; project files go under .sandbox/projects).
    Never point tests at the real config.
 9. `~/.claude.json` is Claude Code's own state file: writes must stay byte-identical outside MCP keys
    (`fidelity_on_real_file_copy` test: `MCPSB_FIDELITY_FILE=<copy> npm test`), and restores only touch MCP keys.
@@ -46,6 +47,10 @@ without hand-editing JSON. macOS first, Windows second. Free core + paid Pro.
 - M5 Pro: license (Lemon Squeezy), profiles, menu-bar quick toggle, copy servers between apps.
 - M6 Signing + notarization, updater, legal pages, real app icon.
 - Phase 2: Windows build (NSIS/MSI, code signing), then marketing.
+
+- ✅ VS Code · Copilot uses `~/.copilot/mcp-config.json` (shared with Copilot CLI) and `<project>/.mcp.json`, key `mcpServers`.
+  The old `Code/User/mcp.json` and `.vscode/mcp.json` (client ids `vscode:old`, `vscode:old-project:<path>`) are only read to
+  move servers out; VS Code drops them in February 2027. Entries we can't convert (`${input:…}`, envFile, sandbox) stay put.
 
 ## Branding
 Bundle id `com.mcpyoyo.desktop` (was `com.mcpswitchboard.app`; `migrate_old_data` in lib.rs copies the old data dir on first launch).

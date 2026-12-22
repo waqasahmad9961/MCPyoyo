@@ -14,11 +14,12 @@ pub fn is_test_mode() -> bool {
     test_env_root().is_some()
 }
 
-const TEST_ENV: [&str; 6] = [
+const TEST_ENV: [&str; 7] = [
     "MCPSB_CLAUDE_DESKTOP_CONFIG",
     "MCPSB_CLAUDE_CODE_CONFIG",
     "MCPSB_CURSOR_CONFIG",
     "MCPSB_VSCODE_CONFIG",
+    "MCPSB_COPILOT_CONFIG",
     "MCPSB_GEMINI_CONFIG",
     "MCPSB_CODEX_CONFIG",
 ];
@@ -54,8 +55,19 @@ pub fn codex_config_path() -> PathBuf {
     env_path("CODEX_HOME").unwrap_or_else(|| home().join(".codex")).join("config.toml")
 }
 
-/// VS Code's user-profile MCP file. `MCPSB_VSCODE_CONFIG` overrides it.
-pub fn vscode_config_path() -> PathBuf {
+/// GitHub Copilot's MCP file, read by Copilot in VS Code and by Copilot CLI:
+/// `$COPILOT_HOME/mcp-config.json`, default ~/.copilot/mcp-config.json.
+/// `MCPSB_COPILOT_CONFIG` overrides it.
+pub fn copilot_config_path() -> PathBuf {
+    if let Some(p) = env_path("MCPSB_COPILOT_CONFIG") {
+        return p;
+    }
+    env_path("COPILOT_HOME").unwrap_or_else(|| home().join(".copilot")).join("mcp-config.json")
+}
+
+/// VS Code's old user-profile MCP file (key "servers"). VS Code deprecated it in favour of
+/// `copilot_config_path`; we only move servers out of it. `MCPSB_VSCODE_CONFIG` overrides it.
+pub fn vscode_old_config_path() -> PathBuf {
     if let Some(p) = env_path("MCPSB_VSCODE_CONFIG") {
         return p;
     }
