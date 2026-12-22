@@ -62,12 +62,16 @@ in your clipboard"*. Click **Review and add**. Any of these works:
 - a `claude mcp add …` command
 - a Codex `[mcp_servers.name]` block or a `codex mcp add …` command
 
-**B. Paste it.** Click **+ Add server** and paste the setup into the box.
+**B. Choose what to connect.** Click **+ Add server** and pick one:
 
-**C. Start from a template.** Click **+ Add server** and pick a template: a remote server by URL, an npx or uvx
-package, Docker, or a folder on your computer.
+- **A WordPress site:** copy the setup from your plugin, then click **Paste what I copied**.
+- **Another website or service:** enter the web address it gave you for MCP, and choose how you sign in.
+- **A setup I copied:** paste JSON or a command from any website or README.
+- **Folders on this Mac:** list the folders your AI app may read and change.
 
-![Add a server](images/app-add-server.png)
+**C. Something else.** For a command, Node or Python package, or Docker, choose **Something else** and pick a template.
+
+![What do you want to connect?](images/app-add-server.png)
 
 If the setup needs a password, key or site address, MCPyoyo shows simple fields for it. For **WordPress**, enter your
 username and an *application password* (WordPress → Users → Profile → Application Passwords). MCPyoyo encodes them

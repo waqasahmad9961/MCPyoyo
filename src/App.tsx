@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { readText } from "@tauri-apps/plugin-clipboard-manager";
 import { fromApp, parsePasted } from "./templates";
 import { api, inApp, AppProject, ClientStatus, CodeScopes, Entry, errText, kindOf, OldServer, ProbeResult, ServerInfo, summary } from "./api";
@@ -8,7 +9,7 @@ import { TestResult } from "./TestResult";
 import { RestartFlow } from "./Restart";
 import { Grid } from "./Grid";
 import { VscodeMove } from "./VscodeMove";
-import { shortName } from "./apps";
+import { feedbackUrl, shortName, VERSION } from "./apps";
 import "./App.css";
 
 const CLIENTS = [
@@ -69,6 +70,21 @@ function Main() {
   const [oldVscode, setOldVscode] = useState<OldServer[]>([]);
   const [projects, setProjects] = useState<AppProject[] | null>(null);
   const [view, setView] = useState<View>("grid");
+  /** Apps that aren't on this Mac are hidden until the user asks for them. */
+  const [missing, setMissing] = useState<string[]>([]);
+  const [showAll, setShowAll] = useState(false);
+  useEffect(() => {
+    const look = () =>
+      Promise.all(CLIENTS.map((c) => api.status(c.id).then((s) => (s.installed || s.access_granted ? "" : c.id), () => ""))).then(
+        (ids) => setMissing(ids.filter(Boolean)),
+      );
+    look();
+    window.addEventListener("focus", look);
+    return () => window.removeEventListener("focus", look);
+  }, []);
+  const hiding = !showAll && missing.length < CLIENTS.length ? missing.filter((id) => id !== appId || view !== "servers") : [];
+  const hidden = hiding.join();
+  const shownApps = useMemo(() => CLIENTS.filter((c) => !hidden.split(",").includes(c.id)), [hidden]);
   const [servers, setServers] = useState<ServerInfo[] | null>(null);
   const [status, setStatus] = useState<ClientStatus | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -236,7 +252,7 @@ function Main() {
             All apps
           </button>
           <div className="nav-label">Apps</div>
-          {CLIENTS.map((c) => (
+          {shownApps.map((c) => (
             <button
               key={c.id}
               className={`nav-item ${appId === c.id && view === "servers" ? "active" : ""}`}
@@ -250,18 +266,25 @@ function Main() {
               {!c.ready && <span className="soon">Soon</span>}
             </button>
           ))}
-          <div className="nav-label">Coming in Pro</div>
-          <div className="pro-soon" aria-label="Coming soon in MCPyoyo Pro">
-            {PRO_SOON.map((p) => (
-              <span key={p} className="nav-item" aria-disabled="true">
-                {p}
-                <span className="soon">Pro</span>
-              </span>
-            ))}
-          </div>
+          {hiding.length > 0 && (
+            <button className="nav-item quiet" onClick={() => setShowAll(true)}>
+              Show {hiding.length} more
+            </button>
+          )}
+          <details className="pro-more">
+            <summary>More apps coming in Pro</summary>
+            <p>{PRO_SOON.join(", ")}</p>
+          </details>
           <div className="nav-label">Safety</div>
           <button className={`nav-item ${view === "backups" ? "active" : ""}`} onClick={() => setView("backups")}>
             Backups
+          </button>
+          <div className="nav-label">Help</div>
+          <button
+            className="nav-item"
+            onClick={() => openUrl(feedbackUrl()).catch(() => notify("Couldn't open your email app. Write to hello@mcpyoyo.com.", true))}
+          >
+            Send feedback
           </button>
         </nav>
         <div className="sidebar-foot muted">
@@ -280,14 +303,14 @@ function Main() {
             </div>
           )}
           Not affiliated with Anthropic.
-          <br />v0.1.0 beta 5
+          <br />v{VERSION}
         </div>
       </aside>
 
       <main className="main">
         {view === "grid" ? (
           <Grid
-            apps={CLIENTS.map((c) => ({ id: c.id, label: c.label }))}
+            apps={shownApps}
             notify={notify}
             onOpenApp={(id) => {
               setScopeByApp((m) => ({ ...m, [id]: "user" }));

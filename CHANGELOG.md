@@ -2,6 +2,20 @@
 
 All notable changes to MCPyoyo are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+- Adding a server starts with a simple question: **What do you want to connect?** A WordPress site, another website, a
+  setup you copied, or folders on your Mac. Commands and templates are under **Something else**.
+- **Send feedback** in the sidebar opens an email to us. It never includes your servers, passwords or keys.
+
+### Changed
+- Only the AI apps found on your Mac are listed. **Show more** brings back the others.
+- The apps coming in Pro take one line instead of nine.
+
+### Fixed
+- Adding a server to Codex now says Codex on the review screen, not Claude Desktop.
+
 ## [0.1.0-beta5] - 2026-12-22
 
 ### Added

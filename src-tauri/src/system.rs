@@ -259,6 +259,34 @@ pub fn can_restart(a: &DesktopApp) -> bool {
     return !a.linux_cmd.is_empty() && augmented_which(a.linux_cmd);
 }
 
+/// Whether an AI app seems to be on this computer: its settings are here, its command is on
+/// the PATH, or (for desktop apps) it's installed. Only looks at whether files exist.
+pub fn installed(client: &str) -> bool {
+    if is_test_mode() {
+        return true;
+    }
+    let folder = |p: PathBuf| p.parent().is_some_and(|d| d.is_dir());
+    let command = |c: &str| {
+        let exe = if cfg!(windows) { format!("{c}.cmd") } else { c.to_string() };
+        std::env::split_paths(&augmented_path()).any(|d| d.join(&exe).is_file() || d.join(format!("{c}.exe")).is_file())
+    };
+    let app = client.split(':').next().unwrap_or(client);
+    let settings = match app {
+        "claude-desktop" => folder(claude_desktop_config_path()),
+        "claude-code" => claude_code_config_path().is_file() || command("claude"),
+        "cursor" => folder(cursor_config_path()),
+        "vscode" => folder(copilot_config_path()) || folder(vscode_old_config_path()),
+        // Other Google tools use ~/.gemini too, so the folder alone doesn't count.
+        "gemini" => gemini_config_path().is_file() || command("gemini"),
+        "codex" => folder(codex_config_path()),
+        _ => true,
+    };
+    #[cfg(target_os = "macos")]
+    return settings || desktop_app(app).is_some_and(|a| mac_app_path(&a).is_some());
+    #[cfg(not(target_os = "macos"))]
+    return settings || desktop_app(app).is_some_and(|a| can_restart(&a));
+}
+
 #[cfg(all(unix, not(target_os = "macos")))]
 fn augmented_which(cmd: &str) -> bool {
     Command::new("sh").args(["-c", &format!("command -v {cmd}")]).output().is_ok_and(|o| o.status.success())
