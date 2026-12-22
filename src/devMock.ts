@@ -12,7 +12,7 @@ const seed: Record<string, Srv[]> = {
     { name: "playwright", enabled: false, entry: { command: "npx", args: ["@playwright/mcp@latest"] } },
   ],
   codex: [{ name: "context7", enabled: true, entry: { command: "npx", args: ["-y", "@upstash/context7-mcp"] } }],
-  vscode: [{ name: "playwright", enabled: true, entry: { type: "stdio", command: "npx", args: ["@playwright/mcp@latest"] } }],
+  vscode: [{ name: "playwright", enabled: true, entry: { type: "stdio", command: "npx", args: ["@playwright/mcp@latest"], tools: ["*"] } }],
 };
 const listFor = (client: string) => (byClient[client] ??= client === "claude-desktop" ? servers : (seed[client] ?? []));
 const servers: Srv[] = [
@@ -20,12 +20,17 @@ const servers: Srv[] = [
   { name: "github", enabled: false, entry: { command: "npx", args: ["-y", "@modelcontextprotocol/server-github"], env: { GITHUB_TOKEN: "ghp_x" } } },
   { name: "my-wordpress-site", enabled: true, entry: { command: "npx", args: ["-y", "mcp-remote", "https://glitz.example/wp-json/mcp/v1", "--header", "Authorization: Basic xxxx"] } },
 ];
+let oldVscode = [
+  { name: "context7", enabled: true, entry: { type: "http", url: "https://mcp.context7.com/mcp" }, state: "ready", reason: null },
+  { name: "my-shop", enabled: false, entry: { type: "http", url: "https://shop.example/mcp" }, state: "ready", reason: null },
+  { name: "github", enabled: true, entry: { type: "http", url: "https://api.githubcopilot.com/mcp/", headers: { Authorization: "Bearer ${input:github_token}" } }, state: "review", reason: "It asks for a password or key when it starts, which the new format can't do." },
+];
 let polls = 0;
 const MOCK_PATHS: Record<string, string> = {
   "claude-desktop": "/Users/you/Library/Application Support/Claude/claude_desktop_config.json",
   "claude-code": "/Users/you/.claude.json",
   cursor: "/Users/you/.cursor/mcp.json",
-  vscode: "/Users/you/Library/Application Support/Code/User/mcp.json",
+  vscode: "/Users/you/.copilot/mcp-config.json",
   gemini: "/Users/you/.gemini/settings.json",
   codex: "/Users/you/.codex/config.toml",
 };
@@ -59,9 +64,17 @@ const wait = () => new Promise((r) => setTimeout(r, 150));
         if (!mockProjects.includes(path)) mockProjects.push(path);
         return path;
       }
-      case "add_vscode_inputs":
-        console.log("[mock] inputs", JSON.stringify(a.inputs));
-        return a.inputs.length;
+      case "vscode_old_servers":
+        if (a.client !== "vscode") return [];
+        return oldVscode.map((s) =>
+          listFor("vscode").some((x) => x.name === s.name) ? { ...s, state: "exists", reason: "A server with this name is already in the new file." } : s,
+        );
+      case "vscode_move_servers": {
+        const go = oldVscode.filter((s) => s.state === "ready");
+        oldVscode = oldVscode.filter((s) => s.state !== "ready");
+        go.forEach((s) => listFor("vscode").push({ name: s.name, enabled: s.enabled, entry: { ...s.entry, tools: ["*"] } }));
+        return go.map((s) => s.name);
+      }
       case "save_server": {
         const servers = listFor(a.client);
         const i = servers.findIndex((s) => s.name === (a.originalName ?? a.name));
@@ -72,7 +85,7 @@ const wait = () => new Promise((r) => setTimeout(r, 150));
       }
       case "import_servers":
         return Object.entries(a.servers).map(([name, entry]) => (listFor(a.client).push({ name, enabled: true, entry: entry as any }), { name, ok: true, error: null }));
-      case "delete_server": { const servers = listFor(a.client); servers.splice(servers.findIndex((s) => s.name === a.name), 1); return null; }
+      case "delete_server": if (a.client === "vscode:old") { oldVscode = oldVscode.filter((s) => s.name !== a.name); return null; } { const servers = listFor(a.client); servers.splice(servers.findIndex((s) => s.name === a.name), 1); return null; }
       case "list_backups": return [];
       case "restart_claude": case "restart_app": await new Promise((r) => setTimeout(r, 1500)); return Date.now();
       case "claude_connection_status": {

@@ -14,7 +14,8 @@ Codex and Cursor) without editing settings files. This guide takes about five mi
 8. [Undo anything with Backups](#8-undo-anything-with-backups)
 9. [Remove a server safely](#9-remove-a-server-safely)
 10. [Projects: servers for one folder only](#10-projects-servers-for-one-folder-only)
-11. [Troubleshooting](#11-troubleshooting)
+11. [VS Code's new settings file](#11-vs-codes-new-settings-file)
+12. [Troubleshooting](#12-troubleshooting)
 
 ---
 
@@ -39,8 +40,6 @@ means Intel.
 ```bash
 xattr -dr com.apple.quarantine /Applications/MCPyoyo.app
 ```
-
-**Windows** may show *"Windows protected your PC"*: click **More info → Run anyway**.
 
 ## 2. Allow access to an app
 
@@ -99,9 +98,6 @@ Click **Review changes**. Each change is listed in plain words, with what will r
 
 Click **Allow and save**. MCPyoyo makes a backup of each file first, then saves.
 
-> Servers that use VS Code's password prompts (`${input:…}`) can't be copied to other apps, because those prompts only
-> work inside VS Code. Add them in the other app with **+ Add server**.
-
 ## 5. Apply the change: restart or new session
 
 Most AI apps read their MCP servers when they start. After a change, MCPyoyo offers to restart the app for you:
@@ -153,11 +149,27 @@ Some apps can also keep servers for one project folder:
   project's `.mcp.json`).
 - **Cursor, VS Code, Gemini CLI:** "Where:" → *All projects* or **Choose project folder…**
 
-Files shared with a team are usually committed to git, so don't put passwords in them. Use `${VAR}` / `${env:NAME}`
-placeholders, or VS Code's password prompts. **All apps** shows the all-projects settings; project servers are on each
+VS Code and Claude Code share the project's `.mcp.json`. VS Code uses it once you trust the folder. If you turn a server off there from the VS Code page, Claude Code
+won't see it either.
+
+Files shared with a team are usually committed to git, so don't put passwords in them. Use placeholders instead: `${NAME}`
+for Claude Code and VS Code, `${env:NAME}` for Cursor. **All apps** shows the all-projects settings; project servers are on each
 app's own page.
 
-## 11. Troubleshooting
+## 11. VS Code's new settings file
+
+VS Code changed where Copilot reads MCP servers. It now uses `~/.copilot/mcp-config.json`, the same file as Copilot CLI,
+and removes the old mode in **February 2027**. MCPyoyo uses the new file since beta 5, so it asks for your permission
+again the first time you open **VS Code · Copilot**.
+
+If you still have servers in the old file, a yellow note appears on that page. Click **Review and move**:
+
+- Servers that can be moved are listed. Servers that are off stay off.
+- A server that asked for a password when it started can't be moved as it is. Click **Add it again** and type the
+  password once. Then click **Remove old copy**.
+- Both files are backed up first, and **Backups** can restore either one.
+
+## 12. Troubleshooting
 
 | Problem | Fix |
 |---|---|

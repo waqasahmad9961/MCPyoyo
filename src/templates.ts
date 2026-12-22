@@ -66,7 +66,7 @@ export const TEMPLATES: Template[] = [
  * Understands the shapes people paste: a full config ({"mcpServers": {...}}),
  * a map of servers ({"name": {...}}), or a single entry ({"command": ...}).
  */
-export type Pasted = { servers?: Record<string, Entry>; single?: Entry; error?: string; inputs?: unknown[] };
+export type Pasted = { servers?: Record<string, Entry>; single?: Entry; error?: string };
 
 export function parsePasted(text: string): Pasted {
   if (/^\s*claude\s+mcp\s+add/.test(text)) return parseClaudeCommand(text);
@@ -86,10 +86,8 @@ export function parsePasted(text: string): Pasted {
   const obj = v as Record<string, unknown>;
   const looksLikeEntry = (x: unknown) =>
     !!x && typeof x === "object" && ("command" in (x as object) || "url" in (x as object));
-  // VS Code configs carry "inputs" (password prompts) that their servers refer to.
-  const inputs = Array.isArray(obj.inputs) ? (obj.inputs as unknown[]) : undefined;
   for (const key of ["mcpServers", "servers"]) {
-    if (obj[key] && typeof obj[key] === "object") return { servers: obj[key] as Record<string, Entry>, inputs };
+    if (obj[key] && typeof obj[key] === "object") return { servers: obj[key] as Record<string, Entry> };
   }
   if (looksLikeEntry(obj)) return { single: obj as Entry };
   const values = Object.values(obj);
@@ -241,6 +239,57 @@ function parseClaudeCommand(text: string): { servers?: Record<string, Entry>; er
   return { servers: { [name]: e } };
 }
 
+const PROMPT_RE = /\$\{input:([^}]+)\}/;
+
+/**
+ * Older VS Code setups ask for passwords with `${input:name}`. No app MCPyoyo writes to
+ * supports that any more, so turn each prompt into a blank that the review step asks for.
+ * Throws when the prompt is in a place we can't fill in.
+ */
+export function withoutPrompts(entry: Entry): Entry {
+  if (!PROMPT_RE.test(JSON.stringify(entry))) return entry;
+  const e: Entry = { ...entry };
+  const blank = (id: string) => `YOUR_${id.replace(/[^A-Za-z0-9]+/g, "_").toUpperCase()}`;
+  const whole = (v: string) => v.trim().match(/^\$\{input:([^}]+)\}$/);
+  if (e.env) e.env = Object.fromEntries(Object.entries(e.env).map(([k, v]) => [k, whole(String(v)) ? "" : v]));
+  if (e.headers) {
+    e.headers = Object.fromEntries(
+      Object.entries(e.headers).map(([k, v]) => {
+        const m = v.match(/^((?:bearer|basic)\s+)?\$\{input:([^}]+)\}$/i);
+        return [k, m ? (m[1] ?? "") + blank(m[2]) : v];
+      }),
+    );
+  }
+  if (e.args) {
+    e.args = e.args.map((a) => {
+      const m = a.match(/^(\s*authorization\s*:\s*basic\s+)?\$\{input:([^}]+)\}$/i);
+      return !m ? a : m[1] ? m[1] + blank(m[2]) : `<${m[2]}>`;
+    });
+  }
+  const left = JSON.stringify(e).match(PROMPT_RE);
+  if (left) throw `This setup asks for “${left[1]}” in a way MCPyoyo can't fill in. Replace ${left[0]} with the real value, then try again.`;
+  return e;
+}
+
+/**
+ * VS Code with Copilot (and Copilot CLI): `${env:NAME}` is written `${NAME}`, and `${NAME}`
+ * always means a system variable. So a value the server keeps in its own "env" (as mcp-remote
+ * setups do) is filled into the arguments. "tools" says which tools Copilot may use.
+ */
+function forCopilot(e: Entry): Entry {
+  const envRef = (v: string) => v.replace(/\$\{env:([^}]+)\}/g, "${$1}");
+  const env = e.env;
+  if (e.args) {
+    e.args = e.args.map((a) =>
+      envRef(a.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (all, k) => (env && k in env && !env[k].includes("${") ? env[k] : all))),
+    );
+  }
+  if (env) e.env = Object.fromEntries(Object.entries(env).map(([k, v]) => [k, envRef(v)]));
+  if (e.headers) e.headers = Object.fromEntries(Object.entries(e.headers).map(([k, v]) => [k, envRef(v)]));
+  if (!e.tools) e.tools = ["*"];
+  return e;
+}
+
 /**
  * Adjusts an entry to what each app expects, so a setup copied for one app works in another:
  * - Claude Desktop only runs local commands: a remote URL becomes `npx mcp-remote <url>`.
@@ -248,6 +297,11 @@ function parseClaudeCommand(text: string): { servers?: Record<string, Entry>; er
  */
 export function normalizeFor(app: string, entry: Entry): Entry {
   const e: Entry = { ...entry };
+  // Copilot's own keys: other apps don't know "tools" or the type "local".
+  if (app !== "vscode") {
+    if (Array.isArray(e.tools)) delete e.tools;
+    if (e.type === "local") e.type = "stdio";
+  }
   // Gemini CLI: Streamable HTTP is "httpUrl", SSE is "url"; no "type" field.
   if (app === "gemini") {
     if (e.url && !e.command) {
@@ -290,7 +344,7 @@ export function normalizeFor(app: string, entry: Entry): Entry {
   } else if (e.command && (app === "cursor" || app === "vscode") && !e.type) {
     e.type = "stdio";
   }
-  return e;
+  return app === "vscode" ? forCopilot(e) : e;
 }
 
 /** Reads an entry as written by an app into the common shape the UI works with. */
@@ -302,6 +356,11 @@ export function fromApp(app: string, entry: Entry): Entry {
       delete e.http_headers;
     }
     if (e.url && !e.command && !e.type) e.type = "http";
+    return e;
+  }
+  if (app === "vscode") {
+    const { tools: _, ...e }: Entry = entry;
+    if (e.type === "local") e.type = "stdio";
     return e;
   }
   if (app !== "gemini") return entry;

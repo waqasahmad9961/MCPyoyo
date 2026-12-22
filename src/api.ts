@@ -12,6 +12,8 @@ export type Entry = {
 };
 
 export type ServerInfo = { name: string; enabled: boolean; entry: Entry };
+/** A server still in VS Code's old file; `reason` says why it can't simply be moved. */
+export type OldServer = ServerInfo & { state: "ready" | "review" | "exists"; reason: string | null };
 export type BackupInfo = { file_name: string; size: number; modified_ms: number };
 export type ImportResult = { name: string; ok: boolean; error: string | null };
 export type ClientStatus = {
@@ -67,7 +69,9 @@ export const api = {
   /** Opens a folder picker; resolves to the chosen path, or null if cancelled. */
   addProject: (appId: string) => invoke<string | null>("add_project", { appId }),
   forgetProject: (appId: string, path: string) => invoke<void>("forget_project", { appId, path }),
-  addVscodeInputs: (client: string, inputs: unknown[]) => invoke<number>("add_vscode_inputs", { client, inputs }),
+  vscodeOld: (client: string) => invoke<OldServer[]>("vscode_old_servers", { client }),
+  /** Moves what can be moved to the new file; resolves to the names that moved. */
+  vscodeMove: (client: string) => invoke<string[]>("vscode_move_servers", { client }),
   revealConfig: (client: string) => invoke<void>("reveal_config", { client }),
   revealBackups: (client: string) => invoke<void>("reveal_backups", { client }),
 };

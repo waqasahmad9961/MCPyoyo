@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, Entry, errText, isSecretKey, ProbeResult, summary } from "./api";
-import { fromApp, normalizeFor, parsePasted, TEMPLATES } from "./templates";
+import { fromApp, normalizeFor, parsePasted, TEMPLATES, withoutPrompts } from "./templates";
 import { applyInputs, findInputs, hostsOf, Input, inputComplete } from "./inputs";
 import { TestResult } from "./TestResult";
 
@@ -172,18 +172,21 @@ export function Editor({ client, app, original: rawOriginal, existingNames, init
 
   /** The servers this dialog will write, before missing values are filled in. */
   const collect = (): ReviewItem[] => {
+    const item = (name: string, raw: Entry): ReviewItem => {
+      const entry = withoutPrompts(raw);
+      return { name, entry, inputs: findInputs(entry) };
+    };
     if (tab === "json") {
       if (!pasted || pasted.error) throw pasted?.error ?? "Paste a server's JSON first.";
       if (pasted.servers) {
         if (editing && pastedCount > 1) throw "When editing, paste only this one server.";
-        return Object.entries(pasted.servers).map(([n, e]) => ({ name: n, entry: e, inputs: findInputs(e) }));
+        return Object.entries(pasted.servers).map(([n, e]) => item(n, e));
       }
       const n = name.trim();
       if (!n) throw "Give the server a name (switch to the Form tab), or paste it as {\"name\": {...}}.";
-      return [{ name: n, entry: pasted.single!, inputs: findInputs(pasted.single!) }];
+      return [item(n, pasted.single!)];
     }
-    const e = formEntry();
-    return [{ name: name.trim(), entry: e, inputs: findInputs(e) }];
+    return [item(name.trim(), formEntry())];
   };
 
   /** Step 1 → step 2. New servers always get a review; edits only when something is missing. */
@@ -206,10 +209,6 @@ export function Editor({ client, app, original: rawOriginal, existingNames, init
     setError(null);
     setBusy(true);
     try {
-      // VS Code: keep the password prompts (${input:…}) the pasted servers refer to.
-      if (app === "vscode" && tab === "json" && pasted?.inputs?.length) {
-        await api.addVscodeInputs(client, pasted.inputs);
-      }
       const done: string[] = [];
       const saved: { name: string; entry: Entry }[] = [];
       const failed: string[] = [];
