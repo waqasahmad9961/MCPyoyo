@@ -2,11 +2,11 @@
 Codex and Cursor, without editing settings files.
 
 ### New in this version
-- **VS Code · Copilot is up to date.** VS Code changed where Copilot reads its MCP servers, and removes the old mode in
-  February 2027. MCPyoyo now uses the new file, and **Review and move** brings your existing servers across after
-  backing up both files. It asks for your permission again, because the file is new.
-- **Copilot CLI, free.** It shares that file with VS Code, so your servers work in both.
-- **Password prompts become simple fields.** Setups that use `${input:…}` now ask you once, in every app.
+- **Adding a server is easier.** MCPyoyo asks "What do you want to connect?": a WordPress site, another website, a setup
+  you copied, or folders on your Mac. Commands and templates are under **Something else**.
+- **A shorter list.** Only the AI apps found on your Mac are shown. **Show more** brings back the others.
+- **Send feedback.** A link in the sidebar opens an email to us. It never includes your servers, passwords or keys.
+- Adding a server to Codex now says Codex on the review screen, not Claude Desktop.
 
 ### Which file do I need?
 | System | File |

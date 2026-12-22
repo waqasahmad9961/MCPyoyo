@@ -2,7 +2,7 @@
 
 All notable changes to MCPyoyo are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+## [0.1.0-beta6] - 2026-12-23
 
 ### Added
 - Adding a server starts with a simple question: **What do you want to connect?** A WordPress site, another website, a
@@ -15,6 +15,9 @@ All notable changes to MCPyoyo are listed here. Versions follow [Semantic Versio
 
 ### Fixed
 - Adding a server to Codex now says Codex on the review screen, not Claude Desktop.
+
+### Security
+- Updated the libraries MCPyoyo is built with.
 
 ## [0.1.0-beta5] - 2026-12-22
 
