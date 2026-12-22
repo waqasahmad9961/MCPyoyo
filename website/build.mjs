@@ -163,7 +163,7 @@ table.ct { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 
 
 <section class="sheet">
   <div class="label">03 · Typography</div><h2>Archivo for voice, Space Mono for detail.</h2>
-  <div class="type-row"><code>Display · Archivo 900<br>52–112px · lh .9 · −3.5%</code><div style="font:900 clamp(44px,6vw,88px)/.9 var(--display);letter-spacing:-.035em">Flip MCP servers.</div></div>
+  <div class="type-row"><code>Display · Archivo 900<br>52–112px · lh .9 · −3.5%</code><div style="font:900 clamp(44px,6vw,88px)/.9 var(--display);letter-spacing:-.035em">Connect your websites.</div></div>
   <div class="type-row"><code>H2 · Archivo 900<br>36–64px · lh 1</code><div style="font:900 48px/1 var(--display);letter-spacing:-.02em">Three steps. Zero JSON.</div></div>
   <div class="type-row"><code>H3 · Archivo 800<br>22px · lh 1.15</code><div style="font:800 22px/1.15 var(--display)">Test before you restart</div></div>
   <div class="type-row"><code>Body · system sans<br>17px · lh 1.6</code><div style="font-size:17px">MCPyoyo turns MCP servers on and off for Claude Desktop, Claude Code, Cursor and VS Code.</div></div>
