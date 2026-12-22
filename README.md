@@ -103,8 +103,8 @@ Every release lists SHA-256 checksums in `SHA256SUMS.txt`. You can also download
 | **Review and allow.** What will run, and which passwords are copied. | **Saved.** A restart button for each app that needs one. |
 | ![Restart Codex](docs/images/app-restart.png) | ![Codex reopened](docs/images/app-restart-done.png) |
 | **Restart any app.** Codex, Cursor, VS Code or Claude. | **Done.** The app reopened with your changes. |
-| ![Add a server from a template, a paste or a command](docs/images/app-add-server.png) | ![Permission first](docs/images/app-allow-access.png) |
-| **Add a server.** Templates, pasted JSON/TOML or a command. | **Permission first.** Nothing is read until you allow it. |
+| ![Choose what to connect: a WordPress site, a web address, a copied setup or folders](docs/images/app-add-server.png) | ![Permission first](docs/images/app-allow-access.png) |
+| **Add a server.** Choose what to connect, or paste a setup. | **Permission first.** Nothing is read until you allow it. |
 
 ### The website
 

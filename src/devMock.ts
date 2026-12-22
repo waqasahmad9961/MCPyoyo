@@ -42,7 +42,7 @@ const wait = () => new Promise((r) => setTimeout(r, 150));
     await wait();
     switch (cmd) {
       case "client_status":
-        return { config_path: MOCK_PATHS[a.client.split(":")[0]] ?? MOCK_PATHS["claude-desktop"], config_exists: true, claude_running: true, can_restart: ["claude-desktop", "cursor", "vscode", "codex"].includes(a.client.split(":")[0]), is_override: false, access_granted: access };
+        return { config_path: MOCK_PATHS[a.client.split(":")[0]] ?? MOCK_PATHS["claude-desktop"], config_exists: true, claude_running: true, can_restart: ["claude-desktop", "cursor", "vscode", "codex"].includes(a.client.split(":")[0]), is_override: false, access_granted: access, installed: !["gemini", "codex"].includes(a.client.split(":")[0]) };
       case "set_access": access = a.allowed; return null;
       case "list_servers": if (!access) throw "ACCESS_NOT_GRANTED"; return listFor(a.client).map((s) => ({ ...s }));
       case "set_enabled": listFor(a.client).find((s) => s.name === a.name)!.enabled = a.enabled; return null;

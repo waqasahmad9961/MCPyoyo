@@ -219,8 +219,16 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .not-in-app .app-icon { margin: 0 auto 16px; }
 
 /* Coming in Pro */
-.pro-soon { display: flex; flex-direction: column; }
-.pro-soon .nav-item { color: var(--muted); cursor: default; opacity: .75; font-size: 13px; padding: 5px 8px; }
+.nav-item.quiet { color: var(--muted); font-size: 13px; }
+.pro-more { color: var(--muted); font-size: 13px; padding: 12px 8px 0; }
+.pro-more summary { cursor: pointer; }
+.pro-more p { margin: 6px 0 0; line-height: 1.5; }
+.choices { display: flex; flex-direction: column; gap: 8px; }
+.choice { display: flex; flex-direction: column; gap: 2px; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+.choice:hover, .choice:focus-visible { border-color: var(--accent); }
+.choice b { font-size: 14.5px; }
+.choice span { color: var(--muted); font-size: 12.5px; }
+.how { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 
 /* All apps grid */
 .grid-panel { max-width: 1100px; }

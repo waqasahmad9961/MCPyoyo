@@ -3,6 +3,8 @@ import { api, Entry, errText, isSecretKey, ProbeResult, summary } from "./api";
 import { fromApp, normalizeFor, parsePasted, TEMPLATES, withoutPrompts } from "./templates";
 import { applyInputs, findInputs, hostsOf, Input, inputComplete } from "./inputs";
 import { TestResult } from "./TestResult";
+import { readText } from "@tauri-apps/plugin-clipboard-manager";
+import { shortName } from "./apps";
 
 type Props = {
   client: string;
@@ -67,6 +69,19 @@ function KeyValueRows({
   );
 }
 
+/** First question when adding: what to connect. "advanced" is the full form with templates. */
+type Kind = "wordpress" | "url" | "paste" | "files" | "advanced";
+const CHOICES: { kind: Kind; title: string; text: string }[] = [
+  { kind: "wordpress", title: "A WordPress site", text: "With Elementor or another plugin that offers MCP" },
+  { kind: "url", title: "Another website or service", text: "It gave you a web address for MCP" },
+  { kind: "paste", title: "A setup I copied", text: "From a plugin, a website or a README" },
+  { kind: "files", title: "Folders on this Mac", text: "Let your AI app read and change files in them" },
+  { kind: "advanced", title: "Something else", text: "Command, Python, Node or Docker" },
+];
+
+/** The official filesystem server; the folders follow on their own lines. */
+const FILES_ARGS = "-y\n@modelcontextprotocol/server-filesystem";
+
 type ReviewItem = { name: string; entry: Entry; inputs: Input[] };
 
 const toRows = (env?: Record<string, string>): EnvRow[] =>
@@ -78,10 +93,11 @@ export function Editor({ client, app, original: rawOriginal, existingNames, init
   /** Claude Code connects to remote servers itself; Claude Desktop needs mcp-remote. */
   const supportsRemote = app !== "claude-desktop";
   /** The entry exactly as it will be written for this app. */
-  const appName = ({ "claude-code": "Claude Code", cursor: "Cursor", vscode: "VS Code", gemini: "Gemini CLI" } as Record<string, string>)[app] ?? "Claude";
+  const appName = shortName(app);
   const finalEntry = (i: ReviewItem) => normalizeFor(app, applyInputs(i.entry, i.inputs));
   const templates = TEMPLATES.filter((t) => !t.apps || t.apps.includes(app));
   const [tab, setTab] = useState<"form" | "json">(initialJson ? "json" : "form");
+  const [kind, setKind] = useState<Kind | null>(editing || initialJson ? "advanced" : null);
   const [templateId, setTemplateId] = useState(editing ? "" : "npx");
   const template = templates.find((t) => t.id === templateId);
 
@@ -147,6 +163,30 @@ export function Editor({ client, app, original: rawOriginal, existingNames, init
     setProbe(null);
   };
 
+  const choose = (k: Kind) => {
+    setError(null);
+    setProbe(null);
+    setKind(k);
+    setTab(k === "wordpress" || k === "paste" ? "json" : "form");
+    if (k === "url") {
+      loadEntry({ type: "http", url: "" });
+      setRemote(true);
+      setTemplateId("");
+    } else if (k === "files" || k === "advanced") {
+      if (k === "advanced") setName("");
+      pickTemplate(k === "files" ? "filesystem" : "npx");
+      if (k === "files") setArgsText(FILES_ARGS);
+    }
+  };
+  const backToChoices = () => {
+    setKind(null);
+    setName("");
+    setJsonText("");
+    setError(null);
+    setProbe(null);
+  };
+  const usesToken = headers.some((h) => h.key.toLowerCase() === "authorization");
+
   const switchTab = (next: "form" | "json") => {
     setError(null);
     if (next === "json") {
@@ -183,7 +223,7 @@ export function Editor({ client, app, original: rawOriginal, existingNames, init
         return Object.entries(pasted.servers).map(([n, e]) => item(n, e));
       }
       const n = name.trim();
-      if (!n) throw "Give the server a name (switch to the Form tab), or paste it as {\"name\": {...}}.";
+      if (!n) throw "Give it a name, for example my-website.";
       return [item(n, pasted.single!)];
     }
     return [item(name.trim(), formEntry())];
@@ -193,6 +233,8 @@ export function Editor({ client, app, original: rawOriginal, existingNames, init
   const next = async () => {
     setError(null);
     try {
+      if (kind === "url" && tab === "form" && !/^https?:\/\/[^\s/]+/.test(url.trim())) throw "Enter the full web address, starting with https://";
+      if (kind === "files" && tab === "form" && argsText.trim() === FILES_ARGS) throw "Add at least one folder.";
       const items = collect();
       if (!items[0].name) throw "Give the server a name.";
       if (editing && items.every((i) => i.inputs.length === 0)) return await commit(items);
@@ -269,8 +311,8 @@ export function Editor({ client, app, original: rawOriginal, existingNames, init
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal" role="dialog" aria-label={editing ? "Edit server" : "Add server"}>
         <header className="modal-head">
-          <h2>{review ? "Review and allow" : editing ? `Edit “${original!.name}”` : "Add a server"}</h2>
-          {!review && (
+          <h2>{review ? "Review and allow" : editing ? `Edit “${original!.name}”` : kind ? CHOICES.find((c) => c.kind === kind && kind !== "advanced")?.title ?? "Add a server" : "What do you want to connect?"}</h2>
+          {!review && (editing || kind === "advanced") && (
             <div className="seg">
               <button className={tab === "form" ? "on" : ""} onClick={() => switchTab("form")}>Form</button>
               <button className={tab === "json" ? "on" : ""} onClick={() => switchTab("json")}>Paste JSON</button>
@@ -341,7 +383,7 @@ export function Editor({ client, app, original: rawOriginal, existingNames, init
                 </div>
               ))}
               <div className="consent">
-                <strong>Allow MCPyoyo to add {review.length > 1 ? "these servers" : "this server"} to {({ "claude-code": "Claude Code", cursor: "Cursor", vscode: "VS Code", gemini: "Gemini CLI" } as Record<string, string>)[app] ?? "Claude Desktop"}?</strong>
+                <strong>Allow MCPyoyo to add {review.length > 1 ? "these servers" : "this server"} to {app === "claude-desktop" ? "Claude Desktop" : appName}?</strong>
                 <ul>
                   <li>
                     {review.some((i) => finalEntry(i).command)
@@ -354,9 +396,18 @@ export function Editor({ client, app, original: rawOriginal, existingNames, init
                 </ul>
               </div>
             </>
+          ) : !kind ? (
+            <div className="choices">
+              {CHOICES.map((c) => (
+                <button key={c.kind} className="choice" onClick={() => choose(c.kind)}>
+                  <b>{c.title}</b>
+                  <span>{c.text}</span>
+                </button>
+              ))}
+            </div>
           ) : tab === "form" ? (
             <>
-              {!editing && (
+              {!editing && kind === "advanced" && (
                 <label className="field">
                   <span>Template</span>
                   <select value={templateId} onChange={(e) => pickTemplate(e.target.value)}>
@@ -372,7 +423,7 @@ export function Editor({ client, app, original: rawOriginal, existingNames, init
                 <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. github" autoFocus />
                 <small>Shown in {appName} as the server's name. Letters, numbers and dashes work best.</small>
               </label>
-              {supportsRemote && (
+              {supportsRemote && kind === "advanced" && (
                 <div className="field">
                   <span>Connection</span>
                   <div className="seg wide">
@@ -384,18 +435,47 @@ export function Editor({ client, app, original: rawOriginal, existingNames, init
               {remote ? (
                 <>
                   <label className="field">
-                    <span>Server URL</span>
+                    <span>{kind === "url" ? "Web address for MCP" : "Server URL"}</span>
                     <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/mcp" spellCheck={false} />
                   </label>
-                  <KeyValueRows
+                  {kind === "url" ? (
+                    <div className="field">
+                      <span>How do you sign in?</span>
+                      <div className="seg wide">
+                        <button className={!usesToken ? "on" : ""} onClick={() => setHeaders([])}>In the browser, or not at all</button>
+                        <button
+                          className={usesToken ? "on" : ""}
+                          onClick={() => setHeaders([{ key: "Authorization", value: "Bearer YOUR_TOKEN", show: false }])}
+                        >
+                          With a key or token
+                        </button>
+                      </div>
+                      {usesToken && <small>You'll paste it in the next step.</small>}
+                    </div>
+                  ) : <KeyValueRows
                     label="Headers"
                     keyPlaceholder="Authorization"
                     rows={headers}
                     setRows={setHeaders}
                     addLabel="+ Add header"
                     note="For a WordPress site: Authorization = Basic …. Leave it as a placeholder and you'll be asked for the username and application password."
-                  />
+                  />}
                 </>
+              ) : kind === "files" ? (
+                <label className="field">
+                  <span>Folders <em>(one per line)</em></span>
+                  <textarea
+                    rows={3}
+                    value={argsText.slice(FILES_ARGS.length + 1)}
+                    onChange={(e) => setArgsText(`${FILES_ARGS}\n${e.target.value}`)}
+                    placeholder="/Users/you/Documents"
+                    spellCheck={false}
+                  />
+                  <small>
+                    {appName} can read and change files in these folders. To copy a folder's path in Finder, select it and
+                    press Option-Command-C.
+                  </small>
+                </label>
               ) : (
                 <>
                   <label className="field">
@@ -418,21 +498,46 @@ export function Editor({ client, app, original: rawOriginal, existingNames, init
               )}
             </>
           ) : (
+            <>
+            {kind === "wordpress" && (
+              <ol className="how">
+                <li>In WordPress, open the MCP or AI settings of your plugin, for example Elementor.</li>
+                <li>Click <b>Copy configuration</b>, or copy the setup it shows.</li>
+                <li>Come back here and paste it. You'll check it before anything is saved.</li>
+              </ol>
+            )}
+            {(kind === "wordpress" || kind === "paste") && (
+              <button
+                className="ghost"
+                style={{ alignSelf: "flex-start" }}
+                onClick={() => readText().then((t) => setJsonText(t ?? ""), () => setError("Nothing to paste. Copy the setup first."))}
+              >
+                Paste what I copied
+              </button>
+            )}
             <label className="field">
-              <span>{editing ? "Server JSON" : "Paste from a README or another config"}</span>
+              <span>{editing ? "Server JSON" : kind === "advanced" ? "Paste from a README or another config" : "Your setup"}</span>
               <textarea
                 className="code"
-                rows={14}
+                rows={kind === "wordpress" ? 8 : 14}
                 value={jsonText}
                 spellCheck={false}
                 onChange={(e) => setJsonText(e.target.value)}
-                placeholder={'{\n  "mcpServers": {\n    "github": {\n      "command": "npx",\n      "args": ["-y", "@modelcontextprotocol/server-github"]\n    }\n  }\n}'}
+                placeholder={kind === "wordpress" ? "Paste the setup from your plugin here" : '{\n  "mcpServers": {\n    "github": {\n      "command": "npx",\n      "args": ["-y", "@modelcontextprotocol/server-github"]\n    }\n  }\n}'}
               />
               <small className={pasted?.error ? "bad" : ""}>
                 {pasted?.error ??
                   (pastedCount > 1 ? `Found ${pastedCount} servers. They'll all be added.` : pastedCount === 1 || pasted?.single ? "Looks good." : "Accepts a full config, a {\"name\": {...}} block, or a single server.")}
               </small>
             </label>
+            {pasted?.single && !editing && (
+              <label className="field">
+                <span>Name</span>
+                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. my-website" />
+                <small>So you can recognize it in your list. Letters, numbers and dashes work best.</small>
+              </label>
+            )}
+            </>
           )}
 
           {probe && <TestResult result={probe} />}
@@ -440,7 +545,8 @@ export function Editor({ client, app, original: rawOriginal, existingNames, init
         </div>
 
         <footer className="modal-foot">
-          {(!review || review.length === 1) && (
+          {!editing && !initialJson && kind && !review && <button className="ghost" onClick={backToChoices}>Back</button>}
+          {kind && (!review || review.length === 1) && (
             <button className="ghost" onClick={runTest} disabled={busy || probe === "running" || !reviewReady}>
               {probe === "running" ? "Testing…" : "Test server"}
             </button>
@@ -456,9 +562,11 @@ export function Editor({ client, app, original: rawOriginal, existingNames, init
           ) : (
             <>
               <button className="ghost" onClick={onClose}>Cancel</button>
-              <button className="primary" onClick={next} disabled={busy}>
-                {busy ? "Saving…" : editing ? "Save" : "Continue"}
-              </button>
+              {kind && (
+                <button className="primary" onClick={next} disabled={busy}>
+                  {busy ? "Saving…" : editing ? "Save" : "Continue"}
+                </button>
+              )}
             </>
           )}
         </footer>

@@ -393,6 +393,8 @@ struct ClientStatus {
     can_restart: bool,
     is_override: bool,
     access_granted: bool,
+    /// The app seems to be on this computer (others are hidden until the user asks).
+    installed: bool,
 }
 
 #[tauri::command]
@@ -408,6 +410,7 @@ async fn client_status(app: AppHandle, client: String) -> Res<ClientStatus> {
             claude_running: system::desktop_app(&client_id).is_some_and(|a| system::app_running(&a)),
             can_restart: system::desktop_app(&client_id).is_some_and(|a| system::can_restart(&a)),
             is_override: system::is_test_mode(),
+            installed: system::installed(&client_id),
         })
     })
     .await

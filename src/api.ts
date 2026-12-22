@@ -25,6 +25,8 @@ export type ClientStatus = {
   can_restart: boolean;
   is_override: boolean;
   access_granted: boolean;
+  /** The app seems to be on this Mac. */
+  installed: boolean;
 };
 export type ProjectScope = { path: string; name: string; local_count: number; shared_count: number; exists: boolean };
 export type AppProject = { path: string; name: string; count: number; exists: boolean };
