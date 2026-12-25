@@ -28,6 +28,8 @@ jobs:
       - run: npm ci
       - name: Tauri versions match
         run: node scripts/check-tauri-versions.mjs
+      - name: Website forms
+        run: npm run site:test
       - run: npm run build
 
   rust:

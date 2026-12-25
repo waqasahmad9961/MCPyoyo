@@ -50,3 +50,6 @@ beta/
 
 # Investor and accelerator materials (confidential, never public)
 pitch/
+
+# Local copy of the website database (may hold test answers)
+.wrangler/

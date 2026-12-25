@@ -278,7 +278,7 @@ console.log("site:", kb(path.join(site, "dist", "mcpyoyo-site.html")), "| artboa
   const out = path.join(site, "deploy");
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(path.join(out, "downloads"), { recursive: true });
-  for (const f of ["index.html", "privacy.html", "coming-soon.html"]) fs.copyFileSync(path.join(site, f), path.join(out, f));
+  for (const f of ["index.html", "beta.html", "privacy.html", "coming-soon.html"]) fs.copyFileSync(path.join(site, f), path.join(out, f));
   fs.cpSync(path.join(site, "assets"), path.join(out, "assets"), { recursive: true });
   fs.copyFileSync(path.join(site, "favicon.ico"), path.join(out, "favicon.ico"));
   fs.writeFileSync(path.join(out, "robots.txt"), "User-agent: *\nAllow: /\n\nSitemap: https://mcpyoyo.com/sitemap.xml\n");
@@ -287,6 +287,7 @@ console.log("site:", kb(path.join(site, "dist", "mcpyoyo-site.html")), "| artboa
     `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://mcpyoyo.com/</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>
+  <url><loc>https://mcpyoyo.com/beta</loc></url>
   <url><loc>https://mcpyoyo.com/privacy</loc></url>
 </urlset>
 `,
