@@ -24,7 +24,9 @@
     "dev:real": "PATH=\"$HOME/.cargo/bin:$PATH\" tauri dev",
     "brand": "node design/brand/build.mjs",
     "site": "node website/build.mjs",
-    "site:deploy": "node website/build.mjs && cd website && npx wrangler deploy"
+    "site:deploy": "node website/build.mjs && cd website && npx wrangler deploy",
+    "site:test": "node --test website/src/beta.test.mjs",
+    "beta:answers": "node scripts/beta-answers.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",

@@ -6,6 +6,8 @@
 //
 // The key lives in a Worker secret (PREVIEW_KEY), never in the repository.
 
+import { handleBeta } from "./beta.mjs";
+
 const COOKIE = "mcpyoyo_preview";
 const MAX_AGE = 60 * 60 * 24 * 30;
 
@@ -21,6 +23,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname.startsWith("/api/beta/")) return handleBeta(request, env, url);
     if (env.LAUNCHED === "true") return env.ASSETS.fetch(request);
 
     const key = env.PREVIEW_KEY;

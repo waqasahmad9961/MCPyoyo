@@ -61,8 +61,13 @@ section { padding: 104px 0; }
 .nav ul { display: flex; gap: 26px; list-style: none; margin: 0 0 0 auto; padding: 0; font: 400 14px var(--mono); }
 .nav ul a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .nav ul a:hover { color: var(--clay-700); }
+/* Louder than the links, quieter than Download */
+.nav ul { align-items: center; }
+.nav ul .nav-beta { gap: 9px; min-height: 40px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 999px; font-weight: 700; font-size: 13px; transition: background .15s ease; }
+.nav ul .nav-beta::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--acid); border: 1.5px solid var(--ink); }
+.nav ul .nav-beta:hover { color: var(--ink); background: #FFFFFF; }
 .nav .btn { padding: 11px 18px; font-size: 13px; }
-@media (max-width: 820px) { .nav ul { display: none; } .nav .btn { margin-left: auto; } }
+@media (max-width: 1020px) { .nav ul { display: none; } .nav .btn { margin-left: auto; } }
 
 /* Hero */
 .hero { padding: 24px 0 0; }
@@ -310,6 +315,68 @@ button.btn { cursor: pointer; font-family: var(--mono); }
 .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
 
+/* Beta page: forms and the switch-style tick boxes */
+.plan-note { background: var(--bone); border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; font-size: 15px; }
+.alt { background: var(--bone-2); }
+.flip { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 30px; margin: 0; border-radius: 99px; border: 2.5px solid #8A7F72; background: transparent; position: relative; cursor: pointer; transition: border-color .2s; }
+.flip::after { content: ""; position: absolute; top: 50%; left: 3px; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid #8A7F72; transform: translate(0, -50%); transition: transform .25s cubic-bezier(.2, .9, .3, 1.2), background .2s, border-color .2s; }
+.flip:checked { border-color: var(--clay); }
+.flip:checked::after { transform: translate(23px, -50%); background: var(--clay); border-color: var(--clay); }
+.test-steps h2 { font-size: 22px; padding-bottom: 16px; border-bottom: 1px solid #3A352E; }
+.test-steps ol { list-style: none; margin: 0; padding: 0; counter-reset: t; }
+.test-steps li { border-bottom: 1px solid #3A352E; }
+.test-steps label { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; cursor: pointer; }
+.test-steps li { counter-increment: t; }
+.test-steps label::before { content: counter(t); flex: none; width: 14px; font: 700 14.5px/1.35 var(--mono); color: var(--acid); align-self: flex-start; }
+.test-steps label > span { flex: 1; }
+.test-steps b { display: block; font: 700 14.5px/1.35 var(--mono); }
+.test-steps small { display: block; font-size: 13.5px; line-height: 1.4; color: #B9AE9F; margin-top: 2px; }
+.test-steps .flip:checked { border-color: var(--acid); }
+.test-steps .flip:checked::after { background: var(--acid); border-color: var(--acid); }
+.test-steps #steps-note { font: 400 13px/1.5 var(--mono); padding-top: 16px; color: #D9CFC2; }
+.form-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
+.form-card { background: #FFFFFF; border: 1px solid var(--line); border-radius: 22px; padding: 32px; min-width: 0; }
+.warn-note { margin-top: 24px; padding-left: 16px; border-left: 3px solid var(--clay); max-width: 440px; }
+.field { border: 0; padding: 0; margin: 0 0 24px; min-width: 0; }
+.field > label, .field legend { display: block; font-weight: 700; font-size: 16px; line-height: 1.4; padding: 0; margin-bottom: 8px; }
+.field i { font-style: normal; font-weight: 400; color: var(--muted); margin-left: 4px; }
+.hint { display: block; color: var(--muted); font-size: 14.5px; line-height: 1.45; margin: -4px 0 8px; }
+.field input:not([type="radio"]):not([type="checkbox"]), .field select, .field textarea { width: 100%; min-height: 50px; padding: 12px 14px; font: 400 16px/1.45 var(--sans); color: var(--ink); background: #FFFFFF; border: 1.5px solid #8A7F72; border-radius: 12px; }
+.field select { appearance: none; -webkit-appearance: none; padding-right: 42px; background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A1814' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 18px; }
+.field textarea { resize: vertical; min-height: 112px; }
+.field [aria-invalid="true"], fieldset.bad .kinds label, fieldset.bad .pick label, fieldset.bad .app-switches { border-color: #A32A12 !important; }
+.err, .form-err { color: #A32A12; font-size: 15px; line-height: 1.45; margin-top: 8px; font-weight: 600; }
+.form-err { margin: 0 0 16px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+.pair .field { display: flex; flex-direction: column; }
+.pair .field > label { margin-top: auto; }
+.app-switches { border: 1.5px solid var(--line); border-radius: 14px; padding: 2px 16px; }
+.app-switches label { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; cursor: pointer; border-bottom: 1px solid var(--bone-2); }
+.app-switches label:last-child { border-bottom: 0; }
+.kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pick { display: flex; flex-wrap: wrap; gap: 10px; }
+.kinds label, .pick label { position: relative; display: flex; align-items: center; min-height: 48px; padding: 10px 18px; border: 1.5px solid #8A7F72; border-radius: 14px; cursor: pointer; line-height: 1.35; }
+.kinds label { padding: 14px 16px; }
+.kinds b, .kinds small { display: block; }
+.kinds small { color: var(--muted); font-size: 14px; }
+.kinds input, .pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.kinds label:has(:checked), .pick label:has(:checked) { background: var(--ink); border-color: var(--ink); color: var(--bone); }
+.kinds label:has(:checked) small { color: #CFC4B7; }
+.kinds label:has(:focus-visible), .pick label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.tick { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 24px; font-size: 15.5px; line-height: 1.5; cursor: pointer; }
+.tick input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--clay-700); }
+.form-card form .btn { width: 100%; justify-content: center; min-height: 52px; }
+.form-card .btn[disabled] { opacity: .6; cursor: progress; transform: none; }
+.fine { color: var(--muted); font-size: 14.5px; margin-top: 14px; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.done h3 { font-size: 30px; overflow-wrap: anywhere; }
+.done p { margin: 14px 0 20px; }
+.done:focus { outline: none; }
+.beta [hidden] { display: none !important; }
+.beta #join, .beta #feedback, .beta #offer { scroll-margin-top: 0; }
+@media (max-width: 900px) { .form-wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+@media (max-width: 600px) { .form-card { padding: 22px 18px; } .pair, .kinds { grid-template-columns: minmax(0, 1fr); } }
+
 /* ---- board chrome ---- */
 body { background: #E4DACC; }
 .board { max-width: 1480px; margin: 0 auto; padding: 48px 28px 96px; }
@@ -361,7 +428,7 @@ table.ct { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 
 
 <header class="board-head">
   <div>
-    <p>MCPyoyo · website · design board v1 · 2026-12-22</p>
+    <p>MCPyoyo · website · design board v1 · 2026-12-25</p>
     <h1>Website design board</h1>
   </div>
   <p>Direction from UI UX Pro Max: <b>Product Demo + Features</b> landing pattern,<br>bold/brutalist style, spacious density. Brand palette and type are fixed by MCPyoyo.</p>
@@ -530,8 +597,13 @@ section { padding: 104px 0; }
 .nav ul { display: flex; gap: 26px; list-style: none; margin: 0 0 0 auto; padding: 0; font: 400 14px var(--mono); }
 .nav ul a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .nav ul a:hover { color: var(--clay-700); }
+/* Louder than the links, quieter than Download */
+.nav ul { align-items: center; }
+.nav ul .nav-beta { gap: 9px; min-height: 40px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 999px; font-weight: 700; font-size: 13px; transition: background .15s ease; }
+.nav ul .nav-beta::before { content: &quot;&quot;; width: 9px; height: 9px; border-radius: 50%; background: var(--acid); border: 1.5px solid var(--ink); }
+.nav ul .nav-beta:hover { color: var(--ink); background: #FFFFFF; }
 .nav .btn { padding: 11px 18px; font-size: 13px; }
-@media (max-width: 820px) { .nav ul { display: none; } .nav .btn { margin-left: auto; } }
+@media (max-width: 1020px) { .nav ul { display: none; } .nav .btn { margin-left: auto; } }
 
 /* Hero */
 .hero { padding: 24px 0 0; }
@@ -779,6 +851,68 @@ button.btn { cursor: pointer; font-family: var(--mono); }
 .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
 
+/* Beta page: forms and the switch-style tick boxes */
+.plan-note { background: var(--bone); border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; font-size: 15px; }
+.alt { background: var(--bone-2); }
+.flip { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 30px; margin: 0; border-radius: 99px; border: 2.5px solid #8A7F72; background: transparent; position: relative; cursor: pointer; transition: border-color .2s; }
+.flip::after { content: &quot;&quot;; position: absolute; top: 50%; left: 3px; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid #8A7F72; transform: translate(0, -50%); transition: transform .25s cubic-bezier(.2, .9, .3, 1.2), background .2s, border-color .2s; }
+.flip:checked { border-color: var(--clay); }
+.flip:checked::after { transform: translate(23px, -50%); background: var(--clay); border-color: var(--clay); }
+.test-steps h2 { font-size: 22px; padding-bottom: 16px; border-bottom: 1px solid #3A352E; }
+.test-steps ol { list-style: none; margin: 0; padding: 0; counter-reset: t; }
+.test-steps li { border-bottom: 1px solid #3A352E; }
+.test-steps label { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; cursor: pointer; }
+.test-steps li { counter-increment: t; }
+.test-steps label::before { content: counter(t); flex: none; width: 14px; font: 700 14.5px/1.35 var(--mono); color: var(--acid); align-self: flex-start; }
+.test-steps label > span { flex: 1; }
+.test-steps b { display: block; font: 700 14.5px/1.35 var(--mono); }
+.test-steps small { display: block; font-size: 13.5px; line-height: 1.4; color: #B9AE9F; margin-top: 2px; }
+.test-steps .flip:checked { border-color: var(--acid); }
+.test-steps .flip:checked::after { background: var(--acid); border-color: var(--acid); }
+.test-steps #steps-note { font: 400 13px/1.5 var(--mono); padding-top: 16px; color: #D9CFC2; }
+.form-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
+.form-card { background: #FFFFFF; border: 1px solid var(--line); border-radius: 22px; padding: 32px; min-width: 0; }
+.warn-note { margin-top: 24px; padding-left: 16px; border-left: 3px solid var(--clay); max-width: 440px; }
+.field { border: 0; padding: 0; margin: 0 0 24px; min-width: 0; }
+.field > label, .field legend { display: block; font-weight: 700; font-size: 16px; line-height: 1.4; padding: 0; margin-bottom: 8px; }
+.field i { font-style: normal; font-weight: 400; color: var(--muted); margin-left: 4px; }
+.hint { display: block; color: var(--muted); font-size: 14.5px; line-height: 1.45; margin: -4px 0 8px; }
+.field input:not([type=&quot;radio&quot;]):not([type=&quot;checkbox&quot;]), .field select, .field textarea { width: 100%; min-height: 50px; padding: 12px 14px; font: 400 16px/1.45 var(--sans); color: var(--ink); background: #FFFFFF; border: 1.5px solid #8A7F72; border-radius: 12px; }
+.field select { appearance: none; -webkit-appearance: none; padding-right: 42px; background: #FFFFFF url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A1814' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E&quot;) no-repeat right 14px center / 18px; }
+.field textarea { resize: vertical; min-height: 112px; }
+.field [aria-invalid=&quot;true&quot;], fieldset.bad .kinds label, fieldset.bad .pick label, fieldset.bad .app-switches { border-color: #A32A12 !important; }
+.err, .form-err { color: #A32A12; font-size: 15px; line-height: 1.45; margin-top: 8px; font-weight: 600; }
+.form-err { margin: 0 0 16px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+.pair .field { display: flex; flex-direction: column; }
+.pair .field > label { margin-top: auto; }
+.app-switches { border: 1.5px solid var(--line); border-radius: 14px; padding: 2px 16px; }
+.app-switches label { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; cursor: pointer; border-bottom: 1px solid var(--bone-2); }
+.app-switches label:last-child { border-bottom: 0; }
+.kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pick { display: flex; flex-wrap: wrap; gap: 10px; }
+.kinds label, .pick label { position: relative; display: flex; align-items: center; min-height: 48px; padding: 10px 18px; border: 1.5px solid #8A7F72; border-radius: 14px; cursor: pointer; line-height: 1.35; }
+.kinds label { padding: 14px 16px; }
+.kinds b, .kinds small { display: block; }
+.kinds small { color: var(--muted); font-size: 14px; }
+.kinds input, .pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.kinds label:has(:checked), .pick label:has(:checked) { background: var(--ink); border-color: var(--ink); color: var(--bone); }
+.kinds label:has(:checked) small { color: #CFC4B7; }
+.kinds label:has(:focus-visible), .pick label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.tick { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 24px; font-size: 15.5px; line-height: 1.5; cursor: pointer; }
+.tick input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--clay-700); }
+.form-card form .btn { width: 100%; justify-content: center; min-height: 52px; }
+.form-card .btn[disabled] { opacity: .6; cursor: progress; transform: none; }
+.fine { color: var(--muted); font-size: 14.5px; margin-top: 14px; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.done h3 { font-size: 30px; overflow-wrap: anywhere; }
+.done p { margin: 14px 0 20px; }
+.done:focus { outline: none; }
+.beta [hidden] { display: none !important; }
+.beta #join, .beta #feedback, .beta #offer { scroll-margin-top: 0; }
+@media (max-width: 900px) { .form-wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+@media (max-width: 600px) { .form-card { padding: 22px 18px; } .pair, .kinds { grid-template-columns: minmax(0, 1fr); } }
+
 </style>
   <script type=&quot;application/ld+json&quot;>
   {&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;SoftwareApplication&quot;,&quot;name&quot;:&quot;MCPyoyo&quot;,&quot;operatingSystem&quot;:&quot;macOS 11+&quot;,&quot;applicationCategory&quot;:&quot;DeveloperApplication&quot;,&quot;description&quot;:&quot;Connect WordPress sites and other tools to Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor through MCP, without editing JSON.&quot;,&quot;offers&quot;:{&quot;@type&quot;:&quot;Offer&quot;,&quot;price&quot;:&quot;0&quot;,&quot;priceCurrency&quot;:&quot;USD&quot;},&quot;url&quot;:&quot;https://mcpyoyo.com/&quot;}
@@ -797,6 +931,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       <li><a href=&quot;#faq&quot;>FAQ</a></li>
       <li><a href=&quot;https://github.com/waqasahmad9961/MCPyoyo/blob/main/docs/USER-GUIDE.md&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Guide</a></li>
       <li><a href=&quot;https://github.com/waqasahmad9961/MCPyoyo&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>GitHub</a></li>
+      <li><a class=&quot;nav-beta&quot; href=&quot;/beta&quot;>Beta testers</a></li>
     </ul>
     <button class=&quot;btn btn-ink&quot; type=&quot;button&quot; data-open-installer>Download</button>
   </div>
@@ -1040,14 +1175,15 @@ button.btn { cursor: pointer; font-family: var(--mono); }
         <div class=&quot;plan pro&quot;>
           <span class=&quot;tag&quot;>Coming soon</span>
           <h3>Pro</h3>
-          <div class=&quot;price&quot;>Soon <small>one-time license</small></div>
+          <div class=&quot;price&quot;><small>from</small> $30 <small>one-time license</small></div>
           <ul>
             <li>Everything in Free</li>
             <li>Profiles: switch between clients, with all their sites and tools, at once</li>
             <li>Menu bar quick toggle</li>
             <li>More AI tools: Windsurf, Antigravity, Zed, Cline and more</li>
           </ul>
-          <a class=&quot;btn btn-ghost&quot; href=&quot;mailto:hello@mcpyoyo.com?subject=Tell%20me%20when%20MCPyoyo%20Pro%20launches&quot;>Get notified</a>
+          <p class=&quot;plan-note&quot;><b>Free for life</b> for the first 50 beta testers who send us their test results.</p>
+          <a class=&quot;btn btn-ghost&quot; href=&quot;/beta&quot;>Become a beta tester</a>
         </div>
       </div>
     </div>
@@ -1090,7 +1226,11 @@ button.btn { cursor: pointer; font-family: var(--mono); }
         </details>
         <details>
           <summary>Is there a Windows or Linux version?</summary>
-          <p>Coming soon. We're still testing MCPyoyo on Windows 10/11 and Linux, so for now only the Mac versions (Apple Silicon and Intel) are available. Email <a href=&quot;mailto:hello@mcpyoyo.com&quot;>hello@mcpyoyo.com</a> if you'd like to hear when they're ready.</p>
+          <p>Coming soon. We're still testing MCPyoyo on Windows 10/11 and Linux, so for now only the Mac versions (Apple Silicon and Intel) are available. <a href=&quot;/beta#join&quot;>Join the beta</a> and we'll email you when yours is ready.</p>
+        </details>
+        <details>
+          <summary>How much does MCPyoyo cost?</summary>
+          <p>The app you can download today is free. Pro isn't out yet; it will start at $30 as a one-time license. The first 50 <a href=&quot;/beta&quot;>beta testers</a> who send us their test results get it free for life.</p>
         </details>
         <details>
           <summary>Is MCPyoyo made by Anthropic?</summary>
@@ -1153,7 +1293,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       <div class=&quot;inst-card is-soon&quot;><span class=&quot;arch&quot;>x86</span><b>Windows · 32-bit</b><small>For older 32-bit (x86) PCs</small>
         <span class=&quot;btn btn-soon&quot; aria-disabled=&quot;true&quot;>Coming soon</span></div>
     </div>
-    <p class=&quot;inst-note&quot;>Want to know when it's ready? Email <a href=&quot;mailto:hello@mcpyoyo.com&quot;>hello@mcpyoyo.com</a>.</p>
+    <p class=&quot;inst-note&quot;>Want to know when it's ready? <a href=&quot;/beta#join&quot;>Join the beta</a> and we'll email you.</p>
   </div>
 
   <div class=&quot;inst-panel&quot; role=&quot;tabpanel&quot; id=&quot;panel-linux&quot; aria-labelledby=&quot;tab-linux&quot; hidden>
@@ -1165,15 +1305,15 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       <div class=&quot;inst-card is-soon&quot;><span class=&quot;arch&quot;>.deb</span><b>Debian · Ubuntu</b><small>Installs with your package manager</small>
         <span class=&quot;btn btn-soon&quot; aria-disabled=&quot;true&quot;>Coming soon</span></div>
     </div>
-    <p class=&quot;inst-note&quot;>Want to know when it's ready? Email <a href=&quot;mailto:hello@mcpyoyo.com&quot;>hello@mcpyoyo.com</a>.</p>
+    <p class=&quot;inst-note&quot;>Want to know when it's ready? <a href=&quot;/beta#join&quot;>Join the beta</a> and we'll email you.</p>
   </div>
 
   <div class=&quot;inst-foot&quot;>
     <a href=&quot;#install&quot; data-close-installer>Installation help</a>
     <a href=&quot;https://github.com/waqasahmad9961/MCPyoyo/blob/main/docs/USER-GUIDE.md&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>User guide</a>
     <a href=&quot;https://github.com/waqasahmad9961/MCPyoyo/releases/latest&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>All downloads on GitHub</a>
+    <a href=&quot;/beta#feedback&quot;>Send feedback</a>
     <a href=&quot;privacy.html&quot;>Privacy</a>
-    <a href=&quot;mailto:hello@mcpyoyo.com&quot;>Contact</a>
   </div>
 </dialog>
 <footer>
@@ -1183,6 +1323,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       <a href=&quot;#features&quot;>Features</a>
       <a href=&quot;#pricing&quot;>Pricing</a>
       <a href=&quot;#faq&quot;>FAQ</a>
+      <a href=&quot;/beta&quot;>Beta testers</a>
       <a href=&quot;https://github.com/waqasahmad9961/MCPyoyo/blob/main/docs/USER-GUIDE.md&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>User guide</a>
       <a href=&quot;https://github.com/waqasahmad9961/MCPyoyo&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>GitHub</a>
       <a href=&quot;privacy.html&quot;>Privacy</a>
@@ -1444,8 +1585,13 @@ section { padding: 104px 0; }
 .nav ul { display: flex; gap: 26px; list-style: none; margin: 0 0 0 auto; padding: 0; font: 400 14px var(--mono); }
 .nav ul a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .nav ul a:hover { color: var(--clay-700); }
+/* Louder than the links, quieter than Download */
+.nav ul { align-items: center; }
+.nav ul .nav-beta { gap: 9px; min-height: 40px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 999px; font-weight: 700; font-size: 13px; transition: background .15s ease; }
+.nav ul .nav-beta::before { content: &quot;&quot;; width: 9px; height: 9px; border-radius: 50%; background: var(--acid); border: 1.5px solid var(--ink); }
+.nav ul .nav-beta:hover { color: var(--ink); background: #FFFFFF; }
 .nav .btn { padding: 11px 18px; font-size: 13px; }
-@media (max-width: 820px) { .nav ul { display: none; } .nav .btn { margin-left: auto; } }
+@media (max-width: 1020px) { .nav ul { display: none; } .nav .btn { margin-left: auto; } }
 
 /* Hero */
 .hero { padding: 24px 0 0; }
@@ -1693,6 +1839,68 @@ button.btn { cursor: pointer; font-family: var(--mono); }
 .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
 
+/* Beta page: forms and the switch-style tick boxes */
+.plan-note { background: var(--bone); border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; font-size: 15px; }
+.alt { background: var(--bone-2); }
+.flip { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 30px; margin: 0; border-radius: 99px; border: 2.5px solid #8A7F72; background: transparent; position: relative; cursor: pointer; transition: border-color .2s; }
+.flip::after { content: &quot;&quot;; position: absolute; top: 50%; left: 3px; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid #8A7F72; transform: translate(0, -50%); transition: transform .25s cubic-bezier(.2, .9, .3, 1.2), background .2s, border-color .2s; }
+.flip:checked { border-color: var(--clay); }
+.flip:checked::after { transform: translate(23px, -50%); background: var(--clay); border-color: var(--clay); }
+.test-steps h2 { font-size: 22px; padding-bottom: 16px; border-bottom: 1px solid #3A352E; }
+.test-steps ol { list-style: none; margin: 0; padding: 0; counter-reset: t; }
+.test-steps li { border-bottom: 1px solid #3A352E; }
+.test-steps label { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; cursor: pointer; }
+.test-steps li { counter-increment: t; }
+.test-steps label::before { content: counter(t); flex: none; width: 14px; font: 700 14.5px/1.35 var(--mono); color: var(--acid); align-self: flex-start; }
+.test-steps label > span { flex: 1; }
+.test-steps b { display: block; font: 700 14.5px/1.35 var(--mono); }
+.test-steps small { display: block; font-size: 13.5px; line-height: 1.4; color: #B9AE9F; margin-top: 2px; }
+.test-steps .flip:checked { border-color: var(--acid); }
+.test-steps .flip:checked::after { background: var(--acid); border-color: var(--acid); }
+.test-steps #steps-note { font: 400 13px/1.5 var(--mono); padding-top: 16px; color: #D9CFC2; }
+.form-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
+.form-card { background: #FFFFFF; border: 1px solid var(--line); border-radius: 22px; padding: 32px; min-width: 0; }
+.warn-note { margin-top: 24px; padding-left: 16px; border-left: 3px solid var(--clay); max-width: 440px; }
+.field { border: 0; padding: 0; margin: 0 0 24px; min-width: 0; }
+.field > label, .field legend { display: block; font-weight: 700; font-size: 16px; line-height: 1.4; padding: 0; margin-bottom: 8px; }
+.field i { font-style: normal; font-weight: 400; color: var(--muted); margin-left: 4px; }
+.hint { display: block; color: var(--muted); font-size: 14.5px; line-height: 1.45; margin: -4px 0 8px; }
+.field input:not([type=&quot;radio&quot;]):not([type=&quot;checkbox&quot;]), .field select, .field textarea { width: 100%; min-height: 50px; padding: 12px 14px; font: 400 16px/1.45 var(--sans); color: var(--ink); background: #FFFFFF; border: 1.5px solid #8A7F72; border-radius: 12px; }
+.field select { appearance: none; -webkit-appearance: none; padding-right: 42px; background: #FFFFFF url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A1814' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E&quot;) no-repeat right 14px center / 18px; }
+.field textarea { resize: vertical; min-height: 112px; }
+.field [aria-invalid=&quot;true&quot;], fieldset.bad .kinds label, fieldset.bad .pick label, fieldset.bad .app-switches { border-color: #A32A12 !important; }
+.err, .form-err { color: #A32A12; font-size: 15px; line-height: 1.45; margin-top: 8px; font-weight: 600; }
+.form-err { margin: 0 0 16px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+.pair .field { display: flex; flex-direction: column; }
+.pair .field > label { margin-top: auto; }
+.app-switches { border: 1.5px solid var(--line); border-radius: 14px; padding: 2px 16px; }
+.app-switches label { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; cursor: pointer; border-bottom: 1px solid var(--bone-2); }
+.app-switches label:last-child { border-bottom: 0; }
+.kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pick { display: flex; flex-wrap: wrap; gap: 10px; }
+.kinds label, .pick label { position: relative; display: flex; align-items: center; min-height: 48px; padding: 10px 18px; border: 1.5px solid #8A7F72; border-radius: 14px; cursor: pointer; line-height: 1.35; }
+.kinds label { padding: 14px 16px; }
+.kinds b, .kinds small { display: block; }
+.kinds small { color: var(--muted); font-size: 14px; }
+.kinds input, .pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.kinds label:has(:checked), .pick label:has(:checked) { background: var(--ink); border-color: var(--ink); color: var(--bone); }
+.kinds label:has(:checked) small { color: #CFC4B7; }
+.kinds label:has(:focus-visible), .pick label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.tick { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 24px; font-size: 15.5px; line-height: 1.5; cursor: pointer; }
+.tick input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--clay-700); }
+.form-card form .btn { width: 100%; justify-content: center; min-height: 52px; }
+.form-card .btn[disabled] { opacity: .6; cursor: progress; transform: none; }
+.fine { color: var(--muted); font-size: 14.5px; margin-top: 14px; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.done h3 { font-size: 30px; overflow-wrap: anywhere; }
+.done p { margin: 14px 0 20px; }
+.done:focus { outline: none; }
+.beta [hidden] { display: none !important; }
+.beta #join, .beta #feedback, .beta #offer { scroll-margin-top: 0; }
+@media (max-width: 900px) { .form-wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+@media (max-width: 600px) { .form-card { padding: 22px 18px; } .pair, .kinds { grid-template-columns: minmax(0, 1fr); } }
+
 </style>
   <script type=&quot;application/ld+json&quot;>
   {&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;SoftwareApplication&quot;,&quot;name&quot;:&quot;MCPyoyo&quot;,&quot;operatingSystem&quot;:&quot;macOS 11+&quot;,&quot;applicationCategory&quot;:&quot;DeveloperApplication&quot;,&quot;description&quot;:&quot;Connect WordPress sites and other tools to Claude Desktop, Claude Code, VS Code with Copilot, Gemini CLI, Codex and Cursor through MCP, without editing JSON.&quot;,&quot;offers&quot;:{&quot;@type&quot;:&quot;Offer&quot;,&quot;price&quot;:&quot;0&quot;,&quot;priceCurrency&quot;:&quot;USD&quot;},&quot;url&quot;:&quot;https://mcpyoyo.com/&quot;}
@@ -1711,6 +1919,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       <li><a href=&quot;#faq&quot;>FAQ</a></li>
       <li><a href=&quot;https://github.com/waqasahmad9961/MCPyoyo/blob/main/docs/USER-GUIDE.md&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Guide</a></li>
       <li><a href=&quot;https://github.com/waqasahmad9961/MCPyoyo&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>GitHub</a></li>
+      <li><a class=&quot;nav-beta&quot; href=&quot;/beta&quot;>Beta testers</a></li>
     </ul>
     <button class=&quot;btn btn-ink&quot; type=&quot;button&quot; data-open-installer>Download</button>
   </div>
@@ -1954,14 +2163,15 @@ button.btn { cursor: pointer; font-family: var(--mono); }
         <div class=&quot;plan pro&quot;>
           <span class=&quot;tag&quot;>Coming soon</span>
           <h3>Pro</h3>
-          <div class=&quot;price&quot;>Soon <small>one-time license</small></div>
+          <div class=&quot;price&quot;><small>from</small> $30 <small>one-time license</small></div>
           <ul>
             <li>Everything in Free</li>
             <li>Profiles: switch between clients, with all their sites and tools, at once</li>
             <li>Menu bar quick toggle</li>
             <li>More AI tools: Windsurf, Antigravity, Zed, Cline and more</li>
           </ul>
-          <a class=&quot;btn btn-ghost&quot; href=&quot;mailto:hello@mcpyoyo.com?subject=Tell%20me%20when%20MCPyoyo%20Pro%20launches&quot;>Get notified</a>
+          <p class=&quot;plan-note&quot;><b>Free for life</b> for the first 50 beta testers who send us their test results.</p>
+          <a class=&quot;btn btn-ghost&quot; href=&quot;/beta&quot;>Become a beta tester</a>
         </div>
       </div>
     </div>
@@ -2004,7 +2214,11 @@ button.btn { cursor: pointer; font-family: var(--mono); }
         </details>
         <details>
           <summary>Is there a Windows or Linux version?</summary>
-          <p>Coming soon. We're still testing MCPyoyo on Windows 10/11 and Linux, so for now only the Mac versions (Apple Silicon and Intel) are available. Email <a href=&quot;mailto:hello@mcpyoyo.com&quot;>hello@mcpyoyo.com</a> if you'd like to hear when they're ready.</p>
+          <p>Coming soon. We're still testing MCPyoyo on Windows 10/11 and Linux, so for now only the Mac versions (Apple Silicon and Intel) are available. <a href=&quot;/beta#join&quot;>Join the beta</a> and we'll email you when yours is ready.</p>
+        </details>
+        <details>
+          <summary>How much does MCPyoyo cost?</summary>
+          <p>The app you can download today is free. Pro isn't out yet; it will start at $30 as a one-time license. The first 50 <a href=&quot;/beta&quot;>beta testers</a> who send us their test results get it free for life.</p>
         </details>
         <details>
           <summary>Is MCPyoyo made by Anthropic?</summary>
@@ -2067,7 +2281,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       <div class=&quot;inst-card is-soon&quot;><span class=&quot;arch&quot;>x86</span><b>Windows · 32-bit</b><small>For older 32-bit (x86) PCs</small>
         <span class=&quot;btn btn-soon&quot; aria-disabled=&quot;true&quot;>Coming soon</span></div>
     </div>
-    <p class=&quot;inst-note&quot;>Want to know when it's ready? Email <a href=&quot;mailto:hello@mcpyoyo.com&quot;>hello@mcpyoyo.com</a>.</p>
+    <p class=&quot;inst-note&quot;>Want to know when it's ready? <a href=&quot;/beta#join&quot;>Join the beta</a> and we'll email you.</p>
   </div>
 
   <div class=&quot;inst-panel&quot; role=&quot;tabpanel&quot; id=&quot;panel-linux&quot; aria-labelledby=&quot;tab-linux&quot; hidden>
@@ -2079,15 +2293,15 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       <div class=&quot;inst-card is-soon&quot;><span class=&quot;arch&quot;>.deb</span><b>Debian · Ubuntu</b><small>Installs with your package manager</small>
         <span class=&quot;btn btn-soon&quot; aria-disabled=&quot;true&quot;>Coming soon</span></div>
     </div>
-    <p class=&quot;inst-note&quot;>Want to know when it's ready? Email <a href=&quot;mailto:hello@mcpyoyo.com&quot;>hello@mcpyoyo.com</a>.</p>
+    <p class=&quot;inst-note&quot;>Want to know when it's ready? <a href=&quot;/beta#join&quot;>Join the beta</a> and we'll email you.</p>
   </div>
 
   <div class=&quot;inst-foot&quot;>
     <a href=&quot;#install&quot; data-close-installer>Installation help</a>
     <a href=&quot;https://github.com/waqasahmad9961/MCPyoyo/blob/main/docs/USER-GUIDE.md&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>User guide</a>
     <a href=&quot;https://github.com/waqasahmad9961/MCPyoyo/releases/latest&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>All downloads on GitHub</a>
+    <a href=&quot;/beta#feedback&quot;>Send feedback</a>
     <a href=&quot;privacy.html&quot;>Privacy</a>
-    <a href=&quot;mailto:hello@mcpyoyo.com&quot;>Contact</a>
   </div>
 </dialog>
 <footer>
@@ -2097,6 +2311,7 @@ button.btn { cursor: pointer; font-family: var(--mono); }
       <a href=&quot;#features&quot;>Features</a>
       <a href=&quot;#pricing&quot;>Pricing</a>
       <a href=&quot;#faq&quot;>FAQ</a>
+      <a href=&quot;/beta&quot;>Beta testers</a>
       <a href=&quot;https://github.com/waqasahmad9961/MCPyoyo/blob/main/docs/USER-GUIDE.md&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>User guide</a>
       <a href=&quot;https://github.com/waqasahmad9961/MCPyoyo&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>GitHub</a>
       <a href=&quot;privacy.html&quot;>Privacy</a>

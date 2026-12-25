@@ -13,6 +13,13 @@
   // Launched publicly on 2026-12-09. Set LAUNCHED back to "false" to show coming-soon.html again;
   // testers then use the preview link (key in the PREVIEW_KEY secret).
   "vars": { "LAUNCHED": "true" },
+  // Answers from the forms on /beta. Read them with: npm run beta:answers
+  // After changing migrations/: npx wrangler d1 migrations apply mcpyoyo-beta --remote
+  "d1_databases": [
+    { "binding": "BETA_DB", "database_name": "mcpyoyo-beta", "database_id": "28ec750f-f47c-41e1-94e0-4ff2fc0720a0" }
+  ],
+  // At most 10 sends a minute from one address.
+  "ratelimits": [{ "name": "BETA_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
   "routes": [
     { "pattern": "mcpyoyo.com", "custom_domain": true },
     { "pattern": "www.mcpyoyo.com", "custom_domain": true }
